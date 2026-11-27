@@ -35,6 +35,16 @@ Para gerar de novo depois de mudar o `index.html` ou a página: `node tools/buil
 
 Para publicar no GitHub Pages: Settings → Pages → "Deploy from a branch", escolha o branch e a pasta `/docs`. Em repositório privado, o Pages exige plano pago do GitHub.
 
+## Relatório de análise crítica
+
+Área **Relatório** (ou o comando `relatório`): relatório mensal de análise crítica de indicadores de manutenção de equipamentos, com identificação, indicadores e metas em três grupos, análise de cada indicador (meta, resultado, tendência, status e texto), treinamentos, custos, tecnovigilância, implantações e projetos e histórico de versões.
+
+- Os números são digitados; resultado, status e tendência são calculados na hora.
+- **Gerar texto** escreve a análise a partir dos números e das anotações, sem IA. Com IA ligada, **Melhorar com IA** reescreve usando só os dados informados.
+- Sai em **Word (.docx)** com gráficos, ou em PDF pela impressão.
+- **Começar próximo mês** guarda os resultados e já preenche o resultado anterior.
+- Não aparece na demonstração do portfólio. O exemplo usa números inventados.
+
 ## Kit de teste
 
 `exemplos/kit-de-teste/` (ou `exemplos/kit-de-teste.zip`) tem arquivos fictícios para testar o assistente: ordens de serviço, estoque de peças, plano de preventivas, contratos (CSV), orçamento x realizado (duas abas), consumo de energia (CSV), chamados (JSON), uma exportação "bagunçada" e um relatório em PDF. O arquivo `00-COMO-TESTAR.txt` lista pedidos para cada um. Para gerar de novo: `node tools/build-kit-teste.js`.
