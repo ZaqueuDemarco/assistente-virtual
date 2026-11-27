@@ -42,12 +42,13 @@ Para publicar no GitHub Pages: Settings → Pages → "Deploy from a branch", es
 - Os números são digitados; resultado, status e tendência são calculados na hora.
 - **Gerar texto** escreve a análise a partir dos números e das anotações, sem IA. Com IA ligada, **Melhorar com IA** reescreve usando só os dados informados.
 - Sai em **Word (.docx)** com gráficos, ou em PDF pela impressão.
+- **Preencher automaticamente:** escolha o mês e o ano; o assistente identifica na planilha de O.S. importada as colunas (tipo, abertura, data prevista, atendimento, fechamento, situação, equipamento, interno/externo), calcula os indicadores do mês e do mês anterior e anota as pendências (O.S. não realizadas, fora do prazo, equipamentos parados). Colunas e regras podem ser corrigidas na própria tela.
 - **Começar próximo mês** guarda os resultados e já preenche o resultado anterior.
 - Não aparece na demonstração do portfólio. O exemplo usa números inventados.
 
 ## Kit de teste
 
-`exemplos/kit-de-teste/` (ou `exemplos/kit-de-teste.zip`) tem arquivos fictícios para testar o assistente: ordens de serviço, estoque de peças, plano de preventivas, contratos (CSV), orçamento x realizado (duas abas), consumo de energia (CSV), chamados (JSON), uma exportação "bagunçada" e um relatório em PDF. O arquivo `00-COMO-TESTAR.txt` lista pedidos para cada um. Para gerar de novo: `node tools/build-kit-teste.js`.
+`exemplos/kit-de-teste/` (ou `exemplos/kit-de-teste.zip`) tem arquivos fictícios para testar o assistente: ordens de serviço, estoque de peças, plano de preventivas, contratos (CSV), orçamento x realizado (duas abas), consumo de energia (CSV), chamados (JSON), uma exportação "bagunçada" um relatório em PDF e ordens de serviço de equipamentos para o relatório de análise crítica (`10-os-engenharia-clinica.xlsx`). O arquivo `00-COMO-TESTAR.txt` lista pedidos para cada um. Para gerar de novo: `node tools/build-kit-teste.js`.
 
 ## O que já funciona
 

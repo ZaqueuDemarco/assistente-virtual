@@ -61,6 +61,11 @@ COMO USAR
    gráfico de custo por equipamento
    cartão de custo das corretivas
 
+10-os-engenharia-clinica.xlsx (ordens de serviço de equipamentos de agosto a novembro/2026, inventadas)
+   Para o relatório de análise crítica: importe este arquivo, abra "Relatório",
+   escolha o mês (ex.: outubro/2026), informe o total de equipamentos (180)
+   e toque em "Identificar e preencher".
+
 OUTRAS COISAS PARA TESTAR
 - API de teste (fictícia), no link do GitHub: Importar dados > Conectar API > "Usar a API de teste".
 - API pública do Banco Central (taxa Selic), sem chave:

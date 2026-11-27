@@ -117,6 +117,39 @@ const equips = ["Compressor de ar", "Empilhadeira", "Bomba d'água", "Caldeira",
 // 8) Planilha "bagunçada", como muitos sistemas exportam: título, células mescladas, subtotais e rodapé.
 fs.copyFileSync(path.join(__dirname, "..", "exemplos", "planilha-teste.xlsx"), path.join(out, "08-relatorio-baguncado.xlsx"));
 
+// 10) Ordens de serviço de equipamentos (agosto a novembro/2026), no formato de exportação de um sistema
+//     de gestão de manutenção, para testar o preenchimento automático do relatório de análise crítica.
+{
+  let sd = 77; const r2 = () => (sd = (sd * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const pk = a => a[Math.floor(r2() * a.length)], it = (a, b) => a + Math.floor(r2() * (b - a + 1));
+  const modelos = ["Monitor multiparâmetro", "Bomba de infusão", "Ventilador pulmonar", "Desfibrilador", "Eletrocardiógrafo", "Oxímetro de pulso", "Balança digital", "Autoclave", "Foco cirúrgico", "Mesa cirúrgica", "Aspirador cirúrgico", "Berço aquecido", "Cardioversor", "Esfigmomanômetro", "Refrigerador de vacinas"];
+  const setoresEq = ["UTI Adulto", "Centro Cirúrgico", "Emergência", "Enfermaria", "CME", "Ambulatório"];
+  const parque = Array.from({ length: 180 }, (_, k) => ({ tag: `EQ-${String(1001 + k)}`, nome: pk(modelos), setor: setoresEq[k % setoresEq.length] }));
+  const dt = (d, h = true) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}${h ? ` ${pad2(d.getHours())}:${pad2(d.getMinutes())}` : ""}`;
+  const hoje = new Date(2026, 10, 20, 17, 0), rows = [["Nº OS", "Tipo de Serviço", "Equipamento", "Tag", "Setor", "Abertura", "Data Programada", "Atendimento", "Fechamento", "Situação", "Atendimento por"]];
+  let n = 24000; const add = o => rows.push([`OS-${n++}`, o.tipo, o.e.nome, o.e.tag, o.e.setor, dt(o.ab), o.prog ? dt(o.prog, false) : "", o.at && o.at <= hoje ? dt(o.at) : "", o.fe && o.fe <= hoje ? dt(o.fe) : "", o.canc ? "Cancelada" : o.fe && o.fe <= hoje ? "Fechada" : pk(["Aberta", "Em andamento", "Aguardando peça"]), o.ext ? "Externo" : "Interno"]);
+  for (let m = 7; m <= 10; m++) { // agosto (7) a novembro (10)
+    const dia = (a = 1, b = 28) => new Date(2026, m, it(a, b), it(7, 17), pk([0, 15, 30, 45]));
+    // planos: [tipo, quantidade no mês, chance de ficar pendente]
+    for (const [tipo, qtd, pend] of [["Manutenção Preventiva", it(14, 22), .07], ["Calibração", it(9, 14), .05], ["Teste de Segurança Elétrica", it(40, 70), .02], ["Qualificação Térmica", m === 7 ? 6 : m === 9 ? 2 : 0, m === 7 ? 1 : 0], ["Ronda Técnica", 12, .02]]) {
+      for (let k = 0; k < qtd; k++) {
+        const prog = new Date(2026, m, it(1, 28)), ab = new Date(prog.getTime() - it(5, 20) * 864e5), atrasa = r2() < pend;
+        const fe = atrasa ? new Date(2026, m + 1, it(3, 25), 15) : new Date(prog.getTime() + it(-2, 2) * 864e5 + 10 * 36e5);
+        add({ tipo, e: pk(parque), ab, prog, at: fe, fe: fe > new Date(2026, m + 1, 0, 23) && !atrasa ? new Date(2026, m + 1, 0, 16) : fe, canc: r2() < .01 });
+      }
+    }
+    // corretivas: atendimento em horas, fechamento em dias; algumas externas e algumas repetindo equipamento
+    const qc = it(30, 45);
+    for (let k = 0; k < qc; k++) {
+      const ab = dia(1, m === 10 ? 19 : 28), e = r2() < .08 && rows.length > 2 ? parque.find(x => x.tag === rows[it(1, rows.length - 1)][3]) || pk(parque) : pk(parque);
+      const ext = r2() < .2, at = new Date(ab.getTime() + (r2() < .8 ? it(1, 40) : it(49, 120)) * 36e5), fe = new Date(at.getTime() + (ext ? it(8, 45) : r2() < .7 ? it(0, 3) : it(4, 20)) * 864e5 + it(1, 6) * 36e5);
+      add({ tipo: "Manutenção Corretiva", e, ab, at, fe: r2() < .04 ? null : fe, ext, canc: r2() < .02 });
+    }
+  }
+  rows.splice(1, rows.length - 1, ...rows.slice(1).sort((a, b) => a[0].localeCompare(b[0])));
+  writeXlsx("10-os-engenharia-clinica.xlsx", [["Ordens de Serviço", rows, [10, 26, 24, 9, 16, 16, 15, 16, 16, 14, 14]]]);
+}
+
 // 9) Relatório em PDF com tabela (testa a leitura de PDF).
 const pdfHtml = (() => {
   const rows = []; let total = 0;

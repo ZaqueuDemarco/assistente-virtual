@@ -38,7 +38,7 @@
   function raNew() {
     const now = new Date(), prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     return {
-      id: uid(), unidade: "", periodo: raMonthLabel(prev), periodicidade: "Mensal", responsavel: "", data: `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`, fonte: "Software de gestão / controles internos",
+      id: uid(), unidade: "", periodo: raMonthLabel(prev), mes: `${prev.getFullYear()}-${pad2(prev.getMonth() + 1)}`, auto: RA_AUTO_DEFAULT(), periodicidade: "Mensal", responsavel: "", data: `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`, fonte: "Software de gestão / controles internos",
       ind: RA_DEFAULTS.map(raInd), treinoMeta: 90, treinos: [], treinoTexto: "", custos: { fixos: [], pontuais: [], pecas: [] }, custoTexto: "", tecno: "", projetos: "",
       abrangencia: "Direção\nCoordenação de Engenharia Clínica\nCoordenação de Enfermagem\nContratos", siglas: "EMH: Equipamento Médico-Hospitalar\nOS: Ordem de Serviço\nSLA: Prazo de atendimento acordado\nANVISA: Agência Nacional de Vigilância Sanitária",
       textos: { ...RA_TEXTOS }, revisoes: [{ versao: "001", data: "", alteracao: "Emissão inicial", elab: "", aprov: "" }],
@@ -72,7 +72,7 @@
         ? `Em comparação ao período anterior, que apresentou ${raFmt(c.ant, i.un)}, o indicador manteve-se estável.`
         : `Em comparação ao período anterior, que apresentou ${raFmt(c.ant, i.un)}, observa-se ${c.diff > 0 ? "aumento" : "redução"} de ${nfRa.format(Math.abs(c.diff))} ${u}, caracterizando tendência ${c.tend.toLowerCase()}.${i.sentido === "menor" ? " Para este indicador, quanto menor o resultado, melhor o desempenho." : ""}`);
     }
-    if (i.causas.trim()) out.push(`Fatores que influenciaram o resultado: ${raLower(raSentence(i.causas))}`);
+    if (i.causas.trim()) out.push(i.causas === i._autoCausas ? raSentence(i.causas) : `Fatores que influenciaram o resultado: ${raLower(raSentence(i.causas))}`);
     if (i.acoes.trim()) out.push(`Como plano de ação, ${raLower(raSentence(i.acoes))}`);
     else if (c.ok === false) out.push("Como o indicador ficou fora da meta, as ocorrências deverão ser acompanhadas individualmente, a fim de identificar as causas do desvio e prevenir recorrências.");
     else if (c.ok) out.push("Como medida de manutenção do desempenho, deverá ser mantido o acompanhamento sistemático, com monitoramento dos prazos e das pendências.");
@@ -187,6 +187,7 @@
         ${raField("Periodicidade", `data-raf="periodicidade"`, r.periodicidade)}${raField("Responsável pela análise", `data-raf="responsavel"`, r.responsavel)}
         ${raField("Data da análise", `data-raf="data"`, r.data, "date")}${raField("Fonte dos dados", `data-raf="fonte"`, r.fonte)}
       </div></div></section>
+      ${raAutoHtml(r)}
       ${RA_GROUPS.map((g, gi) => `<section class="panel"><div class="panel-head"><h2>${gi + 2}. ${g}</h2><button type="button" class="btn ghost" data-ra="addInd" data-g="${gi}">${ICONS.plus}Indicador</button></div><div class="ra-body">
         ${r.ind.filter(i => i.g === gi).map(raIndHtml).join("") || `<p class="hint">Nenhum indicador neste grupo.</p>`}</div></section>`).join("")}
       <section class="panel"><div class="panel-head"><h2>5. Treinamentos</h2></div><div class="ra-body" data-rasec="treinos">${raTreinoHtml(r)}
@@ -255,6 +256,7 @@
   // Digitação: guarda e atualiza só os números calculados (o teclado não fecha).
   function raInput(t) {
     const r = state.ra; if (!r) return false;
+    if (raAutoInput(t)) return true;
     if (t.dataset.rai) {
       const i = r.ind.find(x => x.id === t.dataset.rai); if (!i) return true;
       i[t.dataset.k] = t.value;
@@ -280,6 +282,9 @@
   // Ao sair do campo: redesenha o gráfico do indicador; mudanças de nome/unidade redesenham a tela.
   function raChange(t) {
     if (!state.ra) return false;
+    // Adiado: o "change" chega no meio do clique em outro botão, e redesenhar ali quebra a tela.
+    if (t.dataset.raauto === "mes") { setTimeout(() => raAutoFill(), 0); return true; }
+    if (t.dataset.raauto || t.dataset.racol || t.dataset.rapal) { setTimeout(() => { if (state.ra.auto?.lastRun) raAutoFill(true); else if (t.dataset.raauto === "sheet") render(); }, 0); return true; }
     if (t.dataset.rai) { if (t.dataset.redraw !== undefined) render(); else raRedrawChart(t.dataset.rai); return true; }
     if (t.dataset.raf === "periodo") { document.querySelectorAll("canvas[data-rachart]").forEach(cv => raRedrawChart(cv.dataset.rachart)); return true; }
     return !!(t.dataset.raf || t.dataset.ratx || t.dataset.rav !== undefined || t.dataset.rat !== undefined || t.dataset.rac);
@@ -361,6 +366,7 @@
       raNovoMes(); return;
     }
     if (a === "exemplo") { raExemplo(); return; }
+    if (a === "auto") { raAutoFill(); return; }
     if (a === "word") { await raWord(); return; }
     if (a === "print") { await raPrint(); return; }
   }
@@ -377,6 +383,7 @@
     r.ind.forEach(i => { i.texto = raAutoText(i); }); r.treinoTexto = raTreinoText(r); r.custoTexto = raCustoText(r);
     render(); raStatus("Preenchi com <b>números inventados</b> para você conhecer o relatório. Para usar de verdade, troque pelos seus números (ou toque em <b>Começar próximo mês</b> depois).");
   }
+  // (preenchimento automático: tools/relatorio-auto.part.js)
   // Guarda os resultados do mês (para tendência e gráficos) e começa o próximo com a mesma configuração.
   function raNovoMes() {
     const r = state.ra, res = {};
@@ -386,7 +393,10 @@
     const n = { ...JSON.parse(JSON.stringify(r)), id: uid(), periodo: raNextPeriod(r.periodo), treinos: [], treinoTexto: "", custoTexto: "", tecno: "", projetos: "" };
     n.ind = r.ind.map(i => ({ ...i, id: uid(), ant: raCalc(i).res == null ? "" : String(Math.round(raCalc(i).res * 100) / 100).replace(".", ","), den: "", num: "", causas: "", acoes: "", texto: "" }));
     n.custos = { fixos: r.custos.fixos.map(x => ({ ...x })), pontuais: [], pecas: [] }; // contratos continuam no mês seguinte
+    if (r.mes) { const [y, m] = r.mes.split("-").map(Number), d = new Date(y, m, 1); n.mes = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`; }
+    n.auto = { ...(r.auto || RA_AUTO_DEFAULT()), lastRun: null };
     state.ra = n; render();
+    if (n.auto.sheetId && state.sheets.some(s => s.id === n.auto.sheetId)) { raAutoFill(true); return; }
     raStatus(`Mês de <b>${esc(r.periodo)}</b> guardado. Comecei <b>${esc(n.periodo)}</b> com os mesmos indicadores e contratos; o resultado anterior de cada indicador já está preenchido.`);
   }
 
