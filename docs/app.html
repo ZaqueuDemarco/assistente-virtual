@@ -2468,6 +2468,7 @@
         ${raField("Unidade", `data-raf="unidade" placeholder="Nome da unidade"`, r.unidade)}${raField("Período de análise", `data-raf="periodo"`, r.periodo)}
         ${raField("Periodicidade", `data-raf="periodicidade"`, r.periodicidade)}${raField("Responsável pela análise", `data-raf="responsavel"`, r.responsavel)}
         ${raField("Data da análise", `data-raf="data"`, r.data, "date")}${raField("Fonte dos dados", `data-raf="fonte"`, r.fonte)}
+        <label class="ra-f"><span>Formato do Word / PDF</span><select data-raf="formato"><option value="dados" ${(r.formato || "dados") === "dados" ? "selected" : ""}>Só dados e gráficos</option><option value="completo" ${r.formato === "completo" ? "selected" : ""}>Completo (com textos e análises)</option></select></label>
       </div></div></section>
       ${raAutoHtml(r)}
       ${RA_GROUPS.map((g, gi) => `<section class="panel"><div class="panel-head"><h2>${gi + 2}. ${g}</h2><button type="button" class="btn ghost" data-ra="addInd" data-g="${gi}">${ICONS.plus}Indicador</button></div><div class="ra-body">
@@ -2849,7 +2850,51 @@
   }
 
   // ---------- Documento (o mesmo conteúdo vai para o Word e para a impressão/PDF) ----------
+  // Formato "dados": só identificação, tabelas, observações (pendências) e gráficos, sem textos explicativos.
+  function raDocDados() {
+    const r = state.ra, B = [];
+    B.push({ t: "title", text: "Relatório de Análise Crítica" }, { t: "subtitle", text: `Engenharia Clínica · ${r.periodo}${r.unidade ? ` · ${r.unidade}` : ""}` });
+    B.push({ t: "table", widths: [35, 65], rows: [["Unidade", r.unidade || "—"], ["Período de análise", r.periodo], ["Responsável pela análise", r.responsavel || "—"], ["Data da análise", /^\d{4}-\d\d-\d\d$/.test(r.data) ? r.data.split("-").reverse().join("/") : r.data || "—"], ["Fonte dos dados", r.fonte]].map(([a, b]) => [{ text: a, bold: true, fill: true }, b]) });
+    const cs = r.ind.map(i => [i, raCalc(i)]), meta = (i, c) => `${i.sentido === "menor" ? "≤ " : ""}${raFmt(c.meta, i.un)}`, st = c => ({ text: c.status, color: c.ok ? "good" : c.ok === false ? "bad" : "" });
+    B.push({ t: "h1", text: "Resumo dos indicadores" }, { t: "table", head: true, widths: [34, 11, 13, 13, 13, 16], rows: [["Indicador", "Meta", "Anterior", "Atual", "Tendência", "Status"], ...cs.map(([i, c]) => [i.nome, meta(i, c), raFmt(c.ant, i.un), { text: raFmt(c.res, i.un), bold: true }, c.tend, st(c)])] });
+    RA_GROUPS.forEach((g, gi) => {
+      const L = cs.filter(([i]) => i.g === gi); if (!L.length) return;
+      B.push({ t: "h1", text: g });
+      L.forEach(([i, c]) => {
+        B.push({ t: "h3", text: i.nome }, { t: "table", head: true, widths: [12, 20, 20, 14, 16, 18], rows: [["Meta", i.denL, i.numL, "Resultado", "Tendência", "Status"], [meta(i, c), c.den ?? "—", c.num ?? "—", { text: raFmt(c.res, i.un), bold: true }, c.tend, st(c)]] });
+        if (i.causas.trim()) B.push({ t: "p", runs: [{ text: "Observações: ", bold: true }, { text: raSentence(i.causas) }] });
+        if (c.res != null) { const src = raChartPng(i); if (src) B.push({ t: "img", src, w: 900, h: 420, alt: `Gráfico ${i.nome}` }); }
+      });
+    });
+    const ts = r.treinos.filter(t => t.nome.trim());
+    if (ts.length) {
+      const L = ts.map(t => [t, raTreinoCalc(t, r.treinoMeta)]), prev = L.reduce((n, [, c]) => n + c.prev, 0), pres = L.reduce((n, [, c]) => n + c.pres, 0);
+      B.push({ t: "h1", text: "Treinamentos" }, { t: "table", head: true, widths: [24, 11, 17, 10, 10, 10, 18], rows: [["Treinamento", "Data", "Público-alvo", "Previstos", "Presentes", "% faltosos", `Status (meta ${r.treinoMeta}%)`], ...L.map(([t, c]) => [t.nome, t.data, t.publico, c.prev, c.pres, `${nfRa.format(c.pf)}%`, st(c)]), [{ text: "Total", bold: true }, "", "", { text: prev, bold: true }, { text: pres, bold: true }, { text: prev ? `${nfRa.format((prev - pres) / prev * 100)}%` : "—", bold: true }, ""]] });
+    }
+    const ct = raCustoTot(r);
+    if (ct.t) {
+      B.push({ t: "h1", text: "Custos" }, { t: "table", head: true, widths: [50, 30, 20], rows: [["Grupo", "Valor", "%"], ["Custos fixos (contratos)", raMoney(ct.f), `${nfRa.format(ct.pf)}%`], ["Serviços pontuais", raMoney(ct.p), `${nfRa.format(ct.pp)}%`], ["Aquisição de peças", raMoney(ct.q), `${nfRa.format(ct.pq)}%`], [{ text: "Total", bold: true }, { text: raMoney(ct.t), bold: true }, { text: "100%", bold: true }]] });
+      const src = raCustoPng(ct); if (src) B.push({ t: "img", src, w: 900, h: 380, alt: "Gráfico de custos" });
+      Object.entries(RA_COST_COLS).forEach(([k, cols]) => {
+        const rows = r.custos[k].filter(x => Object.values(x).some(v => String(v).trim())); if (!rows.length) return;
+        B.push({ t: "h3", text: RA_COST_NAME[k] }, { t: "table", head: true, rows: [cols.map(x => x[1]), ...rows.map(x => cols.map(([f]) => f === "valor" ? raMoney(raNum(x[f])) : x[f] || "—"))] });
+      });
+    }
+    if (r.tecno.trim()) { B.push({ t: "h1", text: "Tecnovigilância" }); String(r.tecno).split(/\n{2,}/).filter(s => s.trim()).forEach(s => B.push({ t: "p", text: s.trim() })); }
+    if (r.projetos.trim()) { B.push({ t: "h1", text: "Implantações e projetos" }); String(r.projetos).split(/\n{2,}/).filter(s => s.trim()).forEach(s => B.push({ t: "p", text: s.trim() })); }
+    return B;
+  }
+  function raCustoPng(ct) {
+    if (typeof Chart === "undefined") return null;
+    const cv = document.createElement("canvas"); cv.width = 900; cv.height = 380; cv.style.cssText = "position:fixed;left:-9999px;width:900px;height:380px"; document.body.appendChild(cv);
+    const ch = new Chart(cv, { type: "bar", data: { labels: ["Custos fixos", "Serviços pontuais", "Peças"], datasets: [{ label: "Valor (R$)", data: [ct.f, ct.p, ct.q], backgroundColor: ["#1f3864", "#c98500", "#2e8b57"], borderRadius: 4, maxBarThickness: 90 }] },
+      options: { indexAxis: "y", responsive: false, animation: false, devicePixelRatio: 2, plugins: { legend: { display: false }, title: { display: true, text: `Custos do período: ${raMoney(ct.t)}`, color: "#222", font: { size: 15 } }, tooltip: { enabled: false } },
+        scales: { x: { beginAtZero: true, ticks: { color: "#222", callback: v => "R$ " + Number(v).toLocaleString("pt-BR") }, grid: { color: "#e3e6ea" } }, y: { ticks: { color: "#222", font: { size: 13 } }, grid: { display: false } } } },
+      plugins: [{ id: "fundo", beforeDraw: c => { const x = c.ctx; x.save(); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.restore(); } }, { id: "rotulos", afterDatasetsDraw: c => { const x = c.ctx, m = c.getDatasetMeta(0); x.save(); x.fillStyle = "#222"; x.font = "13px sans-serif"; x.textBaseline = "middle"; m.data.forEach((b, k) => { const v = [ct.f, ct.p, ct.q][k]; x.fillText(`${raMoney(v)} (${nfRa.format(ct.t ? v / ct.t * 100 : 0)}%)`, b.x + 8, b.y); }); x.restore(); } }] });
+    const url = ch.toBase64Image("image/png"); ch.destroy(); cv.remove(); return url;
+  }
   function raDoc() {
+    if ((state.ra.formato || "dados") === "dados") return raDocDados();
     const r = state.ra, B = [], P = text => String(text || "").split(/\n{2,}/).filter(s => s.trim()).forEach(s => B.push({ t: "p", text: s.trim() }));
     B.push({ t: "title", text: "Relatório de Análise Crítica" }, { t: "subtitle", text: `Engenharia Clínica · ${r.periodo}${r.unidade ? ` · ${r.unidade}` : ""}` });
     B.push({ t: "h1", text: "1. Apresentação" }); P(raTxt(r, "apres"));
