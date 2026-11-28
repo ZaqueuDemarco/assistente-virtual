@@ -180,7 +180,7 @@
     const aiTxt = aiOn() ? "" : ` title="Ligue uma IA em ⚙️ Configurações"`;
     return `<div class="ra">
       <div class="topbar"><div><h1>Relatório de análise crítica</h1><p>${esc(r.periodo)} · ${filled.length ? `${ok} de ${filled.length} indicadores dentro da meta` : "preencha os números dos indicadores"}${state.raHist.length ? ` · ${state.raHist.length} mês(es) anterior(es) guardado(s)` : ""}</p></div>
-        <div class="row"><button type="button" class="btn" data-ra="genAll">Gerar todos os textos</button><button type="button" class="btn"${aiTxt} data-ra="aiAll">✨ Melhorar todos com IA</button><button type="button" class="btn primary" data-ra="word">${ICONS.dl}Baixar Word</button><button type="button" class="btn" data-ra="print">Imprimir / PDF</button><button type="button" class="btn ghost" data-ra="novoMes">Começar próximo mês</button>${filled.length ? "" : `<button type="button" class="btn ghost" data-ra="exemplo">Preencher com exemplo fictício</button>`}</div></div>
+        <div class="row"><button type="button" class="btn" data-ra="genAll">Gerar todos os textos</button><button type="button" class="btn"${aiTxt} data-ra="aiAll">✨ Melhorar todos com IA</button><button type="button" class="btn primary" data-ra="word">${ICONS.dl}Baixar Word</button><button type="button" class="btn" data-ra="print">Imprimir / PDF</button><button type="button" class="btn" data-act="present">${ICONS.present}Apresentar</button><button type="button" class="btn ghost" data-ra="novoMes">Começar próximo mês</button>${filled.length ? "" : `<button type="button" class="btn ghost" data-ra="exemplo">Preencher com exemplo fictício</button>`}</div></div>
       <p class="ra-status" id="raStatus" role="status"></p>
       <section class="panel"><div class="panel-head"><h2>1. Identificação do relatório</h2></div><div class="ra-body"><div class="ra-grid">
         ${raField("Unidade", `data-raf="unidade" placeholder="Nome da unidade"`, r.unidade)}${raField("Período de análise", `data-raf="periodo"`, r.periodo)}
@@ -214,7 +214,7 @@
   function raSeries(i) {
     const hist = (state.raHist || []).slice(-5).map(h => ({ p: h.periodo, v: h.res?.[i.nome] ?? null }));
     const c = raCalc(i);
-    if (!hist.length && c.ant != null) hist.push({ p: "Período anterior", v: c.ant });
+    if (!hist.length && c.ant != null) hist.push({ p: state.ra.mes && typeof raPrevYm === "function" ? raMonthName(raPrevYm(state.ra.mes)) : "Período anterior", v: c.ant });
     return [...hist, { p: state.ra.periodo, v: c.res, cur: true }];
   }
   function raChartConfig(i, light) {

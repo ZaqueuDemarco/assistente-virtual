@@ -35,6 +35,13 @@ Para gerar de novo depois de mudar o `index.html` ou a página: `node tools/buil
 
 Para publicar no GitHub Pages: Settings → Pages → "Deploy from a branch", escolha o branch e a pasta `/docs`. Em repositório privado, o Pages exige plano pago do GitHub.
 
+## Modo apresentação
+
+Botão **Apresentar** no painel e no relatório (ou o comando `apresentar`): tela cheia, um slide por vez. No painel: capa, cartões e cada gráfico. No relatório: capa, resumo dos indicadores, um slide por indicador (resultado grande, status, tendência, gráfico e observações), treinamentos e custos.
+
+- Setas do teclado, clique ou deslizar o dedo para navegar; **Esc** para sair.
+- **Tema claro** para projetor (fica guardado), **Tela cheia** e **Salvar PDF** (um slide por página, A4 deitada).
+
 ## Relatório de análise crítica
 
 Área **Relatório** (ou o comando `relatório`): relatório mensal de análise crítica de indicadores de manutenção de equipamentos, com identificação, indicadores e metas em três grupos, análise de cada indicador (meta, resultado, tendência, status e texto), treinamentos, custos, tecnovigilância, implantações e projetos e histórico de versões.

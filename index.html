@@ -673,6 +673,73 @@
     #raPrint td.good { color: #1e7b46; font-weight: 600; } #raPrint td.bad { color: #b42318; font-weight: 600; }
     #raPrint img { display: block; width: 100%; max-width: 16cm; margin: 6px auto 14px; break-inside: avoid; }
   }
+
+  /* ---------- Modo apresentação ---------- */
+  .apresenta { position: fixed; inset: 0; z-index: 1000; background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
+  .apresenta.light { color-scheme: light; --bg: #ffffff; --surface: #ffffff; --raised: #f2f4f7; --hover: #e8ecf1; --border: #dde3ea; --border-strong: #c3cdd9; --text: #111a25; --text-2: #364354; --muted: #627083; --accent: #1f6feb; --accent-soft: rgba(31,111,235,.10); --good: #1e7b46; --bad: #c0392b; --warn: #a86400; --grid: #e5e9ef; --s1: #2a66d0; --s2: #d0541f; --s3: #12876a; --s4: #ad7200; --s5: #be3f77; }
+  .ap-progress { height: 4px; background: var(--grid); flex: none; }
+  .ap-progress i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+  .ap-stage { flex: 1; min-height: 0; display: flex; align-items: stretch; justify-content: center; padding: 4vh 5vw 2vh; }
+  .ap-slide { width: 100%; max-width: 1500px; display: flex; flex-direction: column; gap: 1.4vh; min-height: 0; }
+  .ap-slide h2 { margin: 0; font: 650 clamp(24px, 3.3vw, 46px)/1.15 var(--sans); letter-spacing: -.01em; text-wrap: balance; }
+  .ap-sub { margin: 0; color: var(--muted); font-size: clamp(14px, 1.5vw, 20px); }
+  .ap-chart { flex: 1; min-height: 0; position: relative; }
+  .ap-rank { overflow: auto; display: flex; flex-direction: column; justify-content: center; }
+  .apresenta .rank { gap: clamp(10px, 3.2vh, 34px); }
+  .apresenta .rank li { font-size: clamp(16px, 2vw, 30px); grid-template-columns: 2em minmax(140px, 1.1fr) minmax(80px, 1.6fr) auto; gap: 16px; }
+  .apresenta .rank .rk-pos { font-size: .8em; }
+  .apresenta .rank .rk-bar { height: .7em; }
+  .ap-capa { margin: auto; text-align: center; display: flex; flex-direction: column; gap: 2vh; }
+  .ap-capa small { color: var(--accent); font: 600 clamp(13px, 1.3vw, 18px) var(--mono); text-transform: uppercase; letter-spacing: .12em; }
+  .ap-capa h1 { margin: 0; font: 700 clamp(36px, 6.4vw, 92px)/1.05 "Bricolage Grotesque", var(--sans); letter-spacing: -.02em; text-wrap: balance; }
+  .ap-capa p { margin: 0; color: var(--text-2); font-size: clamp(16px, 1.9vw, 26px); }
+  .ap-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 2vw; align-content: center; flex: 1; }
+  .apresenta .kpi { padding: 2.4vh 1.6vw; gap: 1vh; cursor: default; }
+  .apresenta .kpi .lbl { font-size: clamp(15px, 1.5vw, 21px); -webkit-line-clamp: 3; }
+  .apresenta .kpi .val { font-size: clamp(28px, 3.6vw, 60px); white-space: nowrap; overflow: visible; text-overflow: clip; }
+  .apresenta .kpi .delta { font-size: clamp(13px, 1.25vw, 18px); }
+  .apresenta .kpi .spark { height: 7vh; }
+  .apresenta .kpi-tools, .apresenta .kpi-add { display: none !important; }
+  .ap-ind { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 3vw; align-items: center; }
+  .ap-ind .ap-chart { height: 100%; }
+  .ap-ind-num { display: flex; flex-direction: column; gap: 2vh; }
+  .ap-big { font: 700 clamp(48px, 8vw, 120px)/1 var(--mono); letter-spacing: -.03em; }
+  .ap-big.ok { color: var(--good); } .ap-big.bad { color: var(--bad); }
+  .apresenta .ra-badge { font-size: clamp(13px, 1.3vw, 18px); padding: 4px 14px; }
+  .ap-ind-num dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 1vh 2vw; font-size: clamp(14px, 1.4vw, 20px); justify-content: start; }
+  .ap-ind-num dt { color: var(--muted); } .ap-ind-num dd { margin: 0; font-weight: 600; }
+  .ap-obs { margin: 0; color: var(--text-2); font-size: clamp(13px, 1.25vw, 18px); line-height: 1.45; max-height: 18vh; overflow: auto; }
+  .ap-custos > div { display: grid; gap: 2px; }
+  .ap-custos small { color: var(--muted); font-size: clamp(13px, 1.2vw, 17px); }
+  .ap-custos b { font: 650 clamp(22px, 2.8vw, 40px) var(--mono); }
+  .ap-custos span { color: var(--text-2); font-size: clamp(13px, 1.2vw, 17px); }
+  .ap-tbl-wrap { flex: 1; min-height: 0; overflow: auto; }
+  .ap-tbl { width: 100%; border-collapse: collapse; font-size: clamp(13px, 1.35vw, 20px); }
+  .ap-tbl th { text-align: left; color: var(--muted); font-weight: 500; padding: 1vh .8vw; border-bottom: 2px solid var(--border-strong); }
+  .ap-tbl td { padding: 1.1vh .8vw; border-bottom: 1px solid var(--border); }
+  .ap-bar { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 16px 10px; opacity: .55; transition: opacity .2s; flex-wrap: wrap; }
+  .ap-bar:hover, .ap-bar:focus-within { opacity: 1; }
+  .ap-count { font: 13px var(--mono); color: var(--muted); min-width: 4em; text-align: center; }
+  @media (max-width: 760px), (orientation: portrait) { .ap-ind { grid-template-columns: 1fr; grid-template-rows: auto minmax(220px, 1fr); } .ap-stage { padding: 3vh 4vw 1vh; } }
+  @media (hover: none) { .ap-bar { opacity: .85; } }
+  /* Todos os slides empilhados (para o PDF): tamanho fixo de página A4 deitada, já na tela, para os gráficos saírem certos. */
+  .apresenta.ap-all .ap-stage { display: block; overflow: auto; padding: 20px; }
+  .apresenta.ap-all .ap-slide { width: 1000px; height: 640px; margin: 0 auto 24px; flex: none; overflow: hidden; }
+  .apresenta.ap-all .ap-chart { height: 440px; flex: none; }
+  .apresenta.ap-all .ap-ind { flex: none; }
+  .apresenta.ap-all .ap-ind .ap-chart { height: 400px; }
+  .apresenta.ap-all .ap-slide h2 { font-size: 34px; } .apresenta.ap-all .ap-capa h1 { font-size: 64px; }
+  .apresenta.ap-all .ap-big { font-size: 84px; } .apresenta.ap-all .kpi .val { font-size: 40px; }
+  @page apslide { size: A4 landscape; margin: 10mm; }
+  @media print {
+    body.ap-printing { background: #fff; height: auto; }
+    body.ap-printing > *:not(#apresenta) { display: none !important; }
+    body.ap-printing .apresenta { position: static; display: block; }
+    body.ap-printing .ap-bar, body.ap-printing .ap-progress { display: none; }
+    body.ap-printing .ap-stage { display: block; padding: 0; }
+    body.ap-printing .ap-slide { page: apslide; break-after: page; break-inside: avoid; margin: 0 auto; }
+    body.ap-printing .ap-slide:last-child { break-after: auto; }
+  }
 </style>
 
 <div class="app">
@@ -1651,6 +1718,7 @@
   const ICONS = {
     painel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
     planilhas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>',
+    present: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M10 8.5v4l3.5-2z"/></svg>',
     relatorio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 17v-3M12 17v-6M16 17v-2"/></svg>',
     tarefas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>',
     sheet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg>',
@@ -1680,6 +1748,7 @@
   function destroyCharts() { charts.forEach(c => c.destroy()); charts = []; }
 
   function render() {
+    if (presenting) { save(); return; } // a apresentação cuida da tela enquanto estiver aberta
     bust();
     destroyCharts();
     renderNav();
@@ -1745,7 +1814,7 @@
     return `${demoBanner()}${sampleBanner()}${sheetTabs()}
       <div class="topbar">
         <div><h1>Painel · ${esc(sh.name)}</h1><p>${sh.rows.length} linhas · ${sh.api ? `<span class="tag ${sh.api.lastError ? "bad" : "api"}" title="${esc(sh.api.url)}">API${sh.api.lastError ? " · falhou" : ""}</span> atualizado ${sh.api.lastAt ? new Date(sh.api.lastAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"}` : "atualizado ao editar a planilha"} ${isSample ? '· <span class="tag">dados de exemplo</span>' : ""}</p></div>
-        <div class="row">${sheetSelect()}${sh.api ? `<button class="btn primary" data-act="apiRefresh">${ICONS.refresh}Atualizar</button><button class="btn" data-act="apiEdit" aria-label="Editar conexão com a API" title="Editar conexão">${ICONS.link}</button>` : ""}<button class="btn" data-act="import">${ICONS.up}Importar dados</button><button class="btn danger" data-act="wipe">${ICONS.trash}Apagar dados</button></div>
+        <div class="row">${sheetSelect()}${sh.api ? `<button class="btn primary" data-act="apiRefresh">${ICONS.refresh}Atualizar</button><button class="btn" data-act="apiEdit" aria-label="Editar conexão com a API" title="Editar conexão">${ICONS.link}</button>` : ""}<button class="btn" data-act="present" title="Tela cheia, um gráfico por vez">${ICONS.present}Apresentar</button><button class="btn" data-act="import">${ICONS.up}Importar dados</button><button class="btn danger" data-act="wipe">${ICONS.trash}Apagar dados</button></div>
       </div>
       <div class="kpis" id="kpis"></div>
       <div class="filters">
@@ -1831,7 +1900,7 @@
   const valueLabels = { id: "vl", afterDatasetsDraw(chart, _, o) {
     if (!o || !o.on) return;
     const { ctx } = chart; ctx.save();
-    ctx.font = "600 11.5px 'IBM Plex Sans', system-ui, sans-serif"; ctx.fillStyle = o.color;
+    ctx.font = `600 ${presenting ? 16 : 11.5}px 'IBM Plex Sans', system-ui, sans-serif`; ctx.fillStyle = o.color;
     chart.data.datasets.forEach((ds, i) => {
       const meta = chart.getDatasetMeta(i); if (meta.hidden) return;
       meta.data.forEach((el, j) => {
@@ -1848,8 +1917,8 @@
     if (!o || !o.on) return;
     const el = chart.getDatasetMeta(0).data[0]; if (!el) return;
     const { ctx } = chart; ctx.save(); ctx.textAlign = "center";
-    ctx.fillStyle = o.color; ctx.font = "600 20px 'IBM Plex Sans', system-ui, sans-serif"; ctx.textBaseline = "bottom"; ctx.fillText(o.text, el.x, el.y + 4);
-    ctx.fillStyle = o.sub; ctx.font = "12px 'IBM Plex Sans', system-ui, sans-serif"; ctx.textBaseline = "top"; ctx.fillText(o.label, el.x, el.y + 8);
+    ctx.fillStyle = o.color; ctx.font = `600 ${presenting ? 34 : 20}px 'IBM Plex Sans', system-ui, sans-serif`; ctx.textBaseline = "bottom"; ctx.fillText(o.text, el.x, el.y + 4);
+    ctx.fillStyle = o.sub; ctx.font = `${presenting ? 16 : 12}px 'IBM Plex Sans', system-ui, sans-serif`; ctx.textBaseline = "top"; ctx.fillText(o.label, el.x, el.y + 8);
     ctx.restore();
   } };
 
@@ -2459,7 +2528,7 @@
     const aiTxt = aiOn() ? "" : ` title="Ligue uma IA em ⚙️ Configurações"`;
     return `<div class="ra">
       <div class="topbar"><div><h1>Relatório de análise crítica</h1><p>${esc(r.periodo)} · ${filled.length ? `${ok} de ${filled.length} indicadores dentro da meta` : "preencha os números dos indicadores"}${state.raHist.length ? ` · ${state.raHist.length} mês(es) anterior(es) guardado(s)` : ""}</p></div>
-        <div class="row"><button type="button" class="btn" data-ra="genAll">Gerar todos os textos</button><button type="button" class="btn"${aiTxt} data-ra="aiAll">✨ Melhorar todos com IA</button><button type="button" class="btn primary" data-ra="word">${ICONS.dl}Baixar Word</button><button type="button" class="btn" data-ra="print">Imprimir / PDF</button><button type="button" class="btn ghost" data-ra="novoMes">Começar próximo mês</button>${filled.length ? "" : `<button type="button" class="btn ghost" data-ra="exemplo">Preencher com exemplo fictício</button>`}</div></div>
+        <div class="row"><button type="button" class="btn" data-ra="genAll">Gerar todos os textos</button><button type="button" class="btn"${aiTxt} data-ra="aiAll">✨ Melhorar todos com IA</button><button type="button" class="btn primary" data-ra="word">${ICONS.dl}Baixar Word</button><button type="button" class="btn" data-ra="print">Imprimir / PDF</button><button type="button" class="btn" data-act="present">${ICONS.present}Apresentar</button><button type="button" class="btn ghost" data-ra="novoMes">Começar próximo mês</button>${filled.length ? "" : `<button type="button" class="btn ghost" data-ra="exemplo">Preencher com exemplo fictício</button>`}</div></div>
       <p class="ra-status" id="raStatus" role="status"></p>
       <section class="panel"><div class="panel-head"><h2>1. Identificação do relatório</h2></div><div class="ra-body"><div class="ra-grid">
         ${raField("Unidade", `data-raf="unidade" placeholder="Nome da unidade"`, r.unidade)}${raField("Período de análise", `data-raf="periodo"`, r.periodo)}
@@ -2493,7 +2562,7 @@
   function raSeries(i) {
     const hist = (state.raHist || []).slice(-5).map(h => ({ p: h.periodo, v: h.res?.[i.nome] ?? null }));
     const c = raCalc(i);
-    if (!hist.length && c.ant != null) hist.push({ p: "Período anterior", v: c.ant });
+    if (!hist.length && c.ant != null) hist.push({ p: state.ra.mes && typeof raPrevYm === "function" ? raMonthName(raPrevYm(state.ra.mes)) : "Período anterior", v: c.ant });
     return [...hist, { p: state.ra.periodo, v: c.res, cur: true }];
   }
   function raChartConfig(i, light) {
@@ -3017,6 +3086,172 @@
   }
 
   /* =====================================================================
+     Modo apresentação: tela cheia, um slide por vez (capa, cartões, cada gráfico;
+     ou, no relatório, resumo e um slide por indicador). Setas, toque ou clique
+     para navegar; tema claro para projetor; PDF com um slide por página.
+     ===================================================================== */
+  let ap = null, presenting = false;
+  const AP_TEMA = "assistente-apresentacao-tema";
+  function apSlides(kind) {
+    const S = [];
+    if (kind === "relatorio") {
+      const r = raEnsure();
+      S.push({ t: "capa", titulo: "Análise crítica dos indicadores", sub: ["Engenharia Clínica", r.periodo, r.unidade].filter(Boolean).join(" · ") });
+      S.push({ t: "raResumo" });
+      r.ind.forEach(i => { if (raCalc(i).res != null) S.push({ t: "raInd", id: i.id }); });
+      if (r.treinos.some(t => t.nome.trim())) S.push({ t: "raTreino" });
+      if (raCustoTot(r).t) S.push({ t: "raCusto" });
+      return S;
+    }
+    const sh = sheet(); if (!sh) return S;
+    const f = state.filter, rows = filteredRows(sh);
+    S.push({ t: "capa", titulo: sh.name, sub: [f.val ? `${sh.columns[f.col]}: ${f.val}` : "", `${nfNum.format(rows.length)} registros`, new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })].filter(Boolean).join(" · ") });
+    if (cardsFor(sh).length) S.push({ t: "kpis" });
+    state.charts.filter(c => c.sheetId === sh.id).forEach(c => S.push({ t: "chart", id: c.id }));
+    return S;
+  }
+  const apBadge = (ok, txt) => `<span class="ra-badge ${ok ? "ok" : ok === false ? "bad" : "neu"}">${esc(txt)}</span>`;
+  function apSlideHtml(s) {
+    if (s.t === "capa") return `<div class="ap-capa"><small>Assistente de Gestão</small><h1>${esc(s.titulo)}</h1><p>${esc(s.sub)}</p></div>`;
+    if (s.t === "kpis") { const sh = sheet(), rows = filteredRows(sh); return `<h2>Indicadores</h2><div class="kpis ap-kpis">${cardsFor(sh).map((cd, i) => cardHtml(sh, cd, rows, i)).join("")}</div>`; }
+    if (s.t === "chart") {
+      const sh = sheet(), c = state.charts.find(x => x.id === s.id); if (!c) return "";
+      return `<h2>${esc(c.title)}</h2><p class="ap-sub">${esc(unitText(sh, c))}</p><div class="ap-chart ${c.type === "rank" ? "ap-rank" : ""}">${c.type === "rank" ? `<ol class="rank" id="r_${c.id}"></ol>` : `<canvas id="c_${c.id}" role="img" aria-label="${esc(c.title)}"></canvas>`}</div>`;
+    }
+    const r = state.ra;
+    if (s.t === "raResumo") {
+      const cs = r.ind.map(i => [i, raCalc(i)]), ok = cs.filter(([, c]) => c.ok).length, n = cs.filter(([, c]) => c.ok != null).length;
+      return `<h2>Resumo dos indicadores</h2><p class="ap-sub">${esc(r.periodo)} · ${ok} de ${n} dentro da meta</p><div class="ap-tbl-wrap"><table class="ap-tbl"><thead><tr><th>Indicador</th><th>Meta</th><th>Anterior</th><th>Atual</th><th>Tendência</th><th>Status</th></tr></thead><tbody>
+        ${cs.map(([i, c]) => `<tr><td>${esc(i.nome)}</td><td>${i.sentido === "menor" ? "≤ " : ""}${raFmt(c.meta, i.un)}</td><td>${raFmt(c.ant, i.un)}</td><td><b>${raFmt(c.res, i.un)}</b></td><td>${esc(c.tend)}</td><td>${apBadge(c.ok, c.status)}</td></tr>`).join("")}</tbody></table></div>`;
+    }
+    if (s.t === "raInd") {
+      const i = r.ind.find(x => x.id === s.id); if (!i) return ""; const c = raCalc(i);
+      return `<h2>${esc(i.nome)}</h2><p class="ap-sub">${esc(RA_GROUPS[i.g] || "")} · ${esc(r.periodo)}</p>
+        <div class="ap-ind"><div class="ap-ind-num"><span class="ap-big ${c.ok ? "ok" : c.ok === false ? "bad" : ""}">${raFmt(c.res, i.un)}</span>
+          <div class="row">${apBadge(c.ok, c.status)}${apBadge(c.tend === "Favorável" ? true : c.tend === "Desfavorável" ? false : null, c.tend === "—" ? "Sem período anterior" : `Tendência ${c.tend.toLowerCase()}`)}</div>
+          <dl><dt>Meta</dt><dd>${i.sentido === "menor" ? "≤ " : "≥ "}${raFmt(c.meta, i.un)}</dd><dt>Período anterior</dt><dd>${raFmt(c.ant, i.un)}</dd><dt>${esc(i.denL)}</dt><dd>${c.den ?? "—"}</dd><dt>${esc(i.numL)}</dt><dd>${c.num ?? "—"}</dd></dl></div>
+          <div class="ap-chart"><canvas id="ap_ra_${i.id}" role="img" aria-label="Gráfico de ${esc(i.nome)}"></canvas></div></div>
+        ${i.causas.trim() ? `<p class="ap-obs"><b>Observações:</b> ${esc(raSentence(i.causas))}</p>` : ""}`;
+    }
+    if (s.t === "raTreino") {
+      const L = r.treinos.filter(t => t.nome.trim()).map(t => [t, raTreinoCalc(t, r.treinoMeta)]);
+      return `<h2>Treinamentos</h2><p class="ap-sub">Meta: participação mínima de ${esc(r.treinoMeta)}%</p><div class="ap-tbl-wrap"><table class="ap-tbl"><thead><tr><th>Treinamento</th><th>Data</th><th>Público</th><th>Previstos</th><th>Presentes</th><th>Faltosos</th><th>Status</th></tr></thead><tbody>
+        ${L.map(([t, c]) => `<tr><td>${esc(t.nome)}</td><td>${esc(t.data)}</td><td>${esc(t.publico)}</td><td>${c.prev}</td><td>${c.pres}</td><td>${c.falt} (${nfRa.format(c.pf)}%)</td><td>${apBadge(c.ok, c.status)}</td></tr>`).join("")}</tbody></table></div>`;
+    }
+    if (s.t === "raCusto") {
+      const ct = raCustoTot(r);
+      return `<h2>Custos do período</h2><p class="ap-sub">Total: ${raMoney(ct.t)}</p><div class="ap-ind"><div class="ap-ind-num ap-custos">
+        ${[["Custos fixos (contratos)", ct.f, ct.pf], ["Serviços pontuais", ct.p, ct.pp], ["Aquisição de peças", ct.q, ct.pq]].map(([l, v, p]) => `<div><small>${l}</small><b>${raMoney(v)}</b><span>${nfRa.format(p)}%</span></div>`).join("")}
+        </div><div class="ap-chart"><canvas id="ap_custo" role="img" aria-label="Gráfico de custos"></canvas></div></div>`;
+    }
+    return "";
+  }
+  // Desenha os gráficos do slide com as cores do tema da apresentação.
+  function apDraw(s, box) {
+    const cs = getComputedStyle(box), tok = n => cs.getPropertyValue(n).trim(), series = ["--s1", "--s2", "--s3", "--s4", "--s5"].map(tok);
+    Chart.defaults.color = tok("--muted");
+    if (s.t === "kpis") {
+      const sh = sheet(), rows = filteredRows(sh);
+      cardsFor(sh).forEach((cd, i) => {
+        const el = box.querySelector("#spark_" + i); if (!el) return;
+        const pts = cardSeries(sh, cd, rows);
+        if (!pts || pts.size < 2) { el.parentElement.remove(); return; }
+        charts.push(new Chart(el, { type: "line", data: { labels: [...pts.keys()], datasets: [{ data: [...pts.values()], borderColor: series[0], borderWidth: 3, pointRadius: 0, fill: true, backgroundColor: series[0] + "22", tension: 0 }] }, options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { display: false } } } }));
+      });
+    }
+    if (s.t === "chart") { const sh = sheet(), c = state.charts.find(x => x.id === s.id); if (c) drawChart(sh, c, filteredRows(sh), tok, series); }
+    if (s.t === "raInd") {
+      const i = state.ra.ind.find(x => x.id === s.id), cv = box.querySelector(`#ap_ra_${s.id}`); if (!i || !cv) return;
+      const cfg = raChartConfig(i, ap.light); cfg.options.responsive = true; cfg.options.devicePixelRatio = undefined; cfg.options.plugins.title.display = false; cfg.plugins = [];
+      cfg.options.scales.x.ticks.font = cfg.options.scales.y.ticks.font = { size: 15 }; cfg.options.plugins.legend.labels.font = { size: 15 };
+      charts.push(new Chart(cv, cfg));
+    }
+    if (s.t === "raCusto") {
+      const cv = box.querySelector("#ap_custo"), ct = raCustoTot(state.ra); if (!cv) return;
+      charts.push(new Chart(cv, { type: "doughnut", data: { labels: ["Custos fixos", "Serviços pontuais", "Peças"], datasets: [{ data: [ct.f, ct.p, ct.q], backgroundColor: series.slice(0, 3), borderColor: tok("--bg"), borderWidth: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, animation: false, cutout: "60%", plugins: { legend: { position: "bottom", labels: { color: tok("--text-2"), font: { size: 15 }, usePointStyle: true } }, tooltip: { callbacks: { label: x => ` ${x.label}: ${raMoney(x.parsed)}` } } } } }));
+    }
+  }
+  function apShow() {
+    const box = $("#apresenta"); if (!box || !ap) return;
+    destroyCharts();
+    const s = ap.slides[ap.i], stage = box.querySelector(".ap-stage");
+    stage.innerHTML = `<div class="ap-slide ap-s-${s.t}">${apSlideHtml(s)}</div>`;
+    box.querySelector(".ap-count").textContent = `${ap.i + 1} / ${ap.slides.length}`;
+    box.querySelector(".ap-progress i").style.width = `${(ap.i + 1) / ap.slides.length * 100}%`;
+    apDraw(s, box);
+  }
+  function apStart(kind) {
+    if (typeof Chart === "undefined") return say("Os gráficos não carregaram (sem internet?). Use a versão offline para apresentar.", "bot", "err");
+    const slides = apSlides(kind);
+    if (!slides.length) return say("Não há o que apresentar ainda: importe uma planilha ou preencha o relatório.", "bot", "err");
+    let light = false; try { light = localStorage.getItem(AP_TEMA) === "claro"; } catch {}
+    ap = { kind, slides, i: 0, light }; presenting = true;
+    closeAssist?.();
+    destroyCharts(); $("#view").innerHTML = "";
+    Chart.defaults.font.size = 15;
+    const box = document.createElement("div");
+    box.id = "apresenta"; box.className = `apresenta ${light ? "light" : ""}`; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Apresentação");
+    box.innerHTML = `<div class="ap-progress"><i></i></div><div class="ap-stage"></div>
+      <div class="ap-bar"><div class="row"><button type="button" class="btn ghost" data-ap="prev" aria-label="Slide anterior">◀</button><span class="ap-count"></span><button type="button" class="btn ghost" data-ap="next" aria-label="Próximo slide">▶</button></div>
+      <div class="row"><button type="button" class="btn ghost" data-ap="tema">${light ? "Tema escuro" : "Tema claro"}</button><button type="button" class="btn ghost" data-ap="full">Tela cheia</button><button type="button" class="btn ghost" data-ap="pdf">Salvar PDF</button><button type="button" class="btn" data-ap="sair">Sair (Esc)</button></div></div>`;
+    document.body.appendChild(box);
+    box.addEventListener("click", apClick);
+    let x0 = null;
+    box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) apGo(dx < 0 ? 1 : -1); }, { passive: true });
+    apShow();
+  }
+  function apGo(d) { if (!ap) return; const n = Math.max(0, Math.min(ap.slides.length - 1, ap.i + d)); if (n !== ap.i) { ap.i = n; apShow(); } }
+  function apStop() {
+    if (!ap) return;
+    destroyCharts(); $("#apresenta")?.remove(); ap = null; presenting = false;
+    Chart.defaults.font.size = 12;
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    document.body.classList.remove("ap-printing");
+    render();
+  }
+  function apClick(e) {
+    e.stopPropagation(); // os cartões e gráficos não abrem os editores durante a apresentação
+    const b = e.target.closest("[data-ap]");
+    if (b) {
+      const a = b.dataset.ap;
+      if (a === "prev") apGo(-1); else if (a === "next") apGo(1); else if (a === "sair") apStop();
+      else if (a === "tema") { ap.light = !ap.light; try { localStorage.setItem(AP_TEMA, ap.light ? "claro" : "escuro"); } catch {} $("#apresenta").classList.toggle("light", ap.light); b.textContent = ap.light ? "Tema escuro" : "Tema claro"; apShow(); }
+      else if (a === "full") { const el = $("#apresenta"); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {}); }
+      else if (a === "pdf") apPdf();
+      return;
+    }
+    if (e.target.closest(".ap-bar, a, button, input, select, canvas, .ap-tbl-wrap")) return;
+    apGo(e.clientX < innerWidth * 0.3 ? -1 : 1);
+  }
+  // PDF: todos os slides empilhados, um por página (paisagem), e a janela de impressão.
+  function apPdf() {
+    const box = $("#apresenta"); if (!box) return;
+    destroyCharts();
+    box.classList.add("ap-all"); document.body.classList.add("ap-printing");
+    const stage = box.querySelector(".ap-stage");
+    stage.innerHTML = ap.slides.map(s => `<div class="ap-slide ap-s-${s.t}">${apSlideHtml(s)}</div>`).join("");
+    [...stage.children].forEach((el, k) => apDraw(ap.slides[k], box));
+    const back = () => { removeEventListener("afterprint", back); if (!ap) return; box.classList.remove("ap-all"); document.body.classList.remove("ap-printing"); apShow(); };
+    addEventListener("afterprint", back);
+    setTimeout(() => { try { window.print(); } catch { back(); } }, 300);
+  }
+  // Teclado: só a apresentação responde enquanto ela está aberta.
+  addEventListener("keydown", e => {
+    if (!ap) return;
+    const k = e.key;
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(k)) apGo(1);
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(k)) apGo(-1);
+    else if (k === "Home") { ap.i = 0; apShow(); }
+    else if (k === "End") { ap.i = ap.slides.length - 1; apShow(); }
+    else if (k === "Escape") { if (!document.fullscreenElement) apStop(); }
+    else return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+  document.addEventListener("fullscreenchange", () => { if (ap && !document.body.classList.contains("ap-printing")) setTimeout(apShow, 50); });
+
+  /* =====================================================================
      Assistente: comandos
      ===================================================================== */
   const COMMANDS = [
@@ -3038,6 +3273,7 @@
     ["modo offline", "Não busca nada na internet"],
     ["modo online", "Volta a usar APIs e IA"],
     ["menu", "Menu de pedidos prontos"],
+    ["apresentar", "Modo apresentação: tela cheia, um gráfico por vez (setas para navegar, Esc para sair)"],
     ...(DEMO ? [] : [["relatório", "Relatório mensal de análise crítica dos indicadores (Word e PDF)"], ["baixar relatório", "Baixa o relatório de análise crítica em Word"]]),
     ["baixar versão reserva", "Baixa o assistente num arquivo que abre sem internet e sem o Claude"],
     ["armazenamento", "Mostra quanto espaço os dados ocupam"],
@@ -3166,6 +3402,7 @@
     if (/^(capa|inicio|tela inicial|abertura)$/.test(n)) { showCover(); return say("Abri a capa."); }
     if (!DEMO && /^(abrir |ver |fazer |montar |novo )?(o )?relatorio( de analise critica| mensal| de indicadores)?$|^analise critica$/.test(n)) { goto("relatorio"); return say(`Abri o <b>relatório de análise crítica</b> (${esc(raEnsure().periodo)}). Preencha os números de cada indicador; os textos podem ser gerados com <b>Gerar texto</b> e o relatório sai em Word ou PDF.`); }
     if (!DEMO && /^(baixar|exportar|gerar) (o )?relatorio( em)?( word| docx)?$/.test(n)) { raEnsure(); await raWord(); return; }
+    if (/^(apresentar|apresentacao|modo apresentacao|iniciar apresentacao|apresentar (o )?(painel|relatorio))$/.test(n)) { const k = /relatorio/.test(n) || (state.view === "relatorio" && !/painel/.test(n)) ? "relatorio" : "painel"; if (k === "painel" && !state.sheets.length) return say("Importe uma planilha primeiro; depois digite <b>apresentar</b>."); apStart(DEMO ? "painel" : k); return; }
     if (/^(configuracoes|configuracao|configurar|ajustes|config|configurar (a )?ia|escolher (a )?ia)$/.test(n)) { openCfg(); return say("Abri as configurações de internet e IA."); }
     if (/^(modo offline|ficar offline|desligar (a )?internet|sem internet)$/.test(n)) { cfg.online = false; saveCfg(); return say("📴 <b>Modo offline ligado.</b> Não busco nada na internet; APIs e IA ficam desligadas. Para voltar: " + code("modo online") + "."); }
     if (/^(modo online|ficar online|ligar (a )?internet)$/.test(n)) { cfg.online = true; saveCfg(); const e = aiEngine(); return say(`🌐 <b>Modo online.</b> ${e ? `IA: ${e.kind === "sample" ? "Claude do link" : AI_PROVIDERS[e.id].name}.` : "IA desligada; para ligar, abra ⚙️ Configurações."}`); }
@@ -5222,6 +5459,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (t.dataset.fval !== undefined) { state.filter.val = t.dataset.fval; render(); return; }
     if (t.dataset.deltask) { state.tasks = state.tasks.filter(x => x.id !== t.dataset.deltask); render(); return; }
     if (t.dataset.act === "import") { openImport(); return; }
+    if (t.dataset.act === "present") { apStart(state.view === "relatorio" ? "relatorio" : "painel"); return; }
     if (t.dataset.act === "settings") { openCfg(); return; }
     if (t.dataset.act === "apiRefresh") { openAssist(); refreshApi(sheet()); return; }
     if (t.dataset.act === "apiEdit") { openApi(sheet()); return; }
