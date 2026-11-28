@@ -77,6 +77,18 @@ Botão **Apresentar** no painel e no relatório (ou o comando `apresentar`): tel
 - **Painel**: indicadores com variação e minigráficos, filtros por categoria e gráficos de barras, linhas ou rosca que se atualizam quando a planilha muda.
 - **Tarefas**: prazos, atrasadas em destaque e contagem de pendentes.
 
+## Perguntas sem IA
+
+Sem nenhuma IA ligada (e sem internet), o assistente responde as perguntas mais comuns sobre a planilha aberta, usando os nomes das colunas e os valores que aparecem nela:
+
+- contagem: "quantas corretivas o setor UTI teve em outubro?" (mostra também o mês anterior e a variação), "quantas O.S. não fechadas?", "quantas sem fechamento?";
+- soma e média: "quanto gastamos com mão de obra em setembro?", "qual a média de horas das corretivas?", "qual o maior custo peças?";
+- ranking: "qual setor gastou mais?", "qual equipamento teve mais corretivas?", "quem tem mais O.S. abertas?", "top 3 setores com mais O.S.";
+- por grupo: "quantas corretivas por setor em outubro?", "quantas O.S. por mês?";
+- listas: "quais peças estão abaixo do estoque mínimo?", "em quais meses o realizado passou do orçado?", "quais contratos vencem nos próximos 6 meses?", "quais O.S. estão atrasadas?" (data programada antes de hoje e ainda não fechada), "quais O.S. com custo peças acima de 1000?".
+
+Cada resposta diz o que foi considerado ("Considerei: Tipo = Corretiva · mês Out/26") e traz botões para ver as linhas, criar o gráfico ou o cartão no painel. O menu de pedidos e as sugestões do chat trazem perguntas prontas feitas com os dados da planilha. Com uma IA ligada, as perguntas vão primeiro para a IA; as regras continuam como reserva.
+
 ## Pedidos livres
 
 No link do Claude, o assistente entende pedidos em linguagem natural. Os comandos conhecidos continuam funcionando na hora; perguntas (com "?", "qual", "quantas", "me diga", "poderia"...) e tudo o que as regras não reconhecem vão para o Claude, que:
@@ -86,7 +98,7 @@ No link do Claude, o assistente entende pedidos em linguagem natural. Os comando
 - filtra o painel e executa comandos do assistente (exportar, criar tarefa, ordenar...);
 - lembra das últimas perguntas, então dá para continuar: "e em setembro?".
 
-Comandos que apagam ou restauram dados nunca são executados pela IA; ela diz qual comando digitar. O primeiro pedido livre pede sua permissão e usa o seu limite de uso do Claude. Fora do Claude (arquivo aberto no computador), valem só os comandos.
+Comandos que apagam ou restauram dados nunca são executados pela IA; ela diz qual comando digitar. O primeiro pedido livre pede sua permissão e usa o seu limite de uso do Claude. Fora do Claude, sem chave de IA, valem os comandos e as perguntas sem IA (acima).
 
 Gráficos comparativos e com filtro (funcionam também sem a IA):
 

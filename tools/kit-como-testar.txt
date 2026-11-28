@@ -5,7 +5,8 @@ COMO USAR
 1. Abra o assistente (link do GitHub ou versão offline).
 2. Toque em "Importar dados" e escolha um arquivo deste kit. Confira a prévia e toque em "Criar planilha".
 3. Digite os pedidos abaixo no chat, ou digite "menu" para ver as opções prontas.
-   Os pedidos abaixo funcionam SEM IA (modo offline também). Com a IA ligada, pergunte do seu jeito.
+   Tudo abaixo funciona SEM IA (modo offline também), inclusive as perguntas.
+   Use nas perguntas as palavras que aparecem na planilha (nomes de colunas e valores).
 
 01-ordens-de-servico.xlsx (360 ordens de serviço, 12 meses)
    gráfico de O.S. por mês
@@ -14,14 +15,15 @@ COMO USAR
    cartão de O.S. abertas
    cartão de custo peças das corretivas
    filtrar tipo corretiva        (depois: limpar filtros)
-   Com IA: "qual setor gastou mais com peças?", "quantas O.S. urgentes estão abertas?"
+   Perguntas: "qual setor gastou mais com peças?", "quantas O.S. abertas?",
+              "quem tem mais O.S. abertas?", "quantas corretivas a Produção teve em setembro?"
 
 02-estoque-de-pecas.xlsx (26 peças, com quantidade e estoque mínimo)
    gráfico de quantidade por categoria
    cartão de quantidade dos rolamentos
    gráfico de custo unitário por fornecedor
    filtrar categoria elétrica
-   Com IA: "quais peças estão abaixo do estoque mínimo?"
+   Pergunta: "quais peças estão abaixo do estoque mínimo?"
 
 03-plano-de-preventivas.xlsx (60 preventivas: vencidas, a vencer e em dia)
    gráfico de preventivas por status
@@ -34,13 +36,13 @@ COMO USAR
    gráfico de valor mensal por fornecedor
    cartão de valor mensal dos contratos ativos
    filtrar situação vencido
-   Com IA: "quais contratos vencem nos próximos 6 meses?"
+   Perguntas: "quais contratos vencem nos próximos 6 meses?", "quais contratos estão vencidos?"
 
 05-orcamento-x-realizado.xlsx (duas abas: resumo mensal e lançamentos)
    gráfico de realizado por centro de custo
    gráfico de orçado por mês
    cartão de realizado da frota
-   Com IA: "em quais meses o realizado passou do orçado?"
+   Pergunta: "em quais meses o realizado passou do orçado?"
 
 06-consumo-energia-agua.csv (180 dias, 3 prédios)
    gráfico de energia por mês
@@ -65,6 +67,8 @@ COMO USAR
    Para o relatório de análise crítica: importe este arquivo, abra "Relatório",
    escolha o mês (ex.: outubro/2026), informe o total de equipamentos (180)
    e toque em "Identificar e preencher".
+   Perguntas: "quantas preventivas em outubro?", "qual equipamento teve mais corretivas?",
+              "quantas corretivas por setor em outubro?", "quais O.S. estão atrasadas?"
 
 OUTRAS COISAS PARA TESTAR
 - API de teste (fictícia), no link do GitHub: Importar dados > Conectar API > "Usar a API de teste".
