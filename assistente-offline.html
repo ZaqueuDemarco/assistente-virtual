@@ -145,6 +145,20 @@
 
   /* ---------- Filters ---------- */
   .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .fbar { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); margin-bottom: 4px; }
+  .fbar-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .fsel { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 0 1 190px; }
+  .fsel > span { color: var(--muted); font-size: 11.5px; letter-spacing: .02em; }
+  .fsel .ctl { width: 100%; min-width: 0; }
+  .fsel.on .ctl { border-color: var(--accent); background: var(--accent-soft); }
+  .fper { display: flex; gap: 6px; align-items: center; } .fper i { color: var(--muted); font-style: normal; font-size: 12px; }
+  .fper .ctl { width: auto; flex: 1 1 0; }
+  .fsel:first-child:has(.fper) { flex-basis: 260px; }
+  .fsearch { flex: 1 1 180px; }
+  .fbar-info { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; }
+  .fbar-info b { color: var(--text); }
+  .fbar-info .btn { padding: 3px 10px; font-size: 12px; }
+  @media (max-width: 640px) { .fsel { flex: 1 1 calc(50% - 10px); } .fsel:first-child:has(.fper), .fsearch { flex-basis: 100%; } }
   .filters label { color: var(--muted); font-size: 12px; }
   .chip {
     display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
@@ -1340,7 +1354,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     }
     const tt = $("#cTitle"); if (tt) tt.placeholder = cardTitle(sh, { ...d, title: "" });
     const all = filteredRows(sh), dl = cardDelta(sh, d, all), pv = $("#cPreview");
-    if (pv) pv.innerHTML = `<span>Vai mostrar</span><b>${esc(cardTitle(sh, d))}: ${esc(cardFormat(sh, d, cardValue(sh, d, all)))}</b><small>${[state.filter.val ? `com o filtro do painel (${esc(state.filter.val)})` : "", dl ? `comparação: ${esc(dl.label)}` : ""].filter(Boolean).join(" · ") || "com todos os registros da planilha"}</small>`;
+    if (pv) pv.innerHTML = `<span>Vai mostrar</span><b>${esc(cardTitle(sh, d))}: ${esc(cardFormat(sh, d, cardValue(sh, d, all)))}</b><small>${[filterConds(sh).length || state.filter.q ? `com o filtro do painel (${esc(filterLabel(sh))})` : "", dl ? `comparação: ${esc(dl.label)}` : ""].filter(Boolean).join(" · ") || "com todos os registros da planilha"}</small>`;
   }
   const CARD_FIELDS = { cMeasure: "measure", cFilter: "filter", cPeriod: "period", cCmp: "cmp" };
   let cardTimer = null;
@@ -1572,11 +1586,77 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const textCols = sh => { const n = numericCols(sh); return sh.columns.map((_, c) => c).filter(c => !n.includes(c)); };
   const colTotal = (sh, c, rows) => rows.reduce((s, r) => { const v = cellValue(sh, r, c).v; return s + (typeof v === "number" ? v : 0); }, 0);
 
+  /* Filtros do painel: valores de várias colunas (todas precisam valer), busca por texto e período.
+     state.filter = { col, val (filtro antigo, continua valendo), more: {coluna: valor}, from, to (meses), q (busca) }
+     O período não corta as linhas aqui: vira o período dos cartões e gráficos (assim a comparação com o mês anterior continua funcionando). */
+  function filterConds(sh) {
+    const f = state.filter, out = [];
+    if (!sh || sh.id !== state.activeSheet) return out;
+    if (f.val && f.col != null && f.col < sh.columns.length) out.push([f.col, f.val]);
+    Object.entries(f.more || {}).forEach(([c, v]) => { c = +c; if (v && c < sh.columns.length && !(c === f.col && f.val)) out.push([c, v]); });
+    return out;
+  }
   function filteredRows(sh) {
-    const all = sh.rows.map((_, i) => i);
-    const f = state.filter;
-    if (sh.id !== state.activeSheet || !f.val || f.col == null) return all;
-    return all.filter(r => norm(sh.rows[r][f.col]) === norm(f.val));
+    const all = sh.rows.map((_, i) => i), f = state.filter;
+    if (sh.id !== state.activeSheet) return all;
+    const conds = filterConds(sh), q = norm(f.q || "");
+    if (!conds.length && !q) return all;
+    return all.filter(r => conds.every(([c, v]) => norm(sh.rows[r][c]) === norm(v)) && (!q || sh.rows[r].some(v => norm(v).includes(q))));
+  }
+  // Período escolhido no painel -> {from, to} (chaves de mês da planilha) ou null
+  function painelRange(sh) {
+    const f = state.filter, P = sh && sh.id === state.activeSheet ? periodInfo(sh) : null;
+    if (!P || (!f.from && !f.to)) return null;
+    const has = k => P.keys.some(x => x.key === k);
+    let from = has(f.from) ? f.from : P.keys[0].key, to = has(f.to) ? f.to : P.keys[P.keys.length - 1].key;
+    const o = k => P.keys.find(x => x.key === k).order;
+    if (o(from) > o(to)) [from, to] = [to, from];
+    return { from, to };
+  }
+  const withPeriod = (sh, x) => { const pr = painelRange(sh); return pr && !x.range && x.kind !== "tasks" ? { ...x, range: pr } : x; };
+  // Linhas que aparecem na planilha: filtros + período
+  function filteredRowsP(sh) { const rows = filteredRows(sh), pr = painelRange(sh); if (!pr) return rows; const set = cardPeriodSet(sh, { range: pr }, rows); return set ? inSet(sh, rows, set) : rows; }
+  const filterOn = sh => filterConds(sh).length > 0 || !!state.filter.q || !!painelRange(sh);
+  function filterLabel(sh) {
+    const pr = painelRange(sh), parts = filterConds(sh).map(([c, v]) => `${sh.columns[c]}: ${v}`);
+    if (pr) parts.push(pr.from === pr.to ? pr.from : `${pr.from} a ${pr.to}`);
+    if (state.filter.q) parts.push(`“${state.filter.q}”`);
+    return parts.join(" · ");
+  }
+  function setFilter(sh, c, v) {
+    const f = state.filter; f.more = f.more || {};
+    if (c === f.col) { f.val = v || ""; delete f.more[c]; }
+    else if (!f.val) { f.col = c; f.val = v || ""; delete f.more[c]; }
+    else if (v) f.more[c] = v; else delete f.more[c];
+  }
+  function clearFilters() { const f = state.filter; f.val = ""; f.more = {}; f.from = ""; f.to = ""; f.q = ""; }
+  // Colunas que viram listas de filtro: categorias com poucos valores, as mais úteis primeiro
+  function filterCols(sh) {
+    return cached(sh, "fcols", () => {
+      const P = periodInfo(sh), nums = numericCols(sh);
+      const uniq = c => new Set(sh.rows.map(r => String(r[c] ?? "").trim()).filter(Boolean)).size;
+      const score = c => { const n = norm(sh.columns[c]); return /situacao|status/.test(n) ? 0 : /tipo/.test(n) ? 1 : /setor|local|area|unidade|departamento|predio/.test(n) ? 2 : /prioridade/.test(n) ? 3 : /equipamento|item|categoria/.test(n) ? 4 : /tecnico|responsavel|atendimento|fornecedor|gestor/.test(n) ? 5 : 9; };
+      return sh.columns.map((_, c) => c).filter(c => !nums.includes(c) && !isDateCol(sh, c) && (!P || c !== P.col || !isDateCol(sh, c)) && !isIdCol(sh, c) && uniq(c) >= 2 && uniq(c) <= 300 && uniq(c) < sh.rows.length * 0.9).sort((a, b) => score(a) - score(b));
+    });
+  }
+  let moreFilters = false;
+  function filterBar(sh) {
+    const f = state.filter, P = periodInfo(sh), cols = filterCols(sh), main = moreFilters ? cols : cols.slice(0, 4);
+    const cur = new Map(filterConds(sh));
+    const counts = c => { const m = new Map(); sh.rows.forEach(r => { const v = String(r[c] ?? "").trim(); if (v) m.set(v, (m.get(v) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR")); };
+    const sel = c => { const v = cur.get(c) || ""; const opts = counts(c); return `<label class="fsel${v ? " on" : ""}"><span>${esc(sh.columns[c])}</span><select class="ctl" data-fcol="${c}"><option value="">Todos</option>${opts.map(([x, n]) => `<option value="${esc(x)}" ${x === v ? "selected" : ""}>${esc(x)} (${nfNum.format(n)})</option>`).join("")}</select></label>`; };
+    const pr = painelRange(sh), keys = P ? P.keys : [];
+    const msel = (id, val, lbl) => `<select class="ctl" id="${id}" aria-label="${lbl}"><option value="">${id === "fFrom" ? "Desde o início" : "Até o fim"}</option>${keys.map(k => `<option value="${esc(k.key)}" ${k.key === val ? "selected" : ""}>${esc(k.key)}</option>`).join("")}</select>`;
+    const total = filteredRowsP(sh).length;
+    return `<div class="fbar" role="search" aria-label="Filtros">
+      <div class="fbar-row">
+        ${P ? `<label class="fsel${pr ? " on" : ""}"><span>Período</span><span class="fper">${msel("fFrom", pr ? (f.from ? pr.from : "") : "", "Mês inicial")}<i>até</i>${msel("fTo", pr ? (f.to ? pr.to : "") : "", "Mês final")}</span></label>` : ""}
+        ${main.map(sel).join("")}
+        <label class="fsel fsearch${f.q ? " on" : ""}"><span>Procurar</span><input class="ctl" id="fQ" type="search" placeholder="equipamento, nº, nome…" value="${esc(f.q || "")}" autocomplete="off"></label>
+        ${cols.length > 4 ? `<button type="button" class="btn ghost" data-act="moreFilters">${moreFilters ? "Menos filtros" : `Mais filtros (${cols.length - 4})`}</button>` : ""}
+      </div>
+      <div class="fbar-info">${filterOn(sh) ? `<span>Mostrando <b>${nfNum.format(total)}</b> de ${nfNum.format(sh.rows.length)} linhas · ${esc(filterLabel(sh))}</span><button type="button" class="btn ghost" data-act="clearFilters">Limpar filtros</button>` : `<span>Mostrando todas as ${nfNum.format(sh.rows.length)} linhas. Escolha acima ou peça no chat, por exemplo “filtrar ${esc(cols[0] != null ? `${sh.columns[cols[0]].toLowerCase()} ${String(counts(cols[0])[0]?.[0] || "").toLowerCase()}` : "outubro")}”.</span>`}</div>
+    </div>`;
   }
   function findCol(sh, name) {
     const n = norm(name).replace(/^(a|o|as|os|de|do|da)\s+/, "");
@@ -1878,6 +1958,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     }
     const values = f.col != null ? [...new Set(sh.rows.map(r => r[f.col]).filter(Boolean))] : [];
     if (f.val && !values.includes(f.val)) f.val = "";
+    f.more = Object.fromEntries(Object.entries(f.more || {}).filter(([c, v]) => +c < sh.columns.length && sh.rows.some(r => r[+c] === v)));
     const myCharts = state.charts.filter(c => c.sheetId === sh.id);
     const isSample = isSampleSheet(sh);
     return `${demoBanner()}${sampleBanner()}${sheetTabs()}
@@ -1886,12 +1967,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         <div class="row">${sheetSelect()}${sh.api ? `<button class="btn primary" data-act="apiRefresh">${ICONS.refresh}Atualizar</button><button class="btn" data-act="apiEdit" aria-label="Editar conexão com a API" title="Editar conexão">${ICONS.link}</button>` : ""}<button class="btn" data-act="present" title="Tela cheia, um gráfico por vez">${ICONS.present}Apresentar</button><button class="btn" data-act="import">${ICONS.up}Importar dados</button><button class="btn danger" data-act="wipe">${ICONS.trash}Apagar dados</button></div>
       </div>
       <div class="kpis" id="kpis"></div>
-      <div class="filters">
-        <label for="filterCol">Filtrar por</label>
-        <select class="ctl" id="filterCol">${tcols.map(c => `<option value="${c}" ${c === f.col ? "selected" : ""}>${esc(sh.columns[c])}</option>`).join("")}</select>
-        <button class="chip" data-fval="" aria-pressed="${!f.val}">Todos</button>
-        ${values.slice(0, 12).map(v => `<button class="chip" data-fval="${esc(v)}" aria-pressed="${f.val === v}">${esc(v)}</button>`).join("")}
-      </div>
+      ${filterBar(sh)}
       <div class="charts-head">
         <h2>Gráficos</h2>
         <div class="row">
@@ -2223,6 +2299,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return aggregate(sh, pc, cd.col < 0 || cd.agg === "count" ? -1 : cd.col, rr, cd.agg === "avg" ? "avg" : "sum");
   }
   function cardHtml(sh, cd, rows, i) {
+    cd = withPeriod(sh, cd);
     const tools = `<span class="kpi-tools"><button class="icon-btn" data-editcard="${cd.id}" title="Editar cartão" aria-label="Editar cartão">${ICONS.edit}</button><button class="icon-btn" data-delcard="${cd.id}" title="Remover cartão" aria-label="Remover cartão">${ICONS.x}</button></span>`;
     if (cd.kind === "tasks") {
       const pend = state.tasks.filter(t => !t.done);
@@ -2252,7 +2329,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   function drawChart(sh, c, rows, tok, series) {
-    const { aggs, labels, isPeriod } = chartData(sh, c, c.where || c.range ? cardRows(sh, c, rows) : rows); // gráfico pode ter filtro/mês próprios
+    const cp = withPeriod(sh, c);
+    const { aggs, labels, isPeriod } = chartData(sh, c, cp.where || cp.range ? cardRows(sh, cp, rows) : rows); // gráfico pode ter filtro/mês próprios (ou o período do painel)
     const round = c.type === "doughnut";
     const money = c.values.every(v => v >= 0 && isMoney(sh, v));
     const dur = c.values.every(v => v >= 0 && isDur(sh, v));
@@ -2335,9 +2413,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const ncols = numericCols(sh);
     const f = state.filter;
     // Mostra 100 linhas por vez; com filtro ativo, só as linhas filtradas.
-    const all = f.val ? filteredRows(sh) : sh.rows.map((_, i) => i);
+    const all = filteredRowsP(sh);
     const pages = Math.max(1, Math.ceil(all.length / PAGE));
-    const pageKey = `${sh.id}|${f.col}|${f.val}`; // cada filtro começa na primeira página
+    const pageKey = `${sh.id}|${filterLabel(sh)}`; // cada filtro começa na primeira página
     const page = Math.min(gridPage.get(pageKey) || 0, pages - 1);
     const shown = all.slice(page * PAGE, page * PAGE + PAGE);
     const totals = sh.rows.map((_, r) => r);
@@ -2357,6 +2435,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         </div>
       </div>
       <div class="sheet-tabs">${state.sheets.map(s => `<button data-sheet="${s.id}" aria-current="${s.id === sh.id}">${esc(s.name)}</button>`).join("")}<button data-run="nova planilha">+ Nova</button></div>
+      ${filterBar(sh)}
       <section class="panel">
         <div class="formula-bar"><span class="ref" id="cellRef">${selCell ? colLetter(selCell.c) + (selCell.r + 2) : "—"}</span><input id="fx" aria-label="Conteúdo da célula" placeholder="Selecione uma célula" value="${selCell ? esc(sh.rows[selCell.r]?.[selCell.c] ?? "") : ""}"></div>
         <div class="grid-wrap">
@@ -2373,7 +2452,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           </table>
         </div>
         <div class="pager">
-          <span>${all.length ? `Linhas ${nfNum.format(page * PAGE + 1)}–${nfNum.format(page * PAGE + shown.length)} de ${nfNum.format(all.length)}` : "Nenhuma linha"}${f.val ? ` · filtro: <b>${esc(f.val)}</b> <button class="btn ghost" data-fval="">limpar filtro</button>` : ""}</span>
+          <span>${all.length ? `Linhas ${nfNum.format(page * PAGE + 1)}–${nfNum.format(page * PAGE + shown.length)} de ${nfNum.format(all.length)}` : "Nenhuma linha"}${filterOn(sh) ? ` · filtro: <b>${esc(filterLabel(sh))}</b> <button class="btn ghost" data-act="clearFilters">limpar filtros</button>` : ""}</span>
           ${pages > 1 ? `<span class="row">
             <button class="btn" data-page="0" ${page === 0 ? "disabled" : ""}>« Primeira</button>
             <button class="btn" data-page="${page - 1}" ${page === 0 ? "disabled" : ""}>‹ Anterior</button>
@@ -3174,7 +3253,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     }
     const sh = sheet(); if (!sh) return S;
     const f = state.filter, rows = filteredRows(sh);
-    S.push({ t: "capa", titulo: sh.name, sub: [f.val ? `${sh.columns[f.col]}: ${f.val}` : "", `${nfNum.format(rows.length)} registros`, new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })].filter(Boolean).join(" · ") });
+    S.push({ t: "capa", titulo: sh.name, sub: [filterOn(sh) ? filterLabel(sh) : "", `${nfNum.format(rows.length)} registros`, new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })].filter(Boolean).join(" · ") });
     if (cardsFor(sh).length) S.push({ t: "kpis" });
     state.charts.filter(c => c.sheetId === sh.id).forEach(c => S.push({ t: "chart", id: c.id }));
     return S;
@@ -3636,7 +3715,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const pairs = rows.map(r => [r, cellValue(sh, r, c).v]).filter(([, v]) => typeof v === "number");
       if (!pairs.length) return say(`A coluna ${code(sh.columns[c])} não tem números.`, "bot", "err");
       const op = m[1];
-      const filt = state.filter.val ? ` (filtro: ${esc(state.filter.val)})` : "";
+      const filt = filterOn(sh) ? ` (filtro: ${esc(filterLabel(sh))})` : "";
       if (/^(somar|soma|total)/.test(op)) return say(`Soma de ${code(sh.columns[c])}${filt}: <b>${fmtCol(sh, c, pairs.reduce((s, [, v]) => s + v, 0))}</b> em ${pairs.length} linhas.`);
       if (op === "media") return say(`Média de ${code(sh.columns[c])}${filt}: <b>${fmtCol(sh, c, pairs.reduce((s, [, v]) => s + v, 0) / pairs.length)}</b>.`);
       const best = pairs.reduce((a, b) => (/^(maior|max)/.test(op) ? b[1] > a[1] : b[1] < a[1]) ? b : a);
@@ -3663,13 +3742,29 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     }
 
     // Filtros
-    if (/^(limpar|remover|tirar)\s+filtros?/.test(n)) { state.filter.val = ""; render(); return say("Filtro removido."); }
+    if (/^(limpar|remover|tirar)\s+(os\s+)?filtros?/.test(n)) { clearFilters(); render(); return say("Filtros removidos. O painel mostra todas as linhas."); }
+    if ((m = n.match(/^(?:procurar|buscar|pesquisar|filtrar texto)\s+(?:por\s+)?(.+)$/))) { state.filter.q = raw.replace(/^\S+\s+(?:texto\s+)?(?:por\s+)?/i, "").trim(); goto(state.view === "planilhas" ? "planilhas" : "painel"); return say(`Mostrando as linhas com “${esc(state.filter.q)}”: ${nfNum.format(filteredRows(sh).length)} de ${nfNum.format(sh.rows.length)}. Para tirar: ${code("limpar filtros")}.`); }
+    // "filtrar outubro", "filtrar de agosto a outubro", "filtrar setor UTI em outubro"
+    if (/^filtr(ar|e|a)\b/.test(n) && sh && periodInfo(sh)) {
+      const r0 = monthRangeIn(sh, n);
+      if (r0) {
+        const pr = r0 === "last" ? (k => ({ from: k, to: k }))(periodInfo(sh).keys.slice(-1)[0].key) : r0;
+        state.filter.from = pr.from; state.filter.to = pr.to;
+        const rest = stripMonths(n).replace(/^filtr(ar|e|a)\s*(por\s+)?/, "").trim();
+        if (!rest) { goto(state.view === "planilhas" ? "planilhas" : "painel"); return say(`Painel no período <b>${esc(pr.from === pr.to ? pr.from : `${pr.from} a ${pr.to}`)}</b>. Cartões e gráficos mostram esses meses. Para tirar: ${code("limpar filtros")}.`); }
+        raw = "filtrar " + rest;
+      }
+    }
     // "filtrar tipo corretiva" (sem "="): descobre onde termina o nome da coluna; "filtrar corretiva": acha a coluna pelo valor.
     if (!/[=:]/.test(raw) && (m = raw.match(/^filtr(?:ar|e|a)\s+(?:por\s+)?(.+)$/i)) && !/\s(igual a|é)\s/i.test(m[1])) {
       const w = m[1].trim().split(/\s+/), hasVal = (c, v) => sh.rows.some(r => norm(r[c]) === norm(v));
       let hit = null;
       for (let k = w.length - 1; k >= 1 && !hit; k--) { const c = findCol(sh, w.slice(0, k).join(" ")), v = w.slice(k).join(" "); if (c >= 0 && hasVal(c, v)) hit = [c, v]; }
       if (!hit) { const c = sh.columns.findIndex((_, i) => hasVal(i, m[1].trim())); if (c >= 0) hit = [c, m[1].trim()]; }
+      if (!hit) { // "filtrar corretivas da UTI": valores de uma ou mais colunas, por radical
+        const vh = valuesIn(sh, m[1]).filter(x => x.vals.length === 1);
+        if (vh.length) { vh.forEach(x => setFilter(sh, x.col, x.vals[0])); goto(state.view === "planilhas" ? "planilhas" : "painel"); return say(`Painel filtrado: <b>${esc(filterLabel(sh))}</b> (${nfNum.format(filteredRowsP(sh).length)} linhas). Para tirar: ${code("limpar filtros")}.`); }
+      }
       if (hit) m = [null, sh.columns[hit[0]], hit[1]];
       else return say(`Não entendi o filtro. Use assim: ${code(`filtrar ${sh.columns[0].toLowerCase()} = valor`)}.`, "bot", "err");
     } else m = raw.match(/^filtr(?:ar|e|a)\s+(?:por\s+)?(.+?)(?:\s*[=:]\s*|\s+(?:igual a|é)\s+)(.+)$/i);
@@ -3678,9 +3773,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (c < 0) return say(`Não achei a coluna “${esc(m[1])}”.`, "bot", "err");
       const val = sh.rows.map(r => r[c]).find(v => norm(v) === norm(m[2]));
       if (!val) return say(`Nenhuma linha com ${code(sh.columns[c])} = “${esc(m[2])}”.`, "bot", "err");
-      state.filter = { col: c, val };
-      goto("painel");
-      return say(`Painel filtrado: ${code(sh.columns[c])} = <b>${esc(val)}</b> (${filteredRows(sh).length} linhas).`);
+      setFilter(sh, c, val);
+      goto(state.view === "planilhas" ? "planilhas" : "painel");
+      return say(`Painel filtrado: <b>${esc(filterLabel(sh))}</b> (${nfNum.format(filteredRowsP(sh).length)} linhas). Para tirar: ${code("limpar filtros")}.`);
     }
 
     // Gráficos
@@ -4085,7 +4180,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function qCrit(q) {
     const c = q.filters.map(f => f.txt);
     if (q.range) c.push(q.range === "last" ? `último mês${q.rangeKeys?.[0] ? ` (${q.rangeKeys[0].key})` : ""}` : q.range.from === q.range.to ? `mês ${q.range.from}` : `${q.range.from} a ${q.range.to}`);
-    if (state.filter.val) c.push(`filtro do painel: ${state.filter.val}`);
+    if (filterConds(q.sh).length || state.filter.q) c.push(`filtro do painel: ${[...filterConds(q.sh).map(([k, v]) => `${q.sh.columns[k]}: ${v}`), state.filter.q ? `“${state.filter.q}”` : ""].filter(Boolean).join(" · ")}`);
+    if (q.painelPeriod && q.range) c[q.filters.length] += " (período do painel)";
     dictUsed.forEach(t => c.push(`“${t.de}” = ${t.para} (dicionário)`));
     return c;
   }
@@ -4102,6 +4198,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       say(`${msg} Se for outro nome para algo que está na planilha, cadastre no dicionário e pergunte de novo.<div class="q-acts"><button type="button" class="btn ghost" data-act="dicio">📖 Abrir o dicionário</button>${ex.map(x => `<button type="button" class="btn ghost" data-run="${esc(x)}">${esc(x)}</button>`).join("")}</div>`, "bot", "err");
       return true;
     }
+    if (!q.range && painelRange(sh)) { q.range = painelRange(sh); q.painelPeriod = true; }
     const rows = qRows(q), id = "q" + ++qSeq, all = filteredRows(sh).length;
     qCache.set(id, q); q.rows = rows;
     if (qCache.size > 40) qCache.delete(qCache.keys().next().value);
@@ -4695,11 +4792,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         inputSchema: { type: "object", properties: { coluna: { type: "string" }, valor: { type: "string" } } },
         execute(inp) {
           const sh = sheet();
-          if (!inp.valor) { state.filter = { col: state.filter.col, val: "" }; aiChanged = true; return "Filtro removido."; }
+          if (!inp.valor) { clearFilters(); aiChanged = true; return "Filtros removidos."; }
           const c = aiCol(sh, inp.coluna), val = sh.rows.map(r => r[c]).find(v => norm(v) === norm(inp.valor));
           if (!val) throw new Error(`Valor “${inp.valor}” não existe em ${sh.columns[c]}.`);
-          state.filter = { col: c, val }; aiChanged = true;
-          return `Painel filtrado por ${sh.columns[c]} = ${val} (${filteredRows(sh).length} linhas).`;
+          setFilter(sh, c, val); aiChanged = true;
+          return `Painel filtrado: ${filterLabel(sh)} (${filteredRows(sh).length} linhas).`;
         } },
       { name: "executar_comando", description: "Executa um comando do assistente (lista no início da conversa), ex.: 'exportar excel', 'ordenar por custo desc', 'nova tarefa Revisar bomba até 30/10', 'esconder custo', 'custo não é custo', 'abrir planilha X', 'mostrar planilha'. Comandos que apagam dados não são permitidos. Retorna a resposta do assistente.",
         inputSchema: { type: "object", properties: { comando: { type: "string" } }, required: ["comando"] },
@@ -4734,7 +4831,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       lines.push(`- ${c} [${TYPE_LABEL[t] || t}${isIdCol(sh, i) ? ", código" : ""}]${extra}`);
     });
     const P = periodInfo(sh); if (P) lines.push(`Meses com dados (chaves): ${P.keys.map(k => k.key).join(", ")}.`);
-    if (state.filter.val && state.filter.col != null) lines.push(`Painel filtrado agora: ${sh.columns[state.filter.col]} = ${state.filter.val}.`);
+    if (filterOn(sh)) lines.push(`Painel filtrado agora: ${filterLabel(sh)}.`);
     lines.push(`Cartões no painel: ${cardsFor(sh).map(c => cardTitle(sh, c)).join("; ")}.`);
     lines.push(`Gráficos no painel: ${state.charts.filter(c => c.sheetId === sh.id).map(c => c.title).join("; ") || "nenhum"}.`);
     lines.push(`Tarefas: ${state.tasks.filter(t => !t.done).length} pendente(s).`);
@@ -6044,12 +6141,14 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (t.dataset.deltask) { state.tasks = state.tasks.filter(x => x.id !== t.dataset.deltask); render(); return; }
     if (t.dataset.act === "import") { openImport(); return; }
     if (t.dataset.act === "dicio") { openDicio(); return; }
+    if (t.dataset.act === "clearFilters") { clearFilters(); render(); return; }
+    if (t.dataset.act === "moreFilters") { moreFilters = !moreFilters; render(); return; }
     if (t.dataset.act === "present") { apStart(state.view === "relatorio" ? "relatorio" : "painel"); return; }
     if (t.dataset.act === "settings") { openCfg(); return; }
     if (t.dataset.act === "apiRefresh") { openAssist(); refreshApi(sheet()); return; }
     if (t.dataset.act === "apiEdit") { openApi(sheet()); return; }
     if (t.dataset.act === "restore") { $("#backupFile").click(); return; }
-    if (t.dataset.page !== undefined) { gridPage.set(`${sheet().id}|${state.filter.col}|${state.filter.val}`, Math.max(0, +t.dataset.page)); render(); $(".grid-wrap").scrollTop = 0; return; }
+    if (t.dataset.page !== undefined) { gridPage.set(`${sheet().id}|${filterLabel(sheet())}`, Math.max(0, +t.dataset.page)); render(); $(".grid-wrap").scrollTop = 0; return; }
     if (t.dataset.act === "wipe") { openWipe(); return; }
     if (t.dataset.delsheet) { state.activeSheet = t.dataset.delsheet; openWipe(); return; }
     if (t.dataset.wipe) { doWipe(t.dataset.wipe); return; }
@@ -6058,7 +6157,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
       const sh = sheet(); snapshot(sh.name); removeSheets([sh.id]); render();
       say(`Planilha <b>${esc(sh.name)}</b> excluída, junto com os gráficos dela.${undoBtn}`); openAssist(); return;
     }
-    if (t.dataset.act === "addRow") { const sh = sheet(); sh.rows.push(sh.columns.map(() => "")); state.filter.val = ""; gridPage.set(`${sh.id}|${state.filter.col}|`, Math.floor((sh.rows.length - 1) / PAGE)); render(); const g = $(".grid-wrap"); g.scrollTop = g.scrollHeight; return; }
+    if (t.dataset.act === "addRow") { const sh = sheet(); sh.rows.push(sh.columns.map(() => "")); clearFilters(); gridPage.set(`${sh.id}|`, Math.floor((sh.rows.length - 1) / PAGE)); render(); const g = $(".grid-wrap"); g.scrollTop = g.scrollHeight; return; }
     if (t.dataset.act === "addCol") { const sh = sheet(); sh.columns.push("Coluna " + colLetter(sh.columns.length)); sh.rows.forEach(r => r.push("")); render(); return; }
     if (t.dataset.suggest) { run(t.dataset.suggest); return; }
   });
@@ -6068,6 +6167,9 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (t.closest?.(".ra")) { raInput(t); if (raChange(t)) return; }
     if (t.id === "sheetPick") { state.activeSheet = t.value; state.filter = { col: null, val: "" }; render(); }
     else if (t.id === "filterCol") { state.filter = { col: +t.value, val: "" }; render(); }
+    else if (t.dataset.fcol != null) { setFilter(sheet(), +t.dataset.fcol, t.value); render(); }
+    else if (t.id === "fFrom" || t.id === "fTo") { state.filter[t.id === "fFrom" ? "from" : "to"] = t.value; render(); }
+    else if (t.id === "fQ") { state.filter.q = t.value.trim(); render(); }
     else if (t.dataset.task) { const x = state.tasks.find(x => x.id === t.dataset.task); x.done = t.checked; render(); }
     else if (t.dataset.settype) {
       const sh = sheet(), c = +t.dataset.settype;

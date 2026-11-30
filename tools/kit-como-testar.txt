@@ -70,6 +70,10 @@ COMO USAR
    Perguntas: "quantas preventivas em outubro?", "qual equipamento teve mais corretivas?",
               "quantas corretivas por setor em outubro?", "quais O.S. estão atrasadas?"
 
+FILTROS (sem chat)
+- No painel, use a barra de filtros: período (de/até), Situação, Tipo, Setor... e "Procurar".
+- Pelo chat também: "filtrar corretivas do CTI em outubro", "procurar bomba de infusão", "limpar filtros".
+
 OUTRAS COISAS PARA TESTAR
 - API de teste (fictícia), no link do GitHub: Importar dados > Conectar API > "Usar a API de teste".
 - API pública do Banco Central (taxa Selic), sem chave:

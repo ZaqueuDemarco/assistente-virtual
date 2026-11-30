@@ -287,7 +287,8 @@
   function qCrit(q) {
     const c = q.filters.map(f => f.txt);
     if (q.range) c.push(q.range === "last" ? `último mês${q.rangeKeys?.[0] ? ` (${q.rangeKeys[0].key})` : ""}` : q.range.from === q.range.to ? `mês ${q.range.from}` : `${q.range.from} a ${q.range.to}`);
-    if (state.filter.val) c.push(`filtro do painel: ${state.filter.val}`);
+    if (filterConds(q.sh).length || state.filter.q) c.push(`filtro do painel: ${[...filterConds(q.sh).map(([k, v]) => `${q.sh.columns[k]}: ${v}`), state.filter.q ? `“${state.filter.q}”` : ""].filter(Boolean).join(" · ")}`);
+    if (q.painelPeriod && q.range) c[q.filters.length] += " (período do painel)";
     dictUsed.forEach(t => c.push(`“${t.de}” = ${t.para} (dicionário)`));
     return c;
   }
@@ -304,6 +305,7 @@
       say(`${msg} Se for outro nome para algo que está na planilha, cadastre no dicionário e pergunte de novo.<div class="q-acts"><button type="button" class="btn ghost" data-act="dicio">📖 Abrir o dicionário</button>${ex.map(x => `<button type="button" class="btn ghost" data-run="${esc(x)}">${esc(x)}</button>`).join("")}</div>`, "bot", "err");
       return true;
     }
+    if (!q.range && painelRange(sh)) { q.range = painelRange(sh); q.painelPeriod = true; }
     const rows = qRows(q), id = "q" + ++qSeq, all = filteredRows(sh).length;
     qCache.set(id, q); q.rows = rows;
     if (qCache.size > 40) qCache.delete(qCache.keys().next().value);

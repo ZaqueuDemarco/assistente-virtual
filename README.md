@@ -77,6 +77,17 @@ Botão **Apresentar** no painel e no relatório (ou o comando `apresentar`): tel
 - **Painel**: indicadores com variação e minigráficos, filtros por categoria e gráficos de barras, linhas ou rosca que se atualizam quando a planilha muda.
 - **Tarefas**: prazos, atrasadas em destaque e contagem de pendentes.
 
+## Filtros
+
+O painel e a planilha têm uma barra de filtros que funciona sem chat e sem IA:
+
+- **Período**: mês inicial e final. Cartões e gráficos passam a mostrar esses meses, e a comparação com o mês anterior continua funcionando;
+- **uma lista por coluna** (Situação, Tipo, Setor, Equipamento...), com a quantidade de linhas de cada valor. Os filtros se somam: Corretiva + UTI Adulto + Out/26. **Mais filtros** mostra as demais colunas;
+- **Procurar**: mostra só as linhas que contêm o texto (equipamento, nº da O.S., tag, nome);
+- **Limpar filtros** volta a mostrar tudo.
+
+O mesmo pelo chat: `filtrar setor UTI`, `filtrar corretivas do CTI em outubro`, `filtrar de agosto a outubro`, `procurar bomba de infusão`, `limpar filtros`. As perguntas feitas no chat respeitam os filtros do painel e dizem isso em "Considerei".
+
 ## Perguntas sem IA
 
 Sem nenhuma IA ligada (e sem internet), o assistente responde as perguntas mais comuns sobre a planilha aberta, usando os nomes das colunas e os valores que aparecem nela:
