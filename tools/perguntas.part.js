@@ -16,17 +16,20 @@
     "dia dias mes meses ano anos mensal total soma somar media medio medios valor valores numero quantidade qtd reais mil hora horas tempo ja ainda so apenas somente tambem aqui geral todos todas todo toda nao sim " +
     "item itens registro registros linha linhas os ordem ordens servico servicos chamado chamados vez vezes caso casos unidade unidades coisa coisas").split(" ").map(w => sing(w)));
   // Palavras da pergunta que eu não sei o que são (nem coluna, nem valor da planilha, nem palavra comum)
-  function qUnknown(sh, text) {
-    const known = cached(sh, "qknown", () => {
+  function qKnown(sh) {
+    return cached(sh, "qknown", () => {
       const set = new Set();
       const addAll = t => stemPhrase(t).split(" ").forEach(w => w && set.add(w));
       sh.columns.forEach((name, c) => { addAll(name); if (!numericCols(sh).includes(c) && !isDateCol(sh, c)) { const vals = new Set(sh.rows.map(r => String(r[c] ?? "")).filter(Boolean)); if (vals.size <= 3000) vals.forEach(addAll); } });
       addAll(sh.name); MES_FULL.forEach(addAll); MES_NOMES.forEach(addAll);
       return set;
     });
+  }
+  function qUnknown(sh, text) {
+    const known = qKnown(sh);
     const words = norm(text).replace(/[^\w\s]/g, " ").split(/\s+/).filter(Boolean);
     return [...new Set(words.filter(w => {
-      if (w.length < 4 || /\d/.test(w)) return false;
+      if (w.length < 3 || /\d/.test(w)) return false;
       const s = sing(w);
       if (Q_FILLER.has(s) || CHART_WORDS.has(w) || known.has(s)) return false;
       return !(s.length >= 5 && [...known].some(k => k.length >= 5 && (k.startsWith(s) || s.startsWith(k))));
@@ -54,7 +57,7 @@
       const byWord = new Map();
       vals.forEach(v => {
         const vs = stemPhrase(v).split(" ").filter(Boolean), j = vs.join(" ");
-        if (cat && vals.length <= 60 && vs.length > 1) vs.forEach(w => { if (w.length >= 5) (byWord.get(w) || byWord.set(w, new Set()).get(w)).add(v); });
+        if (cat && vals.length <= 60 && vs.length > 1) vs.forEach(w => { if (w.length >= 3) (byWord.get(w) || byWord.set(w, new Set()).get(w)).add(v); });
         if (j.length < 3 || (!cat && j.length < 4)) return;
         for (let i = 0; i + vs.length <= st.length; i++) {
           if (vs.some((s, k) => st[i + k] !== s)) continue;
@@ -279,13 +282,13 @@
     if (rows.length && q.mode !== "list") b.push(["linhas", `Ver as ${rows.length > 20 ? "primeiras 20 " : ""}linhas`]);
     if (q.mode !== "list" && where !== false && (q.group != null || P) && q.vcols.length <= 2) b.push(["grafico", q.group != null ? "Criar gráfico" : "Gráfico por mês"]);
     if (where !== false && q.mode === "scalar" && q.vcols.length <= 1) b.push(["cartao", "Criar cartão"]);
-    b.push(["corrigir", "Não era isso"]);
     return b.length ? `<div class="q-acts">${b.map(([a, l]) => `<button type="button" class="btn ghost" data-q="${id}" data-qa="${a}">${esc(l)}</button>`).join("")}</div>` : "";
   }
   function qCrit(q) {
     const c = q.filters.map(f => f.txt);
     if (q.range) c.push(q.range === "last" ? `último mês${q.rangeKeys?.[0] ? ` (${q.rangeKeys[0].key})` : ""}` : q.range.from === q.range.to ? `mês ${q.range.from}` : `${q.range.from} a ${q.range.to}`);
     if (state.filter.val) c.push(`filtro do painel: ${state.filter.val}`);
+    dictUsed.forEach(t => c.push(`“${t.de}” = ${t.para} (dicionário)`));
     return c;
   }
 
@@ -297,12 +300,12 @@
     const unk = qUnknown(sh, raw);
     if (unk.length) {
       const msg = `Não sei o que ${unk.length > 1 ? "são" : "é"} ${unk.map(w => `<b>${esc(w)}</b>`).join(", ")} em <b>${esc(sh.name)}</b>.`;
-      if (teach) say(`${msg} Tente de outro jeito, com os nomes das colunas e os valores da planilha.`, "bot", "err");
-      else teachStart(curInput || raw, msg, true);
+      const ex = qExamples(sh).slice(0, 3);
+      say(`${msg} Se for outro nome para algo que está na planilha, cadastre no dicionário e pergunte de novo.<div class="q-acts"><button type="button" class="btn ghost" data-act="dicio">📖 Abrir o dicionário</button>${ex.map(x => `<button type="button" class="btn ghost" data-run="${esc(x)}">${esc(x)}</button>`).join("")}</div>`, "bot", "err");
       return true;
     }
     const rows = qRows(q), id = "q" + ++qSeq, all = filteredRows(sh).length;
-    qCache.set(id, q); q.rows = rows; q.orig = curInput || raw;
+    qCache.set(id, q); q.rows = rows;
     if (qCache.size > 40) qCache.delete(qCache.keys().next().value);
     const crit = qCrit(q), critHtml = crit.length ? `<div class="q-crit">Considerei: ${crit.map(esc).join(" · ")}</div>` : "";
     const cl = countLabel(sh) === "O.S." ? "O.S." : "registros";
@@ -352,11 +355,6 @@
   function qAction(id, a) {
     const q = qCache.get(id);
     if (!q || !state.sheets.includes(q.sh)) return say("Essa resposta é antiga. Faça a pergunta de novo para eu recalcular.");
-    if (a === "corrigir") {
-      const L = learnedFor(q.orig); learnData().frases = learnData().frases.filter(x => x.de !== lKey(q.orig));
-      if (L?.termos.length) learnData().termos = learnData().termos.filter(t => !L.termos.includes(t));
-      return teachStart(q.orig, `Certo, não era isso${L ? ` (esqueci ${esc(L.why)})` : ""}.`);
-    }
     const { sh } = q, rows = qRows(q);
     if (a === "linhas") return say(`Linhas consideradas (${nfNum.format(rows.length)}):${qRowsTable(q, qSortList(q, rows), 20)}${rows.length > 20 ? `<small>Mostrando 20. Para ver todas, filtre a planilha.</small>` : ""}`);
     const where = qWhere(q) || null, agg = q.agg === "count" || !q.vcols.length ? "count" : q.agg;

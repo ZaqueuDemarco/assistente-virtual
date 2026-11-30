@@ -298,6 +298,15 @@
   .msg ul { margin: 6px 0 0; padding-left: 18px; }
   .msg li { margin: 2px 0; }
   .ra.no-ai [data-ra^="ai"] { display: none; }
+  .dic-add { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .dic-add .ctl { flex: 1 1 160px; min-width: 0; }
+  .dic-list { max-height: 46vh; overflow: auto; margin-top: 6px; border: 1px solid var(--border); border-radius: 8px; }
+  .dic-list table.qt { width: 100%; font-size: 13px; border-collapse: collapse; }
+  .dic-list .qt th, .dic-list .qt td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  .dic-list .qt th { position: sticky; top: 0; background: var(--surface); color: var(--muted); }
+  .dic-list tr.off td:not(:last-child) { opacity: .5; text-decoration: line-through; }
+  .dic-list .btn { padding: 3px 10px; font-size: 12px; }
+  .dic-ok { color: var(--good); font-size: 12px; } .dic-no { color: var(--muted); font-size: 12px; }
   .msg .qt-wrap { overflow-x: auto; margin: 6px 0 2px; max-width: 100%; }
   .msg table.qt { border-collapse: collapse; font-size: 12.5px; min-width: 60%; }
   .msg .qt th, .msg .qt td { padding: 3px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
@@ -830,6 +839,13 @@
   </div>
   <div class="imp-body" id="cfgBody"></div>
   <div class="imp-foot"><span class="grow"></span><button class="btn" type="button" data-cfg="cancel">Cancelar</button><button class="btn primary" type="button" data-cfg="save">Salvar</button></div>
+</dialog>
+<dialog class="imp builder cfg" id="dicioDlg" aria-labelledby="dicioTitle">
+  <div class="imp-head"><h2 id="dicioTitle">📖 Dicionário de palavras</h2>
+    <button class="icon-btn" type="button" data-dic="close" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="imp-body" id="dicioBody"></div>
+  <div class="imp-foot"><span class="grow"></span><button class="btn primary" type="button" data-dic="close">Fechar</button></div>
 </dialog>
 <dialog class="imp builder" id="cardDlg" aria-labelledby="cardDlgTitle">
   <div class="imp-head"><h2 id="cardDlgTitle">Novo cartão</h2>
@@ -1598,7 +1614,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const vals = [...new Set(sh.rows.map(r => r[c]).filter(Boolean))];
       if (vals.length > 60) return;
       const pos = v => t.indexOf(` ${stemPhrase(v)} `);
-      const found = vals.filter(v => { const s = stemPhrase(v); return s.length >= 3 && pos(v) >= 0; }).sort((a, b) => pos(a) - pos(b)); // na ordem em que foram escritos
+      let found = vals.filter(v => { const s = stemPhrase(v); return s.length >= 3 && pos(v) >= 0; }).sort((a, b) => pos(a) - pos(b)); // na ordem em que foram escritos
+      // "corretivas" também acha "Manutenção Corretiva": palavra que aparece em poucos valores da coluna
+      if (!found.length && vals.length <= 60) {
+        const colW = new Set(sh.columns.flatMap(x => stemPhrase(x).split(" ")));
+        const words = t.trim().split(" ").filter(w => w.length >= 3 && !colW.has(w) && !Q_STOP.has(w));
+        for (const w of words) { const m = vals.filter(v => stemPhrase(v).split(" ").includes(w)); if (m.length && m.length <= 3 && m.length < vals.length) found.push(...m.filter(v => !found.includes(v))); }
+      }
       if (found.length) hits.push({ col: c, vals: found });
     });
     return hits.sort((a, b) => b.vals.length - a.vals.length);
@@ -1724,7 +1746,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     // Planilha
     add("Planilha", "Abrir a planilha", "mostrar planilha");
     if (nc[0] != null) add("Planilha", `Ordenar por ${nm(nc[0])} (maior primeiro)`, `ordenar por ${nm(nc[0])} desc`);
-    add("Planilha", "Baixar em Excel", "exportar excel"); add("Planilha", "Baixar em CSV", "exportar csv"); add("Planilha", "Fazer backup", "fazer backup");
+    add("Planilha", "Dicionário de palavras", "dicionário"); add("Planilha", "Baixar em Excel", "exportar excel"); add("Planilha", "Baixar em CSV", "exportar csv"); add("Planilha", "Fazer backup", "fazer backup");
     return G;
   }
   function menuHtml(sh) {
@@ -3396,7 +3418,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   typing.className = "msg bot typing"; typing.setAttribute("aria-label", "digitando"); typing.innerHTML = "<i></i><i></i><i></i>";
   let revealAt = 0, pendingMsgs = 0, chatReady = false;
   function say(html, who = "bot", extra = "") {
-    if (who === "bot" && /\berr\b/.test(extra)) sayErr = true;
     if (sayCapture && who === "bot") return sayCapture.push(html); // a IA resume o resultado na resposta dela
     const t = Date.now();
     daySep(t);
@@ -3427,7 +3448,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function goto(view) { state.view = view; render(); }
 
   function helpText() {
-    return `Posso criar e editar planilhas, montar gráficos e organizar tarefas. Alguns comandos:<ul>${COMMANDS.slice(0, -1).map(([c, d]) => `<li>${code(c)} · ${esc(d)}</li>`).join("")}</ul>Também entendo variações, como “cria uma planilha chamada Metas”.<br><br><b>Perguntas sobre os dados (funcionam sem IA e sem internet):</b><ul><li>“quantas corretivas o setor UTI teve em outubro?”</li><li>“qual setor gastou mais?”, “qual técnico tem mais O.S. abertas?”</li><li>“quantas O.S. por mês?”, “média de horas por técnico?”</li><li>“quais peças estão abaixo do estoque mínimo?”</li><li>“quais contratos vencem nos próximos 6 meses?”, “quais estão vencidos?”</li><li>“quais O.S. com custo acima de 1000?”, “quantas sem fechamento?”</li></ul>Use as palavras que aparecem na planilha (nomes de colunas e valores). Digite ${code("menu")} para ver perguntas prontas com os seus dados.<br><br><b>Ensinar:</b> quando eu não entender, ou errar (botão <b>Não era isso</b>), mostre o jeito certo e eu guardo, por exemplo “consertos” = “corretivas”. Para ver o que aprendi: ${code("o que você aprendeu")}.`;
+    return `Posso criar e editar planilhas, montar gráficos e organizar tarefas. Alguns comandos:<ul>${COMMANDS.slice(0, -1).map(([c, d]) => `<li>${code(c)} · ${esc(d)}</li>`).join("")}</ul>Também entendo variações, como “cria uma planilha chamada Metas”.<br><br><b>Perguntas sobre os dados (funcionam sem IA e sem internet):</b><ul><li>“quantas corretivas o setor UTI teve em outubro?”</li><li>“qual setor gastou mais?”, “qual técnico tem mais O.S. abertas?”</li><li>“quantas O.S. por mês?”, “média de horas por técnico?”</li><li>“quais peças estão abaixo do estoque mínimo?”</li><li>“quais contratos vencem nos próximos 6 meses?”, “quais estão vencidos?”</li><li>“quais O.S. com custo acima de 1000?”, “quantas sem fechamento?”</li></ul>Use as palavras que aparecem na planilha (nomes de colunas e valores). Digite ${code("menu")} para ver perguntas prontas com os seus dados.<br><br><b>Dicionário:</b> já entendo outros nomes de engenharia clínica (conserto = corretiva, CTI = UTI, PS = emergência...). Para ver, desligar ou acrescentar palavras: ${code("dicionário")}.`;
   }
 
   function run(input) {
@@ -3438,23 +3459,21 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     say(esc(raw), "user");
     state.history.push(raw);
     state.history = state.history.slice(-50);
-    curInput = raw; sayErr = false; const tc = teach;
-    Promise.resolve().then(() => handle(raw)).catch(e => { if (!state.sheets.length) { say(`Você ainda não tem planilhas. Digite ${code("importar dados")} ou cole seus dados aqui.`, "bot", "err"); save(); return; } say("Não consegui executar esse comando. Digite " + code("ajuda") + " para ver exemplos.", "bot", "err"); console.error(e); }).then(() => teachCheck(tc, raw)).finally(save);
+    Promise.resolve().then(() => handle(raw)).catch(e => { if (!state.sheets.length) { say(`Você ainda não tem planilhas. Digite ${code("importar dados")} ou cole seus dados aqui.`, "bot", "err"); save(); return; } say("Não consegui executar esse comando. Digite " + code("ajuda") + " para ver exemplos.", "bot", "err"); console.error(e); }).finally(save);
   }
 
   async function handle(raw, nested = false) {
-    if (!nested) { // o que você me ensinou vale antes de tudo
-      const L = learnedFor(raw);
-      if (L && lKey(L.text) !== lKey(raw)) { raw = L.text; say(`<span class="q-crit">Entendi como “${esc(raw)}” (${esc(L.why)}).</span>`); }
+    if (!nested) { // outros nomes do dicionário ("conserto" = corretiva)
+      const D = dicioRewrite(raw, sheet());
+      dictUsed = D ? D.used : [];
+      if (D) raw = D.text;
     }
     const n = norm(raw);
     const sh = sheet();
     let m;
 
     if (/^(menu|menu de pedidos|opcoes|o que (eu )?posso pedir|pedidos)\b/.test(n)) return showMenu(sh);
-    if (/^(o que (voce )?(ja )?aprendeu|aprendizado|ver aprendizado|o que voce sabe|palavras aprendidas|o que eu te ensinei)/.test(n)) return learnedList();
-    if (/^(esquecer|apagar|limpar) (tudo )?(o )?(que (voce )?aprendeu|aprendizado)/.test(n)) { state.learn = { frases: [], termos: [] }; teachEnd(); return say("Pronto, esqueci tudo o que você tinha me ensinado."); }
-    if (teach && /^(cancelar|deixa( pra la)?|deixar( para la)?|esquece)$/.test(n)) { teachEnd(); return say("Tudo bem, deixei para lá."); }
+    if (/^(abrir |ver |mostrar )?(o )?(dicionario|sinonimos|vocabulario)( de palavras)?$/.test(n)) { openDicio(); return say("Abri o dicionário de palavras."); }
     if (/^(capa|inicio|tela inicial|abertura)$/.test(n)) { showCover(); return say("Abri a capa."); }
     if (!DEMO && /^(abrir |ver |fazer |montar |novo )?(o )?relatorio( de analise critica| mensal| de indicadores)?$|^analise critica$/.test(n)) { goto("relatorio"); return say(`Abri o <b>relatório de análise crítica</b> (${esc(raEnsure().periodo)}). Preencha os números de cada indicador; os textos podem ser gerados com <b>Gerar texto</b> e o relatório sai em Word ou PDF.`); }
     if (!DEMO && /^(baixar|exportar|gerar) (o )?relatorio( em)?( word| docx)?$/.test(n)) { raEnsure(); await raWord(); return; }
@@ -3773,8 +3792,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     if (!nested && await askAI(raw)) return;
     if (!nested && localAsk(raw, sh)) return;
-    if (!nested && !teach) return teachStart(curInput || raw);
-    say(`Não entendi “${esc(raw)}”. Abra o ${code("menu")} de pedidos ou digite ${code("ajuda")}.`, "bot", "err");
+    const ex = qExamples(sh);
+    say(`Não entendi “${esc(raw)}”. ${ex.length ? `Experimente perguntar assim:<div class="q-acts">${ex.slice(0, 4).map(x => `<button type="button" class="btn ghost" data-run="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}Ou abra o ${code("menu")} de pedidos, ou digite ${code("ajuda")}.`, "bot", "err");
   }
 
   /* =====================================================================
@@ -3795,17 +3814,20 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     "dia dias mes meses ano anos mensal total soma somar media medio medios valor valores numero quantidade qtd reais mil hora horas tempo ja ainda so apenas somente tambem aqui geral todos todas todo toda nao sim " +
     "item itens registro registros linha linhas os ordem ordens servico servicos chamado chamados vez vezes caso casos unidade unidades coisa coisas").split(" ").map(w => sing(w)));
   // Palavras da pergunta que eu não sei o que são (nem coluna, nem valor da planilha, nem palavra comum)
-  function qUnknown(sh, text) {
-    const known = cached(sh, "qknown", () => {
+  function qKnown(sh) {
+    return cached(sh, "qknown", () => {
       const set = new Set();
       const addAll = t => stemPhrase(t).split(" ").forEach(w => w && set.add(w));
       sh.columns.forEach((name, c) => { addAll(name); if (!numericCols(sh).includes(c) && !isDateCol(sh, c)) { const vals = new Set(sh.rows.map(r => String(r[c] ?? "")).filter(Boolean)); if (vals.size <= 3000) vals.forEach(addAll); } });
       addAll(sh.name); MES_FULL.forEach(addAll); MES_NOMES.forEach(addAll);
       return set;
     });
+  }
+  function qUnknown(sh, text) {
+    const known = qKnown(sh);
     const words = norm(text).replace(/[^\w\s]/g, " ").split(/\s+/).filter(Boolean);
     return [...new Set(words.filter(w => {
-      if (w.length < 4 || /\d/.test(w)) return false;
+      if (w.length < 3 || /\d/.test(w)) return false;
       const s = sing(w);
       if (Q_FILLER.has(s) || CHART_WORDS.has(w) || known.has(s)) return false;
       return !(s.length >= 5 && [...known].some(k => k.length >= 5 && (k.startsWith(s) || s.startsWith(k))));
@@ -3833,7 +3855,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const byWord = new Map();
       vals.forEach(v => {
         const vs = stemPhrase(v).split(" ").filter(Boolean), j = vs.join(" ");
-        if (cat && vals.length <= 60 && vs.length > 1) vs.forEach(w => { if (w.length >= 5) (byWord.get(w) || byWord.set(w, new Set()).get(w)).add(v); });
+        if (cat && vals.length <= 60 && vs.length > 1) vs.forEach(w => { if (w.length >= 3) (byWord.get(w) || byWord.set(w, new Set()).get(w)).add(v); });
         if (j.length < 3 || (!cat && j.length < 4)) return;
         for (let i = 0; i + vs.length <= st.length; i++) {
           if (vs.some((s, k) => st[i + k] !== s)) continue;
@@ -4058,13 +4080,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if (rows.length && q.mode !== "list") b.push(["linhas", `Ver as ${rows.length > 20 ? "primeiras 20 " : ""}linhas`]);
     if (q.mode !== "list" && where !== false && (q.group != null || P) && q.vcols.length <= 2) b.push(["grafico", q.group != null ? "Criar gráfico" : "Gráfico por mês"]);
     if (where !== false && q.mode === "scalar" && q.vcols.length <= 1) b.push(["cartao", "Criar cartão"]);
-    b.push(["corrigir", "Não era isso"]);
     return b.length ? `<div class="q-acts">${b.map(([a, l]) => `<button type="button" class="btn ghost" data-q="${id}" data-qa="${a}">${esc(l)}</button>`).join("")}</div>` : "";
   }
   function qCrit(q) {
     const c = q.filters.map(f => f.txt);
     if (q.range) c.push(q.range === "last" ? `último mês${q.rangeKeys?.[0] ? ` (${q.rangeKeys[0].key})` : ""}` : q.range.from === q.range.to ? `mês ${q.range.from}` : `${q.range.from} a ${q.range.to}`);
     if (state.filter.val) c.push(`filtro do painel: ${state.filter.val}`);
+    dictUsed.forEach(t => c.push(`“${t.de}” = ${t.para} (dicionário)`));
     return c;
   }
 
@@ -4076,12 +4098,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const unk = qUnknown(sh, raw);
     if (unk.length) {
       const msg = `Não sei o que ${unk.length > 1 ? "são" : "é"} ${unk.map(w => `<b>${esc(w)}</b>`).join(", ")} em <b>${esc(sh.name)}</b>.`;
-      if (teach) say(`${msg} Tente de outro jeito, com os nomes das colunas e os valores da planilha.`, "bot", "err");
-      else teachStart(curInput || raw, msg, true);
+      const ex = qExamples(sh).slice(0, 3);
+      say(`${msg} Se for outro nome para algo que está na planilha, cadastre no dicionário e pergunte de novo.<div class="q-acts"><button type="button" class="btn ghost" data-act="dicio">📖 Abrir o dicionário</button>${ex.map(x => `<button type="button" class="btn ghost" data-run="${esc(x)}">${esc(x)}</button>`).join("")}</div>`, "bot", "err");
       return true;
     }
     const rows = qRows(q), id = "q" + ++qSeq, all = filteredRows(sh).length;
-    qCache.set(id, q); q.rows = rows; q.orig = curInput || raw;
+    qCache.set(id, q); q.rows = rows;
     if (qCache.size > 40) qCache.delete(qCache.keys().next().value);
     const crit = qCrit(q), critHtml = crit.length ? `<div class="q-crit">Considerei: ${crit.map(esc).join(" · ")}</div>` : "";
     const cl = countLabel(sh) === "O.S." ? "O.S." : "registros";
@@ -4131,11 +4153,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function qAction(id, a) {
     const q = qCache.get(id);
     if (!q || !state.sheets.includes(q.sh)) return say("Essa resposta é antiga. Faça a pergunta de novo para eu recalcular.");
-    if (a === "corrigir") {
-      const L = learnedFor(q.orig); learnData().frases = learnData().frases.filter(x => x.de !== lKey(q.orig));
-      if (L?.termos.length) learnData().termos = learnData().termos.filter(t => !L.termos.includes(t));
-      return teachStart(q.orig, `Certo, não era isso${L ? ` (esqueci ${esc(L.why)})` : ""}.`);
-    }
     const { sh } = q, rows = qRows(q);
     if (a === "linhas") return say(`Linhas consideradas (${nfNum.format(rows.length)}):${qRowsTable(q, qSortList(q, rows), 20)}${rows.length > 20 ? `<small>Mostrando 20. Para ver todas, filtre a planilha.</small>` : ""}`);
     const where = qWhere(q) || null, agg = q.agg === "count" || !q.vcols.length ? "count" : q.agg;
@@ -4187,86 +4204,98 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   /* =====================================================================
-     Aprender com correções: quando o assistente não entende (ou erra), você mostra o que queria
-     dizer e ele guarda, só neste aparelho (vai junto no backup). Valem a frase inteira e as
-     palavras trocadas ("consertos" = "corretivas") nas próximas perguntas.
+     Dicionário: outros nomes para o que está na planilha ("conserto" = corretiva, "CTI" = UTI).
+     Já vem com termos de engenharia clínica; você vê, desliga e acrescenta os seus numa tela própria.
+     Uma palavra só é trocada quando (1) a planilha não a usa e (2) o significado existe na planilha.
+     Fica neste aparelho e vai no backup.
      ===================================================================== */
-  var teach = null;     // { from } esperando a forma certa (var: say() roda antes desta linha na abertura)
-  var sayErr = false;   // a última resposta foi de erro?
-  var curInput = "";    // o que a pessoa digitou (antes de qualquer troca aprendida)
-  const learnData = () => (state.learn = state.learn || { frases: [], termos: [] });
-  const lKey = s => norm(s).replace(/[?!.;,:]+/g, " ").replace(/\s+/g, " ").trim();
-  const lToks = s => lKey(s).split(" ").filter(Boolean);
-  const NO_REWRITE = /^(nova|novo|criar|cria|adicionar|adiciona|inserir|incluir|renomear)\s+(tarefa|planilha|linha|coluna)|^(apagar|excluir|remover|esquecer|deletar)\b/;
-  const NO_TEACH = /^(menu|menu de pedidos|ajuda|help|cancelar|deixa|deixar|deixa pra la|deixar para la|esquecer|o que (voce )?aprendeu|aprendizado)\b/;
-  function learnedFor(raw) {
-    const L = state.learn; if (!L) return null;
-    const k = lKey(raw), f = L.frases.find(x => x.de === k);
-    if (f) return { text: f.para, why: `“${f.de}” = “${f.para}”`, termos: [] };
-    if (!L.termos.length || NO_REWRITE.test(k)) return null;
-    const toks = lToks(raw), st = toks.map(sing), used = [];
-    for (const t of L.termos) {
-      const a = t.de.split(" ").map(sing);
-      for (let i = 0; i + a.length <= st.length; i++) {
-        if (a.some((s, j) => st[i + j] !== s)) continue;
-        const b = t.para.split(" ");
-        toks.splice(i, a.length, ...b); st.splice(i, a.length, ...b.map(sing));
+  const DICIO_PADRAO = [
+    // Tipo de serviço
+    ["conserto", "corretiva"], ["reparo", "corretiva"], ["quebra", "corretiva"], ["quebrado", "corretiva"], ["defeito", "corretiva"], ["falha", "corretiva"], ["pane", "corretiva"], ["avaria", "corretiva"], ["mc", "corretiva"],
+    ["revisao", "preventiva"], ["mp", "preventiva"],
+    ["afericao", "calibracao"], ["calibragem", "calibracao"], ["calibrado", "calibracao"],
+    ["tse", "seguranca eletrica"], ["inspecao", "ronda"], ["vistoria", "ronda"], ["validacao termica", "qualificacao termica"],
+    // Setores
+    ["cti", "uti"], ["terapia intensiva", "uti"], ["bloco cirurgico", "centro cirurgico"], ["cc", "centro cirurgico"],
+    ["pronto socorro", "emergencia"], ["ps", "emergencia"], ["pronto atendimento", "emergencia"], ["urgencia", "emergencia"],
+    ["esterilizacao", "cme"], ["central de material", "cme"], ["internacao", "enfermaria"], ["consultorio", "ambulatorio"],
+    // Situação
+    ["concluida", "fechada"], ["finalizada", "fechada"], ["encerrada", "fechada"], ["resolvida", "fechada"], ["terminada", "fechada"], ["em aberto", "aberta"],
+    ["esperando peca", "aguardando peca"], ["falta de peca", "aguardando peca"], ["em execucao", "em andamento"], ["em atendimento", "em andamento"],
+    // Quem atendeu
+    ["terceiro", "externo"], ["terceirizado", "externo"], ["terceirizada", "externo"], ["empresa externa", "externo"], ["equipe propria", "interno"], ["equipe interna", "interno"],
+    // Equipamentos
+    ["respirador", "ventilador pulmonar"], ["dea", "desfibrilador"], ["ecg", "eletrocardiografo"], ["eletro", "eletrocardiografo"],
+    ["aparelho de pressao", "esfigmomanometro"], ["geladeira de vacina", "refrigerador de vacinas"], ["geladeira", "refrigerador"],
+  ].map(([de, para]) => ({ de, para }));
+  const dicioData = () => (state.dicio = state.dicio || { meus: [], desligados: [] });
+  const dicioKey = s => norm(s).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim();
+  const dicioAll = () => { const d = dicioData(), mine = d.meus.map(x => ({ ...x, meu: true })), mk = new Set(mine.map(x => x.de)); return [...mine, ...DICIO_PADRAO.filter(x => !mk.has(x.de) && !d.desligados.includes(x.de))]; };
+  // Conhecido na planilha: nome de coluna, valor ou nome da planilha
+  const sheetKnows = (sh, phrase) => { const k = qKnown(sh); return stemPhrase(phrase).split(" ").filter(Boolean).every(w => k.has(w)); };
+  let dictUsed = [];
+  function dicioRewrite(raw, sh) {
+    if (!sh || NO_REWRITE.test(dicioKey(raw))) return null;
+    const toks = dicioKey(raw).split(" ").filter(Boolean), st = toks.map(sing), used = [];
+    const list = dicioAll().map(x => ({ ...x, a: dicioKey(x.de).split(" ").map(sing) })).sort((x, y) => y.a.length - x.a.length);
+    for (const t of list) {
+      if (sheetKnows(sh, t.de) || !sheetKnows(sh, t.para)) continue; // a planilha já usa a palavra, ou não tem o significado
+      for (let i = 0; i + t.a.length <= st.length; i++) {
+        if (t.a.some((s, j) => st[i + j] !== s)) continue;
+        const b = dicioKey(t.para).split(" ");
+        toks.splice(i, t.a.length, ...b); st.splice(i, t.a.length, ...b.map(() => "\u0000")); // não troca de novo
         if (!used.includes(t)) used.push(t);
         i += b.length - 1;
       }
     }
-    return used.length ? { text: toks.join(" "), why: used.map(t => `“${t.de}” = “${t.para}”`).join(", "), termos: used } : null;
+    return used.length ? { text: toks.join(" "), used } : null;
   }
-  function learn(from, to) {
-    const L = learnData(), de = lKey(from), para = String(to).trim();
-    if (!de || lKey(para) === de) return null;
-    L.frases = L.frases.filter(x => x.de !== de); L.frases.push({ de, para, em: Date.now() });
-    if (L.frases.length > 300) L.frases.shift();
-    // Palavras trocadas: "quantos consertos em outubro" x "quantas corretivas em outubro" -> consertos = corretivas
-    const a = lToks(from), b = lToks(para), sa = a.map(sing), sb = b.map(sing);
-    let p = 0; while (p < sa.length && p < sb.length && sa[p] === sb[p]) p++;
-    let s = 0; while (s < sa.length - p && s < sb.length - p && sa[sa.length - 1 - s] === sb[sb.length - 1 - s]) s++;
-    const A = a.slice(p, a.length - s), B = b.slice(p, b.length - s);
-    let termo = null;
-    const sh = sheet(), unknownA = sh ? qUnknown(sh, A.join(" ")) : A;
-    if (p + s > 0 && unknownA.length && A.length >= 1 && A.length <= 3 && B.length >= 1 && B.length <= 4 && A.join(" ").length >= 3 && !A.every(w => Q_STOP.has(w) || w.length < 3)) {
-      termo = { de: A.join(" "), para: B.join(" "), em: Date.now() };
-      L.termos = L.termos.filter(x => x.de !== termo.de); L.termos.push(termo);
-      if (L.termos.length > 300) L.termos.shift();
+  const NO_REWRITE = /^(nova|novo|criar|cria|adicionar|adiciona|inserir|incluir|renomear)\s+(tarefa|planilha|linha|coluna)|^(apagar|excluir|remover|deletar)\b|^(dicionario|ajuda|menu)\b/;
+
+  // Tela do dicionário
+  let dicioBusca = "";
+  document.addEventListener("input", e => {
+    if (e.target.id !== "dicBusca") return;
+    dicioBusca = e.target.value; const pos = e.target.selectionStart; renderDicio();
+    const i = $("#dicBusca"); i.focus(); try { i.setSelectionRange(pos, pos); } catch {}
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && (e.target.id === "dicPara" || e.target.id === "dicDe")) { e.preventDefault(); const b = document.querySelector('[data-dic="add"]'); if (b) dicioAction(b); } });
+  function openDicio() {
+    renderDicio();
+    const d = $("#dicioDlg"); try { d.showModal(); } catch { d.setAttribute("open", ""); }
+  }
+  function renderDicio(msg = "") {
+    const sh = sheet(), d = dicioData(), b = dicioKey(dicioBusca);
+    const rows = [...d.meus.map(x => ({ ...x, meu: true })), ...DICIO_PADRAO.filter(x => !d.meus.some(m => m.de === x.de))]
+      .filter(x => !b || x.de.includes(b) || dicioKey(x.para).includes(b));
+    const vale = x => !sh ? "" : sheetKnows(sh, x.de) ? `<span class="dic-no" title="A planilha já usa essa palavra">a planilha já usa</span>` : sheetKnows(sh, x.para) ? `<span class="dic-ok">vale nesta planilha</span>` : `<span class="dic-no">não está nesta planilha</span>`;
+    const vals = !sh ? [] : [...new Set(sh.columns.flatMap((c, i) => numericCols(sh).includes(i) || isDateCol(sh, i) || effType(sh, i) !== "categoria" ? [] : sh.rows.map(r => String(r[i] ?? "").trim()).filter(Boolean)))].slice(0, 200);
+    $("#dicioBody").innerHTML = `
+      <p class="cfg-note">Outros nomes para o que está na planilha. Quando você usa uma palavra da esquerda, eu entendo a da direita, mas só se a planilha <b>não</b> usar a palavra da esquerda e <b>tiver</b> a da direita. Assim, nada é trocado por engano.</p>
+      <div class="bfield"><label>Acrescentar</label>
+        <div class="dic-add"><input class="ctl" id="dicDe" placeholder="Palavra que você usa (ex.: conserto)" autocomplete="off" autocapitalize="off"><span>=</span><input class="ctl" id="dicPara" list="dicVals" placeholder="Como está na planilha (ex.: corretiva)" autocomplete="off" autocapitalize="off"><button type="button" class="btn primary" data-dic="add">Acrescentar</button></div>
+        <datalist id="dicVals">${vals.map(v => `<option value="${esc(v)}">`).join("")}</datalist>
+        <small class="cfg-status ${/^Erro/.test(msg) ? "err" : "ok"}" id="dicMsg">${esc(msg.replace(/^Erro: /, ""))}</small></div>
+      <div class="bfield"><label for="dicBusca">Lista (${rows.length})</label><input class="ctl" id="dicBusca" placeholder="Procurar palavra" value="${esc(dicioBusca)}" autocomplete="off">
+        <div class="qt-wrap dic-list"><table class="qt"><thead><tr><th>Palavra</th><th>Significa</th><th>${sh ? esc(sh.name) : ""}</th><th></th></tr></thead><tbody>
+        ${rows.map(x => { const off = !x.meu && d.desligados.includes(x.de); return `<tr class="${off ? "off" : ""}"><td>${esc(x.de)}</td><td>${esc(x.para)}</td><td>${off ? `<span class="dic-no">desligada</span>` : vale(x)}</td><td>${x.meu ? `<button type="button" class="btn ghost" data-dic="del" data-de="${esc(x.de)}">Remover</button>` : `<button type="button" class="btn ghost" data-dic="${off ? "on" : "off"}" data-de="${esc(x.de)}">${off ? "Ligar" : "Desligar"}</button>`}</td></tr>`; }).join("")}
+        </tbody></table></div></div>
+      <p class="cfg-note">Suas palavras aparecem primeiro. As que vêm prontas podem ser desligadas. O dicionário fica neste aparelho e vai junto no backup.</p>`;
+  }
+  function dicioAction(t) {
+    const d = dicioData(), a = t.dataset.dic, de = t.dataset.de;
+    if (a === "close") { const dlg = $("#dicioDlg"); try { dlg.close(); } catch { dlg.removeAttribute("open"); } return; }
+    if (a === "add") {
+      const k = dicioKey($("#dicDe").value), p = dicioKey($("#dicPara").value);
+      if (!k || !p) return renderDicio("Erro: preencha as duas palavras.");
+      if (k === p) return renderDicio("Erro: as duas palavras são iguais.");
+      d.meus = d.meus.filter(x => x.de !== k); d.meus.unshift({ de: k, para: p, em: Date.now() });
+      save(); dicioBusca = ""; return renderDicio(`Acrescentei: ${k} = ${p}.`);
     }
-    save();
-    const undo = `<div class="q-acts"><button type="button" class="btn ghost" data-unlearn="${esc(de)}" data-termo="${esc(termo?.de || "")}">Desfazer</button></div>`;
-    return termo
-      ? `🧠 Aprendi: <b>${esc(termo.de)}</b> = <b>${esc(termo.para)}</b>. Vale para as próximas perguntas.${undo}`
-      : `🧠 Aprendi: quando você escrever “${esc(from)}”, vou entender “${esc(para)}”.${undo}`;
-  }
-  function unlearn(de, termo) {
-    const L = learnData();
-    L.frases = L.frases.filter(x => x.de !== de);
-    if (termo) L.termos = L.termos.filter(x => x.de !== termo);
-    save();
-  }
-  function teachStart(from, msg, err) {
-    teach = { from, tries: 0, ph: teach?.ph };
-    const sh = sheet(), ex = sh ? qExamples(sh).slice(0, 4) : [];
-    say(`${msg || `Não entendi “${esc(from)}”.`} <b>Me ensine:</b> toque na opção certa ou escreva de outro jeito, usando os nomes das colunas e os valores da planilha. Eu guardo para a próxima vez.${ex.length ? `<div class="q-acts">${ex.map(x => `<button type="button" class="btn ghost" data-run="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}<div class="q-acts"><button type="button" class="btn ghost" data-run="menu">Abrir o menu</button><button type="button" class="btn ghost" data-teach-cancel="1">Deixar para lá</button></div>`, "bot", msg && !err ? "" : "err");
-    const inp = $("#cmdInput"); if (inp) { if (teach.ph == null) teach.ph = inp.placeholder; inp.placeholder = "Escreva do jeito que eu entendo…"; }
-  }
-  function teachEnd() { const inp = $("#cmdInput"); if (inp && teach?.ph != null) inp.placeholder = teach.ph; teach = null; }
-  // Chamado depois de cada mensagem enquanto espera a forma certa.
-  function teachCheck(tc, raw) {
-    if (!tc || teach !== tc) return;
-    if (NO_TEACH.test(lKey(raw))) { if (/^(cancelar|deixa)/.test(lKey(raw))) teachEnd(); return; }
-    if (lKey(raw) === lKey(tc.from)) return;
-    if (sayErr) { if (++tc.tries >= 3) teachEnd(); return; }
-    const html = learn(tc.from, raw); teachEnd();
-    if (html) say(html);
-  }
-  function learnedList() {
-    const L = learnData();
-    if (!L.frases.length && !L.termos.length) return say(`Ainda não aprendi nada. Quando eu não entender uma pergunta, mostre o jeito certo e eu guardo.`);
-    const row = (a, b, de, termo) => `<tr><td>${esc(a)}</td><td>→ ${esc(b)}</td><td><button type="button" class="btn ghost" data-unlearn="${esc(de)}" data-termo="${esc(termo)}" data-silent="0">Esquecer</button></td></tr>`;
-    say(`<b>O que aprendi com você</b> (fica neste aparelho e vai no backup):${L.termos.length ? `<div class="qt-wrap"><table class="qt"><thead><tr><th>Palavra</th><th>Significa</th><th></th></tr></thead><tbody>${L.termos.map(t => row(t.de, t.para, "", t.de)).join("")}</tbody></table></div>` : ""}${L.frases.length ? `<div class="qt-wrap"><table class="qt"><thead><tr><th>Quando você escreve</th><th>Eu entendo</th><th></th></tr></thead><tbody>${L.frases.slice(-30).map(f => row(f.de, f.para, f.de, "")).join("")}</tbody></table></div>` : ""}Para apagar tudo: ${code("esquecer tudo que aprendeu")}.`);
+    if (a === "del") d.meus = d.meus.filter(x => x.de !== de);
+    if (a === "off" && !d.desligados.includes(de)) d.desligados.push(de);
+    if (a === "on") d.desligados = d.desligados.filter(x => x !== de);
+    save(); renderDicio();
   }
 
   /* =====================================================================
@@ -4821,7 +4850,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
   /* ---------- Backup ---------- */
   async function makeBackup() {
     const d = new Date(), stamp = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-    const payload = { app: "assistente-gestao", backupVersion: 1, createdAt: d.toISOString(), state: { sheets: state.sheets.map(s => s.api ? { ...s, api: publicApi(s.api) } : s), charts: state.charts, tasks: state.tasks, activeSheet: state.activeSheet, ra: state.ra || null, raHist: state.raHist || [], learn: state.learn || null } };
+    const payload = { app: "assistente-gestao", backupVersion: 1, createdAt: d.toISOString(), state: { sheets: state.sheets.map(s => s.api ? { ...s, api: publicApi(s.api) } : s), charts: state.charts, tasks: state.tasks, activeSheet: state.activeSheet, ra: state.ra || null, raHist: state.raHist || [], dicio: state.dicio || null } };
     const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
     const rows = state.sheets.reduce((n, s) => n + s.rows.length, 0);
     const ok = await saveFile(`assistente-backup-${stamp}.json`, blob, `Backup salvo: <b>assistente-backup-${stamp}.json</b> (${state.sheets.length} planilha(s), ${nfNum.format(rows)} linhas, ${state.tasks.length} tarefa(s), ${fmtBytes(blob.size)}). Guarde esse arquivo (no iCloud ou no computador); para voltar, use <b>Restaurar</b> na barra lateral.${isOfflineBuild() ? "" : ` Para ter o assistente mesmo sem o Claude, digite ${code("baixar versão reserva")}.`}`);
@@ -4907,7 +4936,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (mode === "replace") {
       state.sheets = b.sheets; state.charts = b.charts || []; state.tasks = b.tasks || [];
       if (b.ra) { state.ra = b.ra; state.raHist = b.raHist || []; }
-      if (b.learn) state.learn = b.learn;
+      if (b.dicio) state.dicio = b.dicio;
       state.activeSheet = b.activeSheet && b.sheets.some(s => s.id === b.activeSheet) ? b.activeSheet : b.sheets[0]?.id ?? null;
     } else {
       // Ids novos para não colidir com planilhas atuais.
@@ -4919,7 +4948,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
       });
       (b.tasks || []).forEach(t => { if (!state.tasks.some(x => x.text === t.text && x.due === t.due)) state.tasks.push({ ...t, id: uid() }); });
       if (b.ra && !state.ra) { state.ra = b.ra; state.raHist = b.raHist || []; }
-      if (b.learn) { const L = learnData(); (b.learn.frases || []).forEach(f => { if (!L.frases.some(x => x.de === f.de)) L.frases.push(f); }); (b.learn.termos || []).forEach(t => { if (!L.termos.some(x => x.de === t.de)) L.termos.push(t); }); }
+      if (b.dicio) { const D = dicioData(); (b.dicio.meus || []).forEach(x => { if (!D.meus.some(y => y.de === x.de)) D.meus.push(x); }); (b.dicio.desligados || []).forEach(x => { if (!D.desligados.includes(x)) D.desligados.push(x); }); }
       (b.raHist || []).forEach(h => { state.raHist = state.raHist || []; if (!state.raHist.some(x => x.periodo === h.periodo)) state.raHist.push(h); });
       if (!state.activeSheet) state.activeSheet = state.sheets[0]?.id ?? null;
     }
@@ -5999,8 +6028,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (t.dataset.tab) { state.activeSheet = t.dataset.tab; state.filter = { col: null, val: "" }; selCell = null; render(); return; }
     if (t.dataset.sheet) { state.activeSheet = t.dataset.sheet; state.filter = { col: null, val: "" }; selCell = null; state.view = "planilhas"; render(); return; }
     if (t.dataset.q) { qAction(t.dataset.q, t.dataset.qa); save(); return; }
-    if (t.dataset.teachCancel) { teachEnd(); say("Tudo bem, deixei para lá."); return; }
-    if (t.dataset.unlearn != null && t.dataset.termo != null) { unlearn(t.dataset.unlearn, t.dataset.termo); t.disabled = true; t.textContent = t.dataset.silent ? "Esquecido" : "Desfeito"; return; }
+    if (t.dataset.dic) { dicioAction(t); return; }
     if (t.dataset.run) { const inp = $("#cmdInput"); if (/ $|nova planilha$|gráfico$/.test(t.dataset.run)) { openAssist(); inp.value = t.dataset.run + " "; inp.focus(); } else run(t.dataset.run); return; }
     if (t.dataset.ctype) { const c = state.charts.find(c => c.id === t.dataset.chart); if (c.values.length > 1 && (t.dataset.ctype === "doughnut" || t.dataset.ctype === "rank")) { toast("Esse tipo mostra só uma medida; usei a primeira."); c.values = [c.values[0]]; c.title = chartTitle(sheet(), c); } c.type = t.dataset.ctype; render(); return; }
     if (t.dataset.editchart) { openBuilder(state.charts.find(c => c.id === t.dataset.editchart)); return; }
@@ -6015,6 +6043,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (t.dataset.fval !== undefined) { state.filter.val = t.dataset.fval; render(); return; }
     if (t.dataset.deltask) { state.tasks = state.tasks.filter(x => x.id !== t.dataset.deltask); render(); return; }
     if (t.dataset.act === "import") { openImport(); return; }
+    if (t.dataset.act === "dicio") { openDicio(); return; }
     if (t.dataset.act === "present") { apStart(state.view === "relatorio" ? "relatorio" : "painel"); return; }
     if (t.dataset.act === "settings") { openCfg(); return; }
     if (t.dataset.act === "apiRefresh") { openAssist(); refreshApi(sheet()); return; }

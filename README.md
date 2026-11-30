@@ -89,9 +89,11 @@ Sem nenhuma IA ligada (e sem internet), o assistente responde as perguntas mais 
 
 Cada resposta diz o que foi considerado ("Considerei: Tipo = Corretiva · mês Out/26") e traz botões para ver as linhas, criar o gráfico ou o cartão no painel. O menu de pedidos e as sugestões do chat trazem perguntas prontas feitas com os dados da planilha. Com uma IA ligada, as perguntas vão primeiro para a IA; as regras continuam como reserva.
 
-### Ensinar o assistente
+### Dicionário de palavras
 
-Quando uma pergunta tem uma palavra que ele não conhece (nem coluna, nem valor da planilha), ele não chuta: diz "Não sei o que é *consertos*" e pede para você mostrar o jeito certo. Toque numa sugestão ou escreva de outro jeito; ele guarda a frase e, quando dá, a palavra ("consertos" = "corretivas"), que passa a valer em qualquer pergunta. Se ele responder errado, toque em **Não era isso** e ensine. Cada aprendizado tem **Desfazer**; `o que você aprendeu` lista tudo (com **Esquecer**) e `esquecer tudo que aprendeu` apaga. Fica só neste aparelho e vai no backup.
+O assistente já vem sabendo outros nomes usados na engenharia clínica: conserto, reparo, defeito, quebra = corretiva; revisão = preventiva; aferição = calibração; CTI = UTI; PS, pronto-socorro = emergência; central de material = CME; concluída, finalizada = fechada; esperando peça = aguardando peça; terceirizado = externo; respirador = ventilador pulmonar; ECG = eletrocardiógrafo...
+
+Para não confundir, uma palavra só é trocada quando a planilha **não** a usa e **tem** o significado (se a planilha tiver a coluna "Falha", "falha" continua sendo a coluna). A resposta mostra a troca em "Considerei". Digite `dicionário` (ou use o menu) para ver a lista, desligar palavras prontas e acrescentar as suas. Quando uma palavra continua desconhecida, o assistente avisa em vez de chutar e oferece abrir o dicionário. As suas palavras ficam neste aparelho e vão no backup.
 
 ## Pedidos livres
 
