@@ -89,6 +89,10 @@ Sem nenhuma IA ligada (e sem internet), o assistente responde as perguntas mais 
 
 Cada resposta diz o que foi considerado ("Considerei: Tipo = Corretiva · mês Out/26") e traz botões para ver as linhas, criar o gráfico ou o cartão no painel. O menu de pedidos e as sugestões do chat trazem perguntas prontas feitas com os dados da planilha. Com uma IA ligada, as perguntas vão primeiro para a IA; as regras continuam como reserva.
 
+### Ensinar o assistente
+
+Quando uma pergunta tem uma palavra que ele não conhece (nem coluna, nem valor da planilha), ele não chuta: diz "Não sei o que é *consertos*" e pede para você mostrar o jeito certo. Toque numa sugestão ou escreva de outro jeito; ele guarda a frase e, quando dá, a palavra ("consertos" = "corretivas"), que passa a valer em qualquer pergunta. Se ele responder errado, toque em **Não era isso** e ensine. Cada aprendizado tem **Desfazer**; `o que você aprendeu` lista tudo (com **Esquecer**) e `esquecer tudo que aprendeu` apaga. Fica só neste aparelho e vai no backup.
+
 ## Pedidos livres
 
 No link do Claude, o assistente entende pedidos em linguagem natural. Os comandos conhecidos continuam funcionando na hora; perguntas (com "?", "qual", "quantas", "me diga", "poderia"...) e tudo o que as regras não reconhecem vão para o Claude, que:

@@ -8,6 +8,30 @@
   const Q_PLACE = /setor|local|area|predio|unidade|localizacao|departamento|bloco|ala/;
   const Q_STOP = new Set(["media", "medio", "total", "soma", "mais", "menos", "maior", "menor", "todos", "todas", "todo", "geral", "outros", "outro", "sim", "nao", "mes", "ano", "dia", "com", "sem", "por", "qual", "quais", "quanto", "quantos", "quantas", "teve", "tem"]);
   const qCache = new Map();
+  // Palavras que não mudam o sentido da pergunta (verbos comuns, artigos, unidades...)
+  const Q_FILLER = new Set(("e o a os as um uma uns umas de do da dos das no na nos nas em por para pra com sem cada que qual quais quem onde quando como quanto quanta quantos quantas me nos voce vc favor diga diz fala conta mostre mostra liste lista listar ver saber " +
+    "ter tem teve tiveram tinha tinham ha houve existe existem foi foram sao eh esta estao estava estavam ficou ficaram fica ficam deu deram fez fizeram faz fazem gastou gastaram gastamos gasto gastos gasta gastei custou custaram custa custam trabalhou trabalharam trabalha fizemos tivemos abriu abriram fechou fecharam " +
+    "vencem vence vencer vencimento venceram venceu vencido vencida vencidos vencidas atrasado atrasada atrasados atrasadas atraso expirado expirada expirados expiradas prazo passou passaram ultrapassou ultrapassaram excedeu estourou superou abaixo acima superior inferior pelo minimo maximo partir " +
+    "maior menor maiores menores mais menos melhor pior piores melhores lider top primeiro primeiros principais entre durante ate desde hoje ontem amanha semana semanas proximo proximos proxima proximas ultimo ultimos ultima ultimas passado passada atual este esta esse essa neste nesta nesse nessa " +
+    "dia dias mes meses ano anos mensal total soma somar media medio medios valor valores numero quantidade qtd reais mil hora horas tempo ja ainda so apenas somente tambem aqui geral todos todas todo toda nao sim " +
+    "item itens registro registros linha linhas os ordem ordens servico servicos chamado chamados vez vezes caso casos unidade unidades coisa coisas").split(" ").map(w => sing(w)));
+  // Palavras da pergunta que eu não sei o que são (nem coluna, nem valor da planilha, nem palavra comum)
+  function qUnknown(sh, text) {
+    const known = cached(sh, "qknown", () => {
+      const set = new Set();
+      const addAll = t => stemPhrase(t).split(" ").forEach(w => w && set.add(w));
+      sh.columns.forEach((name, c) => { addAll(name); if (!numericCols(sh).includes(c) && !isDateCol(sh, c)) { const vals = new Set(sh.rows.map(r => String(r[c] ?? "")).filter(Boolean)); if (vals.size <= 3000) vals.forEach(addAll); } });
+      addAll(sh.name); MES_FULL.forEach(addAll); MES_NOMES.forEach(addAll);
+      return set;
+    });
+    const words = norm(text).replace(/[^\w\s]/g, " ").split(/\s+/).filter(Boolean);
+    return [...new Set(words.filter(w => {
+      if (w.length < 4 || /\d/.test(w)) return false;
+      const s = sing(w);
+      if (Q_FILLER.has(s) || CHART_WORDS.has(w) || known.has(s)) return false;
+      return !(s.length >= 5 && [...known].some(k => k.length >= 5 && (k.startsWith(s) || s.startsWith(k))));
+    }))];
+  }
   let qSeq = 0;
   const qNum = (s, mil) => { const v = parseNum(String(s).replace(/r\$\s*/, "")); return isNaN(v) ? NaN : mil ? v * 1000 : v; };
   const qNums = sh => numericCols(sh).filter(c => !isIdCol(sh, c));
@@ -255,6 +279,7 @@
     if (rows.length && q.mode !== "list") b.push(["linhas", `Ver as ${rows.length > 20 ? "primeiras 20 " : ""}linhas`]);
     if (q.mode !== "list" && where !== false && (q.group != null || P) && q.vcols.length <= 2) b.push(["grafico", q.group != null ? "Criar gráfico" : "Gráfico por mês"]);
     if (where !== false && q.mode === "scalar" && q.vcols.length <= 1) b.push(["cartao", "Criar cartão"]);
+    b.push(["corrigir", "Não era isso"]);
     return b.length ? `<div class="q-acts">${b.map(([a, l]) => `<button type="button" class="btn ghost" data-q="${id}" data-qa="${a}">${esc(l)}</button>`).join("")}</div>` : "";
   }
   function qCrit(q) {
@@ -269,8 +294,15 @@
     const q = qParse(sh, raw);
     if (q.badMonth) { const P = periodInfo(sh); say(P ? `Não há dados de <b>${esc(q.badMonth.replace(/^(em|de|do|no|durante|entre|a|ate|e)\s+/, ""))}</b> em <b>${esc(sh.name)}</b>. Meses disponíveis: ${P.keys.map(k => esc(k.key)).join(", ")}.` : `<b>${esc(sh.name)}</b> não tem coluna de data ou de mês.`, "bot", "err"); return true; }
     if (!q.understood) return false;
+    const unk = qUnknown(sh, raw);
+    if (unk.length) {
+      const msg = `Não sei o que ${unk.length > 1 ? "são" : "é"} ${unk.map(w => `<b>${esc(w)}</b>`).join(", ")} em <b>${esc(sh.name)}</b>.`;
+      if (teach) say(`${msg} Tente de outro jeito, com os nomes das colunas e os valores da planilha.`, "bot", "err");
+      else teachStart(curInput || raw, msg, true);
+      return true;
+    }
     const rows = qRows(q), id = "q" + ++qSeq, all = filteredRows(sh).length;
-    qCache.set(id, q); q.rows = rows;
+    qCache.set(id, q); q.rows = rows; q.orig = curInput || raw;
     if (qCache.size > 40) qCache.delete(qCache.keys().next().value);
     const crit = qCrit(q), critHtml = crit.length ? `<div class="q-crit">Considerei: ${crit.map(esc).join(" · ")}</div>` : "";
     const cl = countLabel(sh) === "O.S." ? "O.S." : "registros";
@@ -320,6 +352,11 @@
   function qAction(id, a) {
     const q = qCache.get(id);
     if (!q || !state.sheets.includes(q.sh)) return say("Essa resposta é antiga. Faça a pergunta de novo para eu recalcular.");
+    if (a === "corrigir") {
+      const L = learnedFor(q.orig); learnData().frases = learnData().frases.filter(x => x.de !== lKey(q.orig));
+      if (L?.termos.length) learnData().termos = learnData().termos.filter(t => !L.termos.includes(t));
+      return teachStart(q.orig, `Certo, não era isso${L ? ` (esqueci ${esc(L.why)})` : ""}.`);
+    }
     const { sh } = q, rows = qRows(q);
     if (a === "linhas") return say(`Linhas consideradas (${nfNum.format(rows.length)}):${qRowsTable(q, qSortList(q, rows), 20)}${rows.length > 20 ? `<small>Mostrando 20. Para ver todas, filtre a planilha.</small>` : ""}`);
     const where = qWhere(q) || null, agg = q.agg === "count" || !q.vcols.length ? "count" : q.agg;

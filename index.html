@@ -3361,6 +3361,7 @@
   typing.className = "msg bot typing"; typing.setAttribute("aria-label", "digitando"); typing.innerHTML = "<i></i><i></i><i></i>";
   let revealAt = 0, pendingMsgs = 0, chatReady = false;
   function say(html, who = "bot", extra = "") {
+    if (who === "bot" && /\berr\b/.test(extra)) sayErr = true;
     if (sayCapture && who === "bot") return sayCapture.push(html); // a IA resume o resultado na resposta dela
     const t = Date.now();
     daySep(t);
@@ -3391,7 +3392,7 @@
   function goto(view) { state.view = view; render(); }
 
   function helpText() {
-    return `Posso criar e editar planilhas, montar gráficos e organizar tarefas. Alguns comandos:<ul>${COMMANDS.slice(0, -1).map(([c, d]) => `<li>${code(c)} · ${esc(d)}</li>`).join("")}</ul>Também entendo variações, como “cria uma planilha chamada Metas”.<br><br><b>Perguntas sobre os dados (funcionam sem IA e sem internet):</b><ul><li>“quantas corretivas o setor UTI teve em outubro?”</li><li>“qual setor gastou mais?”, “qual técnico tem mais O.S. abertas?”</li><li>“quantas O.S. por mês?”, “média de horas por técnico?”</li><li>“quais peças estão abaixo do estoque mínimo?”</li><li>“quais contratos vencem nos próximos 6 meses?”, “quais estão vencidos?”</li><li>“quais O.S. com custo acima de 1000?”, “quantas sem fechamento?”</li></ul>Use as palavras que aparecem na planilha (nomes de colunas e valores). Digite ${code("menu")} para ver perguntas prontas com os seus dados.`;
+    return `Posso criar e editar planilhas, montar gráficos e organizar tarefas. Alguns comandos:<ul>${COMMANDS.slice(0, -1).map(([c, d]) => `<li>${code(c)} · ${esc(d)}</li>`).join("")}</ul>Também entendo variações, como “cria uma planilha chamada Metas”.<br><br><b>Perguntas sobre os dados (funcionam sem IA e sem internet):</b><ul><li>“quantas corretivas o setor UTI teve em outubro?”</li><li>“qual setor gastou mais?”, “qual técnico tem mais O.S. abertas?”</li><li>“quantas O.S. por mês?”, “média de horas por técnico?”</li><li>“quais peças estão abaixo do estoque mínimo?”</li><li>“quais contratos vencem nos próximos 6 meses?”, “quais estão vencidos?”</li><li>“quais O.S. com custo acima de 1000?”, “quantas sem fechamento?”</li></ul>Use as palavras que aparecem na planilha (nomes de colunas e valores). Digite ${code("menu")} para ver perguntas prontas com os seus dados.<br><br><b>Ensinar:</b> quando eu não entender, ou errar (botão <b>Não era isso</b>), mostre o jeito certo e eu guardo, por exemplo “consertos” = “corretivas”. Para ver o que aprendi: ${code("o que você aprendeu")}.`;
   }
 
   function run(input) {
@@ -3402,15 +3403,23 @@
     say(esc(raw), "user");
     state.history.push(raw);
     state.history = state.history.slice(-50);
-    Promise.resolve().then(() => handle(raw)).catch(e => { if (!state.sheets.length) { say(`Você ainda não tem planilhas. Digite ${code("importar dados")} ou cole seus dados aqui.`, "bot", "err"); save(); return; } say("Não consegui executar esse comando. Digite " + code("ajuda") + " para ver exemplos.", "bot", "err"); console.error(e); }).finally(save);
+    curInput = raw; sayErr = false; const tc = teach;
+    Promise.resolve().then(() => handle(raw)).catch(e => { if (!state.sheets.length) { say(`Você ainda não tem planilhas. Digite ${code("importar dados")} ou cole seus dados aqui.`, "bot", "err"); save(); return; } say("Não consegui executar esse comando. Digite " + code("ajuda") + " para ver exemplos.", "bot", "err"); console.error(e); }).then(() => teachCheck(tc, raw)).finally(save);
   }
 
   async function handle(raw, nested = false) {
+    if (!nested) { // o que você me ensinou vale antes de tudo
+      const L = learnedFor(raw);
+      if (L && lKey(L.text) !== lKey(raw)) { raw = L.text; say(`<span class="q-crit">Entendi como “${esc(raw)}” (${esc(L.why)}).</span>`); }
+    }
     const n = norm(raw);
     const sh = sheet();
     let m;
 
     if (/^(menu|menu de pedidos|opcoes|o que (eu )?posso pedir|pedidos)\b/.test(n)) return showMenu(sh);
+    if (/^(o que (voce )?(ja )?aprendeu|aprendizado|ver aprendizado|o que voce sabe|palavras aprendidas|o que eu te ensinei)/.test(n)) return learnedList();
+    if (/^(esquecer|apagar|limpar) (tudo )?(o )?(que (voce )?aprendeu|aprendizado)/.test(n)) { state.learn = { frases: [], termos: [] }; teachEnd(); return say("Pronto, esqueci tudo o que você tinha me ensinado."); }
+    if (teach && /^(cancelar|deixa( pra la)?|deixar( para la)?|esquece)$/.test(n)) { teachEnd(); return say("Tudo bem, deixei para lá."); }
     if (/^(capa|inicio|tela inicial|abertura)$/.test(n)) { showCover(); return say("Abri a capa."); }
     if (!DEMO && /^(abrir |ver |fazer |montar |novo )?(o )?relatorio( de analise critica| mensal| de indicadores)?$|^analise critica$/.test(n)) { goto("relatorio"); return say(`Abri o <b>relatório de análise crítica</b> (${esc(raEnsure().periodo)}). Preencha os números de cada indicador; os textos podem ser gerados com <b>Gerar texto</b> e o relatório sai em Word ou PDF.`); }
     if (!DEMO && /^(baixar|exportar|gerar) (o )?relatorio( em)?( word| docx)?$/.test(n)) { raEnsure(); await raWord(); return; }
@@ -3729,8 +3738,8 @@
 
     if (!nested && await askAI(raw)) return;
     if (!nested && localAsk(raw, sh)) return;
-    const ex = qExamples(sh);
-    say(`Não entendi “${esc(raw)}”. ${ex.length ? `Experimente perguntar assim:<div class="q-acts">${ex.slice(0, 4).map(x => `<button type="button" class="btn ghost" data-run="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}Ou abra o ${code("menu")} de pedidos, ou digite ${code("ajuda")}.`, "bot", "err");
+    if (!nested && !teach) return teachStart(curInput || raw);
+    say(`Não entendi “${esc(raw)}”. Abra o ${code("menu")} de pedidos ou digite ${code("ajuda")}.`, "bot", "err");
   }
 
   /* =====================================================================
@@ -3743,6 +3752,30 @@
   const Q_PLACE = /setor|local|area|predio|unidade|localizacao|departamento|bloco|ala/;
   const Q_STOP = new Set(["media", "medio", "total", "soma", "mais", "menos", "maior", "menor", "todos", "todas", "todo", "geral", "outros", "outro", "sim", "nao", "mes", "ano", "dia", "com", "sem", "por", "qual", "quais", "quanto", "quantos", "quantas", "teve", "tem"]);
   const qCache = new Map();
+  // Palavras que não mudam o sentido da pergunta (verbos comuns, artigos, unidades...)
+  const Q_FILLER = new Set(("e o a os as um uma uns umas de do da dos das no na nos nas em por para pra com sem cada que qual quais quem onde quando como quanto quanta quantos quantas me nos voce vc favor diga diz fala conta mostre mostra liste lista listar ver saber " +
+    "ter tem teve tiveram tinha tinham ha houve existe existem foi foram sao eh esta estao estava estavam ficou ficaram fica ficam deu deram fez fizeram faz fazem gastou gastaram gastamos gasto gastos gasta gastei custou custaram custa custam trabalhou trabalharam trabalha fizemos tivemos abriu abriram fechou fecharam " +
+    "vencem vence vencer vencimento venceram venceu vencido vencida vencidos vencidas atrasado atrasada atrasados atrasadas atraso expirado expirada expirados expiradas prazo passou passaram ultrapassou ultrapassaram excedeu estourou superou abaixo acima superior inferior pelo minimo maximo partir " +
+    "maior menor maiores menores mais menos melhor pior piores melhores lider top primeiro primeiros principais entre durante ate desde hoje ontem amanha semana semanas proximo proximos proxima proximas ultimo ultimos ultima ultimas passado passada atual este esta esse essa neste nesta nesse nessa " +
+    "dia dias mes meses ano anos mensal total soma somar media medio medios valor valores numero quantidade qtd reais mil hora horas tempo ja ainda so apenas somente tambem aqui geral todos todas todo toda nao sim " +
+    "item itens registro registros linha linhas os ordem ordens servico servicos chamado chamados vez vezes caso casos unidade unidades coisa coisas").split(" ").map(w => sing(w)));
+  // Palavras da pergunta que eu não sei o que são (nem coluna, nem valor da planilha, nem palavra comum)
+  function qUnknown(sh, text) {
+    const known = cached(sh, "qknown", () => {
+      const set = new Set();
+      const addAll = t => stemPhrase(t).split(" ").forEach(w => w && set.add(w));
+      sh.columns.forEach((name, c) => { addAll(name); if (!numericCols(sh).includes(c) && !isDateCol(sh, c)) { const vals = new Set(sh.rows.map(r => String(r[c] ?? "")).filter(Boolean)); if (vals.size <= 3000) vals.forEach(addAll); } });
+      addAll(sh.name); MES_FULL.forEach(addAll); MES_NOMES.forEach(addAll);
+      return set;
+    });
+    const words = norm(text).replace(/[^\w\s]/g, " ").split(/\s+/).filter(Boolean);
+    return [...new Set(words.filter(w => {
+      if (w.length < 4 || /\d/.test(w)) return false;
+      const s = sing(w);
+      if (Q_FILLER.has(s) || CHART_WORDS.has(w) || known.has(s)) return false;
+      return !(s.length >= 5 && [...known].some(k => k.length >= 5 && (k.startsWith(s) || s.startsWith(k))));
+    }))];
+  }
   let qSeq = 0;
   const qNum = (s, mil) => { const v = parseNum(String(s).replace(/r\$\s*/, "")); return isNaN(v) ? NaN : mil ? v * 1000 : v; };
   const qNums = sh => numericCols(sh).filter(c => !isIdCol(sh, c));
@@ -3990,6 +4023,7 @@
     if (rows.length && q.mode !== "list") b.push(["linhas", `Ver as ${rows.length > 20 ? "primeiras 20 " : ""}linhas`]);
     if (q.mode !== "list" && where !== false && (q.group != null || P) && q.vcols.length <= 2) b.push(["grafico", q.group != null ? "Criar gráfico" : "Gráfico por mês"]);
     if (where !== false && q.mode === "scalar" && q.vcols.length <= 1) b.push(["cartao", "Criar cartão"]);
+    b.push(["corrigir", "Não era isso"]);
     return b.length ? `<div class="q-acts">${b.map(([a, l]) => `<button type="button" class="btn ghost" data-q="${id}" data-qa="${a}">${esc(l)}</button>`).join("")}</div>` : "";
   }
   function qCrit(q) {
@@ -4004,8 +4038,15 @@
     const q = qParse(sh, raw);
     if (q.badMonth) { const P = periodInfo(sh); say(P ? `Não há dados de <b>${esc(q.badMonth.replace(/^(em|de|do|no|durante|entre|a|ate|e)\s+/, ""))}</b> em <b>${esc(sh.name)}</b>. Meses disponíveis: ${P.keys.map(k => esc(k.key)).join(", ")}.` : `<b>${esc(sh.name)}</b> não tem coluna de data ou de mês.`, "bot", "err"); return true; }
     if (!q.understood) return false;
+    const unk = qUnknown(sh, raw);
+    if (unk.length) {
+      const msg = `Não sei o que ${unk.length > 1 ? "são" : "é"} ${unk.map(w => `<b>${esc(w)}</b>`).join(", ")} em <b>${esc(sh.name)}</b>.`;
+      if (teach) say(`${msg} Tente de outro jeito, com os nomes das colunas e os valores da planilha.`, "bot", "err");
+      else teachStart(curInput || raw, msg, true);
+      return true;
+    }
     const rows = qRows(q), id = "q" + ++qSeq, all = filteredRows(sh).length;
-    qCache.set(id, q); q.rows = rows;
+    qCache.set(id, q); q.rows = rows; q.orig = curInput || raw;
     if (qCache.size > 40) qCache.delete(qCache.keys().next().value);
     const crit = qCrit(q), critHtml = crit.length ? `<div class="q-crit">Considerei: ${crit.map(esc).join(" · ")}</div>` : "";
     const cl = countLabel(sh) === "O.S." ? "O.S." : "registros";
@@ -4055,6 +4096,11 @@
   function qAction(id, a) {
     const q = qCache.get(id);
     if (!q || !state.sheets.includes(q.sh)) return say("Essa resposta é antiga. Faça a pergunta de novo para eu recalcular.");
+    if (a === "corrigir") {
+      const L = learnedFor(q.orig); learnData().frases = learnData().frases.filter(x => x.de !== lKey(q.orig));
+      if (L?.termos.length) learnData().termos = learnData().termos.filter(t => !L.termos.includes(t));
+      return teachStart(q.orig, `Certo, não era isso${L ? ` (esqueci ${esc(L.why)})` : ""}.`);
+    }
     const { sh } = q, rows = qRows(q);
     if (a === "linhas") return say(`Linhas consideradas (${nfNum.format(rows.length)}):${qRowsTable(q, qSortList(q, rows), 20)}${rows.length > 20 ? `<small>Mostrando 20. Para ver todas, filtre a planilha.</small>` : ""}`);
     const where = qWhere(q) || null, agg = q.agg === "count" || !q.vcols.length ? "count" : q.agg;
@@ -4103,6 +4149,89 @@
     if (venc != null) out.push(`quais vencem nos próximos 3 meses?`);
     if (P && status != null) out.push(`quantas ${cl} por mês?`);
     return [...new Set(out)].slice(0, 5);
+  }
+
+  /* =====================================================================
+     Aprender com correções: quando o assistente não entende (ou erra), você mostra o que queria
+     dizer e ele guarda, só neste aparelho (vai junto no backup). Valem a frase inteira e as
+     palavras trocadas ("consertos" = "corretivas") nas próximas perguntas.
+     ===================================================================== */
+  var teach = null;     // { from } esperando a forma certa (var: say() roda antes desta linha na abertura)
+  var sayErr = false;   // a última resposta foi de erro?
+  var curInput = "";    // o que a pessoa digitou (antes de qualquer troca aprendida)
+  const learnData = () => (state.learn = state.learn || { frases: [], termos: [] });
+  const lKey = s => norm(s).replace(/[?!.;,:]+/g, " ").replace(/\s+/g, " ").trim();
+  const lToks = s => lKey(s).split(" ").filter(Boolean);
+  const NO_REWRITE = /^(nova|novo|criar|cria|adicionar|adiciona|inserir|incluir|renomear)\s+(tarefa|planilha|linha|coluna)|^(apagar|excluir|remover|esquecer|deletar)\b/;
+  const NO_TEACH = /^(menu|menu de pedidos|ajuda|help|cancelar|deixa|deixar|deixa pra la|deixar para la|esquecer|o que (voce )?aprendeu|aprendizado)\b/;
+  function learnedFor(raw) {
+    const L = state.learn; if (!L) return null;
+    const k = lKey(raw), f = L.frases.find(x => x.de === k);
+    if (f) return { text: f.para, why: `“${f.de}” = “${f.para}”`, termos: [] };
+    if (!L.termos.length || NO_REWRITE.test(k)) return null;
+    const toks = lToks(raw), st = toks.map(sing), used = [];
+    for (const t of L.termos) {
+      const a = t.de.split(" ").map(sing);
+      for (let i = 0; i + a.length <= st.length; i++) {
+        if (a.some((s, j) => st[i + j] !== s)) continue;
+        const b = t.para.split(" ");
+        toks.splice(i, a.length, ...b); st.splice(i, a.length, ...b.map(sing));
+        if (!used.includes(t)) used.push(t);
+        i += b.length - 1;
+      }
+    }
+    return used.length ? { text: toks.join(" "), why: used.map(t => `“${t.de}” = “${t.para}”`).join(", "), termos: used } : null;
+  }
+  function learn(from, to) {
+    const L = learnData(), de = lKey(from), para = String(to).trim();
+    if (!de || lKey(para) === de) return null;
+    L.frases = L.frases.filter(x => x.de !== de); L.frases.push({ de, para, em: Date.now() });
+    if (L.frases.length > 300) L.frases.shift();
+    // Palavras trocadas: "quantos consertos em outubro" x "quantas corretivas em outubro" -> consertos = corretivas
+    const a = lToks(from), b = lToks(para), sa = a.map(sing), sb = b.map(sing);
+    let p = 0; while (p < sa.length && p < sb.length && sa[p] === sb[p]) p++;
+    let s = 0; while (s < sa.length - p && s < sb.length - p && sa[sa.length - 1 - s] === sb[sb.length - 1 - s]) s++;
+    const A = a.slice(p, a.length - s), B = b.slice(p, b.length - s);
+    let termo = null;
+    const sh = sheet(), unknownA = sh ? qUnknown(sh, A.join(" ")) : A;
+    if (p + s > 0 && unknownA.length && A.length >= 1 && A.length <= 3 && B.length >= 1 && B.length <= 4 && A.join(" ").length >= 3 && !A.every(w => Q_STOP.has(w) || w.length < 3)) {
+      termo = { de: A.join(" "), para: B.join(" "), em: Date.now() };
+      L.termos = L.termos.filter(x => x.de !== termo.de); L.termos.push(termo);
+      if (L.termos.length > 300) L.termos.shift();
+    }
+    save();
+    const undo = `<div class="q-acts"><button type="button" class="btn ghost" data-unlearn="${esc(de)}" data-termo="${esc(termo?.de || "")}">Desfazer</button></div>`;
+    return termo
+      ? `🧠 Aprendi: <b>${esc(termo.de)}</b> = <b>${esc(termo.para)}</b>. Vale para as próximas perguntas.${undo}`
+      : `🧠 Aprendi: quando você escrever “${esc(from)}”, vou entender “${esc(para)}”.${undo}`;
+  }
+  function unlearn(de, termo) {
+    const L = learnData();
+    L.frases = L.frases.filter(x => x.de !== de);
+    if (termo) L.termos = L.termos.filter(x => x.de !== termo);
+    save();
+  }
+  function teachStart(from, msg, err) {
+    teach = { from, tries: 0, ph: teach?.ph };
+    const sh = sheet(), ex = sh ? qExamples(sh).slice(0, 4) : [];
+    say(`${msg || `Não entendi “${esc(from)}”.`} <b>Me ensine:</b> toque na opção certa ou escreva de outro jeito, usando os nomes das colunas e os valores da planilha. Eu guardo para a próxima vez.${ex.length ? `<div class="q-acts">${ex.map(x => `<button type="button" class="btn ghost" data-run="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}<div class="q-acts"><button type="button" class="btn ghost" data-run="menu">Abrir o menu</button><button type="button" class="btn ghost" data-teach-cancel="1">Deixar para lá</button></div>`, "bot", msg && !err ? "" : "err");
+    const inp = $("#cmdInput"); if (inp) { if (teach.ph == null) teach.ph = inp.placeholder; inp.placeholder = "Escreva do jeito que eu entendo…"; }
+  }
+  function teachEnd() { const inp = $("#cmdInput"); if (inp && teach?.ph != null) inp.placeholder = teach.ph; teach = null; }
+  // Chamado depois de cada mensagem enquanto espera a forma certa.
+  function teachCheck(tc, raw) {
+    if (!tc || teach !== tc) return;
+    if (NO_TEACH.test(lKey(raw))) { if (/^(cancelar|deixa)/.test(lKey(raw))) teachEnd(); return; }
+    if (lKey(raw) === lKey(tc.from)) return;
+    if (sayErr) { if (++tc.tries >= 3) teachEnd(); return; }
+    const html = learn(tc.from, raw); teachEnd();
+    if (html) say(html);
+  }
+  function learnedList() {
+    const L = learnData();
+    if (!L.frases.length && !L.termos.length) return say(`Ainda não aprendi nada. Quando eu não entender uma pergunta, mostre o jeito certo e eu guardo.`);
+    const row = (a, b, de, termo) => `<tr><td>${esc(a)}</td><td>→ ${esc(b)}</td><td><button type="button" class="btn ghost" data-unlearn="${esc(de)}" data-termo="${esc(termo)}" data-silent="0">Esquecer</button></td></tr>`;
+    say(`<b>O que aprendi com você</b> (fica neste aparelho e vai no backup):${L.termos.length ? `<div class="qt-wrap"><table class="qt"><thead><tr><th>Palavra</th><th>Significa</th><th></th></tr></thead><tbody>${L.termos.map(t => row(t.de, t.para, "", t.de)).join("")}</tbody></table></div>` : ""}${L.frases.length ? `<div class="qt-wrap"><table class="qt"><thead><tr><th>Quando você escreve</th><th>Eu entendo</th><th></th></tr></thead><tbody>${L.frases.slice(-30).map(f => row(f.de, f.para, f.de, "")).join("")}</tbody></table></div>` : ""}Para apagar tudo: ${code("esquecer tudo que aprendeu")}.`);
   }
 
   /* =====================================================================
@@ -4657,7 +4786,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
   /* ---------- Backup ---------- */
   async function makeBackup() {
     const d = new Date(), stamp = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-    const payload = { app: "assistente-gestao", backupVersion: 1, createdAt: d.toISOString(), state: { sheets: state.sheets.map(s => s.api ? { ...s, api: publicApi(s.api) } : s), charts: state.charts, tasks: state.tasks, activeSheet: state.activeSheet, ra: state.ra || null, raHist: state.raHist || [] } };
+    const payload = { app: "assistente-gestao", backupVersion: 1, createdAt: d.toISOString(), state: { sheets: state.sheets.map(s => s.api ? { ...s, api: publicApi(s.api) } : s), charts: state.charts, tasks: state.tasks, activeSheet: state.activeSheet, ra: state.ra || null, raHist: state.raHist || [], learn: state.learn || null } };
     const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
     const rows = state.sheets.reduce((n, s) => n + s.rows.length, 0);
     const ok = await saveFile(`assistente-backup-${stamp}.json`, blob, `Backup salvo: <b>assistente-backup-${stamp}.json</b> (${state.sheets.length} planilha(s), ${nfNum.format(rows)} linhas, ${state.tasks.length} tarefa(s), ${fmtBytes(blob.size)}). Guarde esse arquivo (no iCloud ou no computador); para voltar, use <b>Restaurar</b> na barra lateral.${isOfflineBuild() ? "" : ` Para ter o assistente mesmo sem o Claude, digite ${code("baixar versão reserva")}.`}`);
@@ -4743,6 +4872,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (mode === "replace") {
       state.sheets = b.sheets; state.charts = b.charts || []; state.tasks = b.tasks || [];
       if (b.ra) { state.ra = b.ra; state.raHist = b.raHist || []; }
+      if (b.learn) state.learn = b.learn;
       state.activeSheet = b.activeSheet && b.sheets.some(s => s.id === b.activeSheet) ? b.activeSheet : b.sheets[0]?.id ?? null;
     } else {
       // Ids novos para não colidir com planilhas atuais.
@@ -4754,6 +4884,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
       });
       (b.tasks || []).forEach(t => { if (!state.tasks.some(x => x.text === t.text && x.due === t.due)) state.tasks.push({ ...t, id: uid() }); });
       if (b.ra && !state.ra) { state.ra = b.ra; state.raHist = b.raHist || []; }
+      if (b.learn) { const L = learnData(); (b.learn.frases || []).forEach(f => { if (!L.frases.some(x => x.de === f.de)) L.frases.push(f); }); (b.learn.termos || []).forEach(t => { if (!L.termos.some(x => x.de === t.de)) L.termos.push(t); }); }
       (b.raHist || []).forEach(h => { state.raHist = state.raHist || []; if (!state.raHist.some(x => x.periodo === h.periodo)) state.raHist.push(h); });
       if (!state.activeSheet) state.activeSheet = state.sheets[0]?.id ?? null;
     }
@@ -5833,6 +5964,8 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (t.dataset.tab) { state.activeSheet = t.dataset.tab; state.filter = { col: null, val: "" }; selCell = null; render(); return; }
     if (t.dataset.sheet) { state.activeSheet = t.dataset.sheet; state.filter = { col: null, val: "" }; selCell = null; state.view = "planilhas"; render(); return; }
     if (t.dataset.q) { qAction(t.dataset.q, t.dataset.qa); save(); return; }
+    if (t.dataset.teachCancel) { teachEnd(); say("Tudo bem, deixei para lá."); return; }
+    if (t.dataset.unlearn != null && t.dataset.termo != null) { unlearn(t.dataset.unlearn, t.dataset.termo); t.disabled = true; t.textContent = t.dataset.silent ? "Esquecido" : "Desfeito"; return; }
     if (t.dataset.run) { const inp = $("#cmdInput"); if (/ $|nova planilha$|gráfico$/.test(t.dataset.run)) { openAssist(); inp.value = t.dataset.run + " "; inp.focus(); } else run(t.dataset.run); return; }
     if (t.dataset.ctype) { const c = state.charts.find(c => c.id === t.dataset.chart); if (c.values.length > 1 && (t.dataset.ctype === "doughnut" || t.dataset.ctype === "rank")) { toast("Esse tipo mostra só uma medida; usei a primeira."); c.values = [c.values[0]]; c.title = chartTitle(sheet(), c); } c.type = t.dataset.ctype; render(); return; }
     if (t.dataset.editchart) { openBuilder(state.charts.find(c => c.id === t.dataset.editchart)); return; }
