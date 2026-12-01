@@ -147,6 +147,7 @@
   /* ---------- Filters ---------- */
   .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .fbar { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); margin-bottom: 4px; }
+  .fbar-min { padding: 8px 14px; }
   .fbar-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
   .fsel { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 0 1 190px; }
   .fsel > span { color: var(--muted); font-size: 11.5px; letter-spacing: .02em; }
@@ -1606,6 +1607,8 @@
   }
   let moreFilters = false;
   function filterBar(sh) {
+    // Com IA ligada, filtra-se pelo chat: a barra só aparece sem IA (modo offline, versão offline ou IA desligada).
+    if (aiOn()) return filterOn(sh) ? `<div class="fbar fbar-min"><div class="fbar-info"><span>Filtrado: <b>${nfNum.format(filteredRowsP(sh).length)}</b> de ${nfNum.format(sh.rows.length)} linhas · ${esc(filterLabel(sh))}</span><button type="button" class="btn ghost" data-act="clearFilters">Limpar filtros</button></div></div>` : "";
     const f = state.filter, P = periodInfo(sh), cols = filterCols(sh), main = moreFilters ? cols : cols.slice(0, 4);
     const cur = new Map(filterConds(sh));
     const counts = c => { const m = new Map(); sh.rows.forEach(r => { const v = String(r[c] ?? "").trim(); if (v) m.set(v, (m.get(v) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR")); };
@@ -4368,7 +4371,7 @@
   const sampleReady = window.claude?.use ? window.claude.use("sample").catch(() => null) : Promise.resolve(null);
   let aiOff = "", aiTurns = [], aiCtl = null;
   let sampleOk = false; // IA do próprio link do Claude disponível
-  sampleReady.then(async sample => { if (!sample) return; try { if ((await sample.limits())?.tools) { sampleOk = true; updateNetUI(); if (state) renderSuggest(); } } catch {} });
+  sampleReady.then(async sample => { if (!sample) return; try { if ((await sample.limits())?.tools) { sampleOk = true; updateNetUI(); if (state) { renderSuggest(); if (state.view === "painel" || state.view === "planilhas") render(); } } } catch {} });
 
   /* ---------- Configurações: internet e IA ----------
      Ficam só neste aparelho (localStorage), nunca na nuvem nem no backup: as chaves de API são segredos. */
@@ -4380,7 +4383,7 @@
   };
   let cfg = { online: true, ai: "auto", keys: {}, models: {} };
   try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || "null"); if (c) cfg = { ...cfg, ...c, keys: { ...(c.keys || {}) }, models: { ...(c.models || {}) } }; } catch {}
-  const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch {} updateNetUI(); if (state) { renderSuggest(); if (!$("#cover").hidden) renderCover(); const ra = document.querySelector(".ra"); if (ra) ra.classList.toggle("no-ai", !aiOn()); } };
+  const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch {} updateNetUI(); if (state) { renderSuggest(); if (!$("#cover").hidden) renderCover(); const ra = document.querySelector(".ra"); if (ra) ra.classList.toggle("no-ai", !aiOn()); if (state.view === "painel" || state.view === "planilhas") render(); } };
   // Qual IA responde: a do link do Claude (grátis) ou uma com chave própria. Modo offline desliga tudo.
   function aiEngine() {
     if (!cfg.online || cfg.ai === "off") return null;

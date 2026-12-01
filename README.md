@@ -79,7 +79,7 @@ Botão **Apresentar** no painel e no relatório (ou o comando `apresentar`): tel
 
 ## Filtros
 
-O painel e a planilha têm uma barra de filtros que funciona sem chat e sem IA:
+Sem IA disponível (modo offline, versão offline ou IA desligada), o painel e a planilha mostram uma barra de filtros que funciona sem chat. Com IA ligada a barra fica escondida e os filtros são pedidos no chat; se houver filtro ativo, aparece só a linha "Filtrado: … · Limpar filtros".
 
 - **Período**: mês inicial e final. Cartões e gráficos passam a mostrar esses meses, e a comparação com o mês anterior continua funcionando;
 - **uma lista por coluna** (Situação, Tipo, Setor, Equipamento...), com a quantidade de linhas de cada valor. Os filtros se somam: Corretiva + UTI Adulto + Out/26. **Mais filtros** mostra as demais colunas;
