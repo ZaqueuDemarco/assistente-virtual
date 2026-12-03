@@ -316,6 +316,10 @@
   .msg ul { margin: 6px 0 0; padding-left: 18px; }
   .msg li { margin: 2px 0; }
   .ra.no-ai [data-ra^="ai"] { display: none; }
+  .cfg-help { font-size: 13px; color: var(--text-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+  .cfg-help summary { cursor: pointer; color: var(--text); font-weight: 600; }
+  .cfg-help ol { margin: 4px 0 8px; padding-left: 20px; } .cfg-help li { margin: 3px 0; } .cfg-help p { margin: 8px 0 2px; }
+  .cfg-help code { font-family: var(--mono); font-size: 12px; background: var(--raised); padding: 1px 5px; border-radius: 4px; }
   .dic-add { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .dic-add .ctl { flex: 1 1 160px; min-width: 0; }
   .dic-list { max-height: 46vh; overflow: auto; margin-top: 6px; border: 1px solid var(--border); border-radius: 8px; }
@@ -3529,7 +3533,7 @@
     if (!DEMO && /^(baixar|exportar|gerar) (o )?relatorio( em)?( word| docx)?$/.test(n)) { raEnsure(); await raWord(); return; }
     if (/^(apresentar|apresentacao|modo apresentacao|iniciar apresentacao|apresentar (o )?(painel|relatorio))$/.test(n)) { const k = /relatorio/.test(n) || (state.view === "relatorio" && !/painel/.test(n)) ? "relatorio" : "painel"; if (k === "painel" && !state.sheets.length) return say("Importe uma planilha primeiro; depois digite <b>apresentar</b>."); apStart(DEMO ? "painel" : k); return; }
     if (/^(configuracoes|configuracao|configurar|ajustes|config|configurar (a )?ia|escolher (a )?ia)$/.test(n)) { openCfg(); return say("Abri as configurações de internet e IA."); }
-    if (/^(modo offline|ficar offline|desligar (a )?internet|sem internet)$/.test(n)) { cfg.online = false; saveCfg(); return say("📴 <b>Modo offline ligado.</b> Não busco nada na internet; APIs e IA ficam desligadas. Para voltar: " + code("modo online") + "."); }
+    if (/^(modo offline|ficar offline|desligar (a )?internet|sem internet)$/.test(n)) { cfg.online = false; saveCfg(); return say(`📴 <b>Modo offline ligado.</b> Não busco nada na internet; APIs e IAs da internet ficam desligadas${aiOn() ? ", mas a <b>IA local</b> deste computador continua respondendo" : ""}. Para voltar: ${code("modo online")}.`); }
     if (/^(modo online|ficar online|ligar (a )?internet)$/.test(n)) { cfg.online = true; saveCfg(); const e = aiEngine(); return say(`🌐 <b>Modo online.</b> ${e ? `IA: ${e.kind === "sample" ? "Claude do link" : AI_PROVIDERS[e.id].name}.` : "IA desligada; para ligar, abra ⚙️ Configurações."}`); }
     if (/^(ajuda|help|\?|comandos|o que (voce )?(faz|sabe))/.test(n)) return say(helpText());
     if (/^limpar (conversa|chat|historico)/.test(n)) { log.innerHTML = ""; lastDay = ""; aiTurns = []; state.chat = []; return say("Conversa limpa."); }
@@ -4383,20 +4387,27 @@
     claude: { name: "Claude (Anthropic)", short: "Claude", keyUrl: "https://console.anthropic.com/settings/keys", model: "claude-opus-5-5" },
     openai: { name: "ChatGPT (OpenAI)", short: "ChatGPT", keyUrl: "https://platform.openai.com/api-keys", model: "" },
     gemini: { name: "Gemini (Google)", short: "Gemini", keyUrl: "https://aistudio.google.com/apikey", model: "" },
+    local: { name: "IA local no computador (Ollama ou LM Studio)", short: "IA local", keyUrl: "https://ollama.com/download", model: "", local: true },
   };
-  let cfg = { online: true, ai: "auto", keys: {}, models: {} };
-  try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || "null"); if (c) cfg = { ...cfg, ...c, keys: { ...(c.keys || {}) }, models: { ...(c.models || {}) } }; } catch {}
+  const LOCAL_PRESETS = { ollama: "http://localhost:11434/v1", lmstudio: "http://localhost:1234/v1" };
+  // Endereço da IA local, sempre terminando em /v1 (formato compatível com a OpenAI)
+  const localBase = (u = cfg.urls?.local) => { let s = String(u || LOCAL_PRESETS.ollama).trim().replace(/\/+$/, ""); if (!/^https?:\/\//i.test(s)) s = "http://" + s; return /\/v\d+$/.test(s) ? s : s + "/v1"; };
+  let cfg = { online: true, ai: "auto", keys: {}, models: {}, urls: {} };
+  try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || "null"); if (c) cfg = { ...cfg, ...c, keys: { ...(c.keys || {}) }, models: { ...(c.models || {}) }, urls: { ...(c.urls || {}) } }; } catch {}
   const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch {} updateNetUI(); if (state) { renderSuggest(); if (!$("#cover").hidden) renderCover(); const ra = document.querySelector(".ra"); if (ra) ra.classList.toggle("no-ai", !aiOn()); if (state.view === "painel" || state.view === "planilhas") render(); } };
   // Qual IA responde: a do link do Claude (grátis) ou uma com chave própria. Modo offline desliga tudo.
   function aiEngine() {
-    if (!cfg.online || cfg.ai === "off") return null;
+    if (cfg.ai === "off") return null;
+    // IA local: roda neste computador, então vale até no modo offline (nada sai do aparelho)
+    if (cfg.ai === "local") return !window.claude?.use ? { kind: "ext", id: "local" } : null;
+    if (!cfg.online) return null;
     if (AI_PROVIDERS[cfg.ai]) return cfg.keys[cfg.ai] && !window.claude?.use ? { kind: "ext", id: cfg.ai } : null; // dentro do Claude, sites externos são bloqueados
     return sampleOk ? { kind: "sample" } : null; // "auto"
   }
   const aiOn = () => !!aiEngine();
   addEventListener("online", () => updateNetUI()); addEventListener("offline", () => updateNetUI());
   function updateNetUI() {
-    const e = aiEngine(), lbl = !cfg.online ? "Offline" : navigator.onLine === false ? "Online · sem sinal agora" : `Online · IA: ${!e ? "desligada" : e.kind === "sample" ? "Claude do link" : AI_PROVIDERS[e.id].short}`;
+    const e = aiEngine(), lbl = !cfg.online ? `Offline${e ? " · IA local" : ""}` : navigator.onLine === false ? "Online · sem sinal agora" : `Online · IA: ${!e ? "desligada" : e.kind === "sample" ? "Claude do link" : AI_PROVIDERS[e.id].short}`;
     const pill = $("#netPill"); if (pill) { pill.textContent = (cfg.online ? "🌐 " : "📴 ") + lbl; pill.title = "Internet e inteligência artificial"; }
     const inp = $("#cmdInput"); if (inp) inp.placeholder = e ? "Pergunte ou peça o que quiser sobre seus dados" : "Mensagem (ou digite menu)";
   }
@@ -4405,7 +4416,7 @@
   async function aiFetch(url, init, signal) {
     let res;
     try { res = await fetch(url, { ...init, signal }); }
-    catch (e) { if (e?.name === "AbortError") throw { code: "cancelled" }; throw { code: "network" }; }
+    catch (e) { if (e?.name === "AbortError") throw { code: "cancelled" }; throw { code: "network", url }; }
     let data = null; try { data = await res.json(); } catch {}
     const detail = String(data?.error?.message || data?.[0]?.error?.message || "").slice(0, 200);
     // O Google responde 400 para chave inválida: tratar como problema de chave, não de pedido.
@@ -4443,24 +4454,10 @@
       }
       return { text: "Parei: o pedido precisou de passos demais. Tente algo mais específico.", truncated: true };
     },
-    async openai(system, msgs, tools, signal) {
-      const model = cfg.models.openai;
-      if (!model) throw { code: "model" };
-      const headers = { "content-type": "application/json", authorization: `Bearer ${cfg.keys.openai}` };
-      const defs = tools.map(t => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.inputSchema || { type: "object", properties: {} } } }));
-      const messages = [{ role: "system", content: system }, ...msgs.map(m => ({ role: m.role, content: textOfTurns(m) }))];
-      for (let round = 0; round < 10; round++) {
-        const r = await aiFetch("https://api.openai.com/v1/chat/completions", { method: "POST", headers, body: JSON.stringify({ model, messages, ...(defs.length ? { tools: defs } : {}) }) }, signal);
-        const ch = r.choices?.[0] || {}, msg = ch.message || { role: "assistant", content: "" };
-        messages.push(msg);
-        if (!msg.tool_calls?.length) { if (msg.refusal) throw { code: "refused" }; return { text: msg.content || "", truncated: ch.finish_reason === "length" }; }
-        for (const tc of msg.tool_calls) {
-          let args = {}; try { args = JSON.parse(tc.function?.arguments || "{}"); } catch {}
-          const o = await runAiTool(tools, tc.function?.name, args);
-          messages.push({ role: "tool", tool_call_id: tc.id, content: o.text });
-        }
-      }
-      return { text: "Parei: o pedido precisou de passos demais. Tente algo mais específico.", truncated: true };
+    openai(system, msgs, tools, signal) { return chatCompat("https://api.openai.com/v1/chat/completions", { authorization: `Bearer ${cfg.keys.openai}` }, cfg.models.openai, system, msgs, tools, signal); },
+    async local(system, msgs, tools, signal) {
+      try { return await chatCompat(localBase() + "/chat/completions", {}, cfg.models.local, system, msgs, tools, signal); }
+      catch (e) { if (e?.code === "bad_request" && /tool|function/i.test(e.detail || "")) throw { ...e, code: "notools" }; throw e; }
     },
     async gemini(system, msgs, tools, signal, modelOverride) {
       const model = modelOverride || cfg.models.gemini;
@@ -4486,6 +4483,27 @@
       return { text: "Parei: o pedido precisou de passos demais. Tente algo mais específico.", truncated: true };
     },
   };
+  // Conversa no formato da OpenAI (usado também pelo Ollama e pelo LM Studio)
+  const stripThink = s => String(s || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim(); // modelos que "pensam alto"
+  async function chatCompat(url, auth, model, system, msgs, tools, signal) {
+    if (!model) throw { code: "model" };
+    const headers = { "content-type": "application/json", ...auth };
+    const defs = tools.map(t => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.inputSchema || { type: "object", properties: {} } } }));
+    const messages = [{ role: "system", content: system }, ...msgs.map(m => ({ role: m.role, content: textOfTurns(m) }))];
+    for (let round = 0; round < 10; round++) {
+      const r = await aiFetch(url, { method: "POST", headers, body: JSON.stringify({ model, messages, ...(defs.length ? { tools: defs } : {}) }) }, signal);
+      const ch = r.choices?.[0] || {}, msg = ch.message || { role: "assistant", content: "" };
+      messages.push(msg);
+      if (!msg.tool_calls?.length) { if (msg.refusal) throw { code: "refused" }; return { text: stripThink(msg.content), truncated: ch.finish_reason === "length" }; }
+      for (const tc of msg.tool_calls) {
+        let args = tc.function?.arguments || {};
+        if (typeof args === "string") { try { args = JSON.parse(args || "{}"); } catch { args = {}; } }
+        const o = await runAiTool(tools, tc.function?.name, args);
+        messages.push({ role: "tool", tool_call_id: tc.id, content: o.text });
+      }
+    }
+    return { text: "Parei: o pedido precisou de passos demais. Tente algo mais específico.", truncated: true };
+  }
   // Pedido livre. No Gemini grátis, cada modelo tem a própria cota: se a de um acabar, tenta outro "flash".
   let geminiNow = ""; // modelo que está respondendo nesta sessão (quando o escolhido ficou sem cota)
   async function aiChatRun(id, system, msgs, tools, signal) {
@@ -4507,6 +4525,7 @@
   // Lista os modelos que a chave pode usar, para escolher na tela de configurações.
   async function listAiModels(id, key) {
     if (id === "claude") { const r = await aiFetch("https://api.anthropic.com/v1/models?limit=100", { headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" } }); return (r.data || []).map(m => m.id); }
+    if (id === "local") { const r = await aiFetch((key && key !== "local" ? key : localBase()) + "/models", {}); /* key = endereço */ return (r.data || r.models || []).map(m => m.id || m.name).filter(x => x && !/embed/i.test(x)); }
     if (id === "openai") { const r = await aiFetch("https://api.openai.com/v1/models", { headers: { authorization: `Bearer ${key}` } }); return (r.data || []).map(m => m.id).filter(x => /^(gpt|o\d|chatgpt)/.test(x) && !/audio|realtime|tts|transcri|image|search|embed|instruct|moderation/.test(x)).sort().reverse(); }
     const r = await aiFetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(key)}`, {});
     return (r.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace(/^models\//, "")).filter(x => /^gemini/.test(x)).sort().reverse();
@@ -4514,7 +4533,7 @@
   // Gemini: modelos "flash" primeiro (têm cota grátis); os "pro" e de prévia muitas vezes não têm.
   const geminiOrder = list => list.filter(x => /flash/.test(x) && !/tts|image|live|audio|embed/.test(x))
     .map(x => [x, (/lite/.test(x) ? 2 : 0) + (/preview|exp/.test(x) ? 4 : 0) + (/latest/.test(x) ? 1 : 0)]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
-  const pickModel = (id, list) => id === "claude" ? (list.includes("claude-opus-5-5") ? "claude-opus-5-5" : list[0]) : id === "openai" ? (list.find(x => /^gpt-\d/.test(x) && !/-\d{4}-\d\d-\d\d$/.test(x)) || list[0]) : (geminiOrder(list)[0] || list[0]);
+  const pickModel = (id, list) => id === "local" ? (list.find(x => /qwen/i.test(x)) || list.find(x => /llama ?3\.[1-9]|llama-3\.[1-9]|mistral|gemma/i.test(x)) || list[0]) : id === "claude" ? (list.includes("claude-opus-5-5") ? "claude-opus-5-5" : list[0]) : id === "openai" ? (list.find(x => /^gpt-\d/.test(x) && !/-\d{4}-\d\d-\d\d$/.test(x)) || list[0]) : (geminiOrder(list)[0] || list[0]);
   function aiErrorText(e, provider) {
     const who = provider ? AI_PROVIDERS[provider].short : "a IA";
     return {
@@ -4522,11 +4541,12 @@
       rate_limited: provider === "gemini"
         ? (/limit: ?0\b/i.test(e.detail || "") ? `Esse modelo não tem cota grátis na sua conta do Google. Em ⚙️ Configurações, escolha outro modelo com <b>flash</b> no nome e toque em Testar conexão.` : `O Gemini pediu para esperar: o plano grátis tem limite de pedidos por minuto e por dia. Espere 1 minuto e tente de novo; se continuar, a cota do dia acabou: ela volta à meia-noite do horário da Califórnia (por volta de 4h ou 5h da manhã em Brasília). Enquanto isso, o menu de pedidos e os comandos continuam funcionando, sem gastar cota.`) + (e.detail ? ` <small>(${esc(e.detail.slice(0, 160))})</small>` : "")
         : `${who} pediu para esperar: limite de uso ou créditos esgotados. Confira os créditos da sua conta e tente de novo em alguns minutos.`,
-      model: `O modelo escolhido não existe ou não está liberado para essa chave. Em ⚙️ Configurações, toque em <b>Buscar modelos</b> e escolha outro.`,
+      model: provider === "local" ? `Nenhum modelo escolhido, ou o modelo não está instalado na IA local. Em ⚙️ Configurações, toque em <b>Buscar modelos</b>. Se a lista vier vazia, baixe um modelo (no Ollama: <code>ollama pull qwen2.5:7b</code>).` : `O modelo escolhido não existe ou não está liberado para essa chave. Em ⚙️ Configurações, toque em <b>Buscar modelos</b> e escolha outro.`,
       bad_request: `${who} não aceitou o pedido (erro 400)${e.detail ? `: ${esc(e.detail)}` : ""}. Tente outro modelo em ⚙️ Configurações.`,
-      network: `Não consegui falar com ${who}. Confira a internet. ${window.claude?.use ? "Aqui no link do Claude, sites externos são bloqueados: abra o assistente pelo link do GitHub ou pela versão offline." : "Se estiver numa rede de empresa (ou Wi-Fi com bloqueio), ela pode impedir esse acesso; teste no 4G."}`,
+      network: provider === "local" ? `Não consegui falar com a IA local em <b>${esc(String(e.url || "").replace(/\/(models|chat\/completions)$/, "") || localBase())}</b>. Confira se o Ollama ou o LM Studio está aberto neste computador, se o endereço está certo e se o acesso pelo navegador está liberado (veja “Como instalar” em ⚙️ Configurações).` : `Não consegui falar com ${who}. Confira a internet. ${window.claude?.use ? "Aqui no link do Claude, sites externos são bloqueados: abra o assistente pelo link do GitHub ou pela versão offline." : "Se estiver numa rede de empresa (ou Wi-Fi com bloqueio), ela pode impedir esse acesso; teste no 4G."}`,
       server: `${who} está com instabilidade agora (erro ${e.status}). Tente de novo em alguns minutos.`,
       refused: "Não consegui responder esse pedido. Tente escrever de outro jeito.",
+      notools: `O modelo escolhido na IA local não sabe usar ferramentas, e eu preciso delas para consultar a planilha. Em ⚙️ Configurações, escolha um modelo como <b>qwen2.5</b> ou <b>llama3.1</b> (no Ollama: <code>ollama pull qwen2.5:7b</code>).`,
     }[e?.code];
   }
 
@@ -4544,15 +4564,35 @@
       <div class="bfield"><label>Internet</label>
         <div class="cfg-net" role="group" aria-label="Internet">
           <button type="button" data-net="on" aria-pressed="${d.online}"><b>🌐 Online</b><span>Busca dados de APIs e usa a IA escolhida para pedidos livres.</span></button>
-          <button type="button" data-net="off" aria-pressed="${!d.online}"><b>📴 Offline</b><span>Nada sai deste aparelho. APIs e IA ficam desligadas; use o menu de pedidos.</span></button>
+          <button type="button" data-net="off" aria-pressed="${!d.online}"><b>📴 Offline</b><span>Nada sai deste aparelho. APIs e IAs da internet ficam desligadas; a IA local (no computador) continua.</span></button>
         </div></div>
       <div class="bfield"><label for="cfgAi">Inteligência artificial (pedidos livres)</label>
-        <select class="ctl" id="cfgAi" ${d.online ? "" : "disabled"}>
+        <select class="ctl" id="cfgAi">
           <option value="off" ${d.ai === "off" ? "selected" : ""}>Desligada (só comandos e menu de pedidos)</option>
-          ${sampleOk || d.ai === "auto" ? `<option value="auto" ${d.ai === "auto" ? "selected" : ""}>Claude do link (grátis, só no link do Claude)</option>` : ""}
-          ${Object.entries(AI_PROVIDERS).map(([k, v]) => `<option value="${k}" ${d.ai === k ? "selected" : ""}>${v.name}, com chave própria</option>`).join("")}
+          ${sampleOk || d.ai === "auto" ? `<option value="auto" ${d.ai === "auto" ? "selected" : ""} ${d.online ? "" : "disabled"}>Claude do link (grátis, só no link do Claude)</option>` : ""}
+          ${Object.entries(AI_PROVIDERS).map(([k, v]) => `<option value="${k}" ${d.ai === k ? "selected" : ""} ${d.online || v.local ? "" : "disabled"}>${v.name}, ${v.local ? "grátis e sem internet" : "com chave própria"}</option>`).join("")}
         </select></div>
-      ${p && d.online ? `
+      ${p && p.local ? `
+        <div class="bfield"><label for="cfgUrl">Endereço da IA local</label>
+          <div class="cfg-row"><input class="ctl" id="cfgUrl" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(d.urls?.local || LOCAL_PRESETS.ollama)}"><button type="button" class="btn ghost" data-cfg="ollama">Ollama</button><button type="button" class="btn ghost" data-cfg="lmstudio">LM Studio</button></div></div>
+        <div class="bfield"><label for="cfgModel">Modelo</label>
+          <div class="cfg-row"><select class="ctl" id="cfgModel">${models.length ? models.map(m => `<option ${m === d.models[d.ai] ? "selected" : ""}>${esc(m)}</option>`).join("") : `<option value="">Toque em “Buscar modelos”</option>`}</select><button type="button" class="btn" data-cfg="models">Buscar modelos</button></div></div>
+        <div class="cfg-row"><button type="button" class="btn" data-cfg="test">Testar conexão</button><span class="cfg-status ${ok ? "ok" : "err"}" id="cfgStatus">${status}</span></div>
+        <details class="cfg-help"><summary>Como instalar (uma vez, no computador)</summary>
+          <p><b>Ollama</b> (mais simples)</p>
+          <ol><li>Baixe e instale em <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a>.</li>
+            <li>Abra o Prompt de Comando (Windows) ou o Terminal (Mac) e baixe um modelo: <code>ollama pull qwen2.5:7b</code> (cerca de 5 GB; em computador mais fraco, <code>qwen2.5:3b</code>).</li>
+            <li>Libere o acesso pelo navegador criando a variável <code>OLLAMA_ORIGINS</code> com o valor <code>*</code>. Windows: menu Iniciar → “variáveis de ambiente” → Variáveis de usuário → Novo. Mac: no Terminal, <code>launchctl setenv OLLAMA_ORIGINS "*"</code>.</li>
+            <li>Feche o Ollama (ícone perto do relógio → Quit) e abra de novo.</li>
+            <li>Aqui: toque em <b>Ollama</b>, <b>Buscar modelos</b> e <b>Testar conexão</b>.</li></ol>
+          <p><b>LM Studio</b> (tem tela para escolher modelos)</p>
+          <ol><li>Baixe em <a href="https://lmstudio.ai" target="_blank" rel="noopener">lmstudio.ai</a> e, dentro dele, baixe um modelo (procure “Qwen2.5 7B Instruct”).</li>
+            <li>Na aba do servidor local (Developer), ligue o servidor e ative <b>Enable CORS</b>.</li>
+            <li>Aqui: toque em <b>LM Studio</b>, <b>Buscar modelos</b> e <b>Testar conexão</b>.</li></ol>
+          <p>Use modelos que sabem usar ferramentas (Qwen2.5, Llama 3.1 ou mais novos). Computador com 16 GB de memória ou mais é o ideal; a resposta pode levar alguns segundos.</p>
+        </details>
+        <p class="cfg-note">Tudo fica neste computador: a planilha e as perguntas não vão para a internet, e funciona até no modo offline. Não funciona no iPad nem dentro do link do Claude; use a versão offline ou o link do GitHub no computador onde a IA está instalada.${inC ? ` <b style="color:var(--warn)">Aqui no link do Claude a IA local é bloqueada.</b>` : ""}</p>` : ""}
+      ${p && !p.local && d.online ? `
         <div class="bfield"><label for="cfgKey">Chave da API do ${esc(p.short)}</label>
           <div class="cfg-row"><input class="ctl" id="cfgKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole aqui a sua chave" value="${esc(d.keys[d.ai] || "")}"><button type="button" class="btn ghost" data-cfg="show">Mostrar</button></div>
           <p class="cfg-note">Não tem? Crie em <a href="${p.keyUrl}" target="_blank" rel="noopener">${esc(p.keyUrl.replace(/^https:\/\//, ""))}</a>. O uso é cobrado pelo ${esc(p.short)} na sua conta; defina um limite de gasto lá.</p></div>
@@ -4563,7 +4603,7 @@
       ${d.online && d.ai === "auto" ? `<p class="cfg-note">${sampleOk ? "Usa o Claude do seu link, sem custo extra." : "A IA do link só existe quando o assistente é aberto pelo link do Claude. Aqui, escolha um provedor com chave própria."}</p>` : ""}
       ${!d.online ? `<p class="cfg-note">No modo offline, painel, gráficos, cartões, importação de arquivos e o menu de pedidos continuam funcionando normalmente.</p>` : ""}`;
   }
-  const readCfgForm = () => { const d = cfgDraft; if (!d) return; const ai = $("#cfgAi"); if (ai) d.ai = ai.value; const k = $("#cfgKey"); if (k) d.keys[d.ai] = k.value.replace(/\s+/g, "").replace(/^["'“”]+|["'“”]+$/g, ""); const m = $("#cfgModel"); if (m && m.value) d.models[d.ai] = m.value; };
+  const readCfgForm = () => { const d = cfgDraft; if (!d) return; const ai = $("#cfgAi"); if (ai) d.ai = ai.value; const u = $("#cfgUrl"); if (u) { if ((d.urls = d.urls || {}).local !== u.value.trim()) cfgModels.local = []; d.urls.local = u.value.trim(); } const k = $("#cfgKey"); if (k) d.keys[d.ai] = k.value.replace(/\s+/g, "").replace(/^["'“”]+|["'“”]+$/g, ""); const m = $("#cfgModel"); if (m && m.value) d.models[d.ai] = m.value; };
   async function cfgAction(a) {
     const d = cfgDraft, dlg = $("#cfgDlg");
     if (a === "cancel") { cfgDraft = null; if (dlg.open) dlg.close(); return; }
@@ -4572,13 +4612,14 @@
     if (a === "save") {
       cfg = d; cfgDraft = null; geminiNow = ""; saveCfg(); if (dlg.open) dlg.close();
       const e = aiEngine();
-      say(!cfg.online ? "📴 <b>Modo offline ligado.</b> Não busco nada na internet; use o menu de pedidos e os comandos." : `🌐 <b>Modo online.</b> ${e ? `Pedidos livres com ${e.kind === "sample" ? "o Claude do link" : AI_PROVIDERS[e.id].name}.` : AI_PROVIDERS[cfg.ai] && !cfg.keys[cfg.ai] ? "Falta colar a chave da IA em ⚙️ Configurações." : "IA desligada: use o menu de pedidos e os comandos."}`);
+      say(!cfg.online ? `📴 <b>Modo offline ligado.</b> Não busco nada na internet; ${e ? "as perguntas vão para a <b>IA local</b> deste computador." : "use o menu de pedidos e os comandos."}` : `🌐 <b>Modo online.</b> ${e ? `Pedidos livres com ${e.kind === "sample" ? "o Claude do link" : AI_PROVIDERS[e.id].name}.` : AI_PROVIDERS[cfg.ai] && !AI_PROVIDERS[cfg.ai].local && !cfg.keys[cfg.ai] ? "Falta colar a chave da IA em ⚙️ Configurações." : "IA desligada: use o menu de pedidos e os comandos."}`);
       return;
     }
-    const id = d.ai, key = d.keys[id];
+    if (LOCAL_PRESETS[a]) { d.urls = { ...(d.urls || {}), local: LOCAL_PRESETS[a] }; cfgModels.local = []; d.models.local = ""; renderCfg(`Endereço do ${a === "ollama" ? "Ollama" : "LM Studio"}. Buscando modelos…`); return cfgAction("models"); }
+    const id = d.ai, key = id === "local" ? localBase(d.urls?.local) : d.keys[id];
     if (!AI_PROVIDERS[id]) return;
     if (!key) return renderCfg("Cole a chave primeiro.", false);
-    if (window.claude?.use) return renderCfg("Aqui no link do Claude, sites externos são bloqueados. Abra o assistente pelo link do GitHub ou pela versão offline e cole a chave lá.", false);
+    if (window.claude?.use) return renderCfg(id === "local" ? "Aqui no link do Claude a IA local é bloqueada. Abra a versão offline (ou o link do GitHub) no computador onde a IA está instalada." : "Aqui no link do Claude, sites externos são bloqueados. Abra o assistente pelo link do GitHub ou pela versão offline e cole a chave lá.", false);
     if (a === "test" && !d.models[id] && !AI_PROVIDERS[id].model) {
       // Sem modelo escolhido: busca a lista e escolhe um sozinho antes de testar.
       renderCfg("Buscando modelos…");
@@ -4594,7 +4635,7 @@
     if (a === "test") {
       if (!d.models[id] && !AI_PROVIDERS[id].model) return renderCfg("Escolha um modelo (toque em Buscar modelos).", false);
       renderCfg("Testando…");
-      const keep = cfg; cfg = { ...d, online: true };
+      const keep = cfg; cfg = { ...d, online: true, urls: { ...(d.urls || {}) } };
       const ping = () => AI_CHAT[id]("Responda apenas com a palavra: ok", [{ role: "user", content: "Teste de conexão." }], [], undefined);
       const done = (r, extra = "") => renderCfg(`Funcionou! ${AI_PROVIDERS[id].short} respondeu: “${esc(String(r.text).trim().slice(0, 40))}”.${extra}`);
       try { done(await ping()); }
@@ -4624,7 +4665,8 @@
     const b = e.target.closest("[data-cfg]"); if (b) cfgRun(b.dataset.cfg);
   });
   $("#cfgDlg").addEventListener("change", e => {
-    if (e.target.id === "cfgAi" && cfgDraft) { readCfgForm(); renderCfg(); }
+    if (e.target.id === "cfgAi" && cfgDraft) { readCfgForm(); renderCfg(); if (cfgDraft.ai === "local" && !(cfgModels.local || []).length && !window.claude?.use) cfgRun("models"); }
+    if (e.target.id === "cfgUrl" && cfgDraft) { readCfgForm(); cfgDraft.models.local = ""; renderCfg(); }
   });
   // Colou a chave: já busca os modelos, sem precisar tocar no botão.
   let cfgKeyTimer = 0;

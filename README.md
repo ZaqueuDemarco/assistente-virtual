@@ -126,6 +126,15 @@ Gráficos comparativos e com filtro (funcionam também sem a IA):
 
 O assistente reconhece valores das colunas (aberta, fechada, corretiva, Produção...) pelo radical, sem ligar para plural ou gênero. Quando um pedido de gráfico ou cartão tem palavras que ele não conhece, ou várias partes ("um gráfico por setor e outro por mês"), ele passa o pedido para a IA.
 
+## IA local (grátis e sem internet)
+
+Em ⚙️ Configurações → Inteligência artificial → **IA local no computador (Ollama ou LM Studio)**, o assistente usa uma IA instalada no próprio computador: as planilhas e as perguntas não saem dele, não há chave nem custo, e funciona até no modo offline.
+
+1. Instale o [Ollama](https://ollama.com/download) e baixe um modelo que saiba usar ferramentas: `ollama pull qwen2.5:7b` (ou `qwen2.5:3b` em computador mais fraco). Libere o acesso pelo navegador com a variável de ambiente `OLLAMA_ORIGINS=*` e reabra o Ollama. No [LM Studio](https://lmstudio.ai), baixe um modelo (ex.: Qwen2.5 7B Instruct), ligue o servidor local e ative **Enable CORS**.
+2. No assistente: escolha a IA local, toque em **Ollama** ou **LM Studio** (preenche o endereço), **Buscar modelos** e **Testar conexão**.
+
+Funciona na versão offline e no link do GitHub abertos no mesmo computador. Não funciona no iPad nem dentro do link do Claude. Modelos sem suporte a ferramentas recebem uma mensagem pedindo outro modelo.
+
 ## Conectar à API do seu sistema
 
 Em **Importar dados → Conectar a uma API** (ou o comando `conectar api`), informe:
