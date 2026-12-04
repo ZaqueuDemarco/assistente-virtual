@@ -3495,7 +3495,7 @@
   function goto(view) { state.view = view; render(); }
 
   function helpText() {
-    return `Posso criar e editar planilhas, montar gráficos e organizar tarefas. Alguns comandos:<ul>${COMMANDS.slice(0, -1).map(([c, d]) => `<li>${code(c)} · ${esc(d)}</li>`).join("")}</ul>Também entendo variações, como “cria uma planilha chamada Metas”.<br><br><b>Perguntas sobre os dados (funcionam sem IA e sem internet):</b><ul><li>“quantas corretivas o setor UTI teve em outubro?”</li><li>“qual setor gastou mais?”, “qual técnico tem mais O.S. abertas?”</li><li>“quantas O.S. por mês?”, “média de horas por técnico?”</li><li>“quais peças estão abaixo do estoque mínimo?”</li><li>“quais contratos vencem nos próximos 6 meses?”, “quais estão vencidos?”</li><li>“quais O.S. com custo acima de 1000?”, “quantas sem fechamento?”</li></ul>Use as palavras que aparecem na planilha (nomes de colunas e valores). Digite ${code("menu")} para ver perguntas prontas com os seus dados.<br><br><b>Dicionário:</b> já entendo outros nomes de engenharia clínica (conserto = corretiva, CTI = UTI, PS = emergência...). Para ver, desligar ou acrescentar palavras: ${code("dicionário")}.`;
+    return `Posso criar e editar planilhas, montar gráficos e organizar tarefas. Alguns comandos:<ul>${COMMANDS.slice(0, -1).map(([c, d]) => `<li>${code(c)} · ${esc(d)}</li>`).join("")}</ul>Também entendo variações, como “cria uma planilha chamada Metas”.<br><br><b>Perguntas sobre os dados (funcionam sem IA e sem internet):</b><ul><li>“quantas corretivas o setor UTI teve em outubro?”</li><li>“qual setor gastou mais?”, “qual técnico tem mais O.S. abertas?”</li><li>“quantas O.S. por mês?”, “média de horas por técnico?”</li><li>“quais peças estão abaixo do estoque mínimo?”</li><li>“quais contratos vencem nos próximos 6 meses?”, “quais estão vencidos?”</li><li>“quais O.S. com custo acima de 1000?”, “quantas sem fechamento?”</li><li>continuar a pergunta: “e em setembro?”, “e na UTI?”, “e por setor?”</li><li>“compare setembro com outubro”, “evolução das corretivas”</li><li>“indicadores de outubro”, “SLA das corretivas em outubro”, “tempo médio de reparo por setor”</li><li>“preencher relatório de outubro”; vários pedidos: “gráfico de O.S. por setor e depois filtrar outubro”</li></ul>Use as palavras que aparecem na planilha (nomes de colunas e valores). Digite ${code("menu")} para ver perguntas prontas com os seus dados.<br><br><b>Dicionário:</b> já entendo outros nomes de engenharia clínica (conserto = corretiva, CTI = UTI, PS = emergência...). Para ver, desligar ou acrescentar palavras: ${code("dicionário")}.`;
   }
 
   function run(input) {
@@ -3506,11 +3506,14 @@
     say(esc(raw), "user");
     state.history.push(raw);
     state.history = state.history.slice(-50);
-    Promise.resolve().then(() => handle(raw)).catch(e => { if (!state.sheets.length) { say(`Você ainda não tem planilhas. Digite ${code("importar dados")} ou cole seus dados aqui.`, "bot", "err"); save(); return; } say("Não consegui executar esse comando. Digite " + code("ajuda") + " para ver exemplos.", "bot", "err"); console.error(e); }).finally(save);
+    // "gráfico de O.S. por setor e depois filtrar outubro": um pedido de cada vez
+    const parts = raw.split(/\s*[;,]?\s+(?:e\s+)?depois\s+/i).map(s => s.trim()).filter(Boolean);
+    Promise.resolve().then(async () => { for (const p of parts) await handle(p); }).catch(e => { if (!state.sheets.length) { say(`Você ainda não tem planilhas. Digite ${code("importar dados")} ou cole seus dados aqui.`, "bot", "err"); save(); return; } say("Não consegui executar esse comando. Digite " + code("ajuda") + " para ver exemplos.", "bot", "err"); console.error(e); }).finally(save);
   }
 
   async function handle(raw, nested = false) {
     if (!nested) { // outros nomes do dicionário ("conserto" = corretiva)
+      lastSaid = raw;
       const D = dicioRewrite(raw, sheet());
       dictUsed = D ? D.used : [];
       if (D) raw = D.text;
@@ -3541,6 +3544,9 @@
     // "ok"/"sim" logo depois de uma resposta da IA pode ser a resposta a uma pergunta dela: deixa a IA tratar.
     if (!aiTurns.length && /^(ok|okay|certo|entendi|combinado|ta bom|ta|sim)[\s!.]*$/.test(n)) return say("👍");
     if (!nested && AI_FIRST.test(n) && await askAI(raw)) return;
+    if (!nested && sh && sh.rows.length) { // sem IA: relatório, indicadores, comparação, tempo médio, continuação
+      if (qRelatorio(raw) || qIndicadores(raw, sh) || qCompare(raw, sh) || qTempo(raw, sh) || qFollow(raw, sh)) return;
+    }
     if (!nested && Q_START.test(n) && localAsk(raw, sh)) return; // perguntas sobre os dados, sem IA
     if (/^(importar|colar|carregar|enviar|jogar)(\s+(os\s+)?(dados|arquivo|planilha))?$/.test(n)) { openImport(); return say("Abri a importação. Cole os dados, arraste um arquivo .xlsx/.csv ou teste com o exemplo."); }
     if (/^(conectar|ligar|integrar|configurar)(\s+(a|com|na|uma))?\s+(api|sistema|integracao)$|^(nova\s+)?(conexao|integracao)( com)?( a)? api$|^api$/.test(n)) { openApi(null); return say("Abri a conexão com API. Informe o endereço e, se precisar, o token de acesso."); }
@@ -4006,6 +4012,7 @@
       else { const g = colAt(m[1].split(/\s+/).slice(0, 3).join(" ")); if (g != null && !nums.includes(g)) { q.group = g; q.byMonth = isDateCol(sh, g); } }
       if (q.group != null) { q.mode = "group"; n = n.slice(0, m.index).trim(); }
     } else if (/\b(mensal|mes a mes|cada mes)\b/.test(n.replace(/\bvalor(es)? mensa\w*/g, "")) && !sh.columns.some(x => /mensal/.test(norm(x)) && n.includes(norm(x))) && P) { q.group = P.col; q.byMonth = true; q.mode = "group"; }
+    if (q.group == null && P && /\b(evolu\w*|tendenc\w*|historico|ao longo d[oa]s? (tempo|meses|ano))\b/.test(n)) { q.group = P.col; q.byMonth = true; q.mode = "group"; q.evol = true; }
     if (q.group == null && lead) {
       let g = null;
       if (lead === "quem") g = sh.columns.findIndex((x, c) => Q_PERSON.test(norm(x)) && !nums.includes(c) && !isDateCol(sh, c));
@@ -4063,7 +4070,7 @@
     }
     if (q.mode === "scalar" && listLead && !countWord && !/\b(total|soma|somad\w*|medi[ao]s?|valor total)\b/.test(n)) q.mode = "list";
     if (q.mode === "group" && !q.rank && lead && lead !== "quais" && lead !== "em quais" && q.group != null && !/\bpor\b/.test(norm(raw))) q.rank = -1; // "qual setor gastou?" = o que mais gastou
-    q.understood = q.filters.length || q.group != null || vc.length || countWord || q.range || q.mode === "list";
+    q.understood = q.evol || q.filters.length || q.group != null || vc.length || countWord || q.range || q.mode === "list";
     return q;
   }
 
@@ -4143,6 +4150,8 @@
     if (rows.length && q.mode !== "list") b.push(["linhas", `Ver as ${rows.length > 20 ? "primeiras 20 " : ""}linhas`]);
     if (q.mode !== "list" && where !== false && (q.group != null || P) && q.vcols.length <= 2) b.push(["grafico", q.group != null ? "Criar gráfico" : "Gráfico por mês"]);
     if (where !== false && q.mode === "scalar" && q.vcols.length <= 1) b.push(["cartao", "Criar cartão"]);
+    if (q.sh.id === state.activeSheet && q.filters.length && q.filters.every(f => f.op === "in" && f.v.length === 1) && q.range !== "last") b.push(["filtrar", "Filtrar o painel"]);
+    if (rows.length) b.push(["excel", "Baixar em Excel"]);
     return b.length ? `<div class="q-acts">${b.map(([a, l]) => `<button type="button" class="btn ghost" data-q="${id}" data-qa="${a}">${esc(l)}</button>`).join("")}</div>` : "";
   }
   function qCrit(q) {
@@ -4154,18 +4163,19 @@
     return c;
   }
 
-  function localAsk(raw, sh) {
+  function localAsk(raw, sh, pre) {
     if (!sh || !sh.rows.length) return false;
-    const q = qParse(sh, raw);
+    const q = pre || qParse(sh, raw);
     if (q.badMonth) { const P = periodInfo(sh); say(P ? `Não há dados de <b>${esc(q.badMonth.replace(/^(em|de|do|no|durante|entre|a|ate|e)\s+/, ""))}</b> em <b>${esc(sh.name)}</b>. Meses disponíveis: ${P.keys.map(k => esc(k.key)).join(", ")}.` : `<b>${esc(sh.name)}</b> não tem coluna de data ou de mês.`, "bot", "err"); return true; }
-    if (!q.understood) return false;
-    const unk = qUnknown(sh, raw);
+    if (!pre && !q.understood) return false;
+    const unk = pre ? [] : qUnknown(sh, raw);
     if (unk.length) {
       const msg = `Não sei o que ${unk.length > 1 ? "são" : "é"} ${unk.map(w => `<b>${esc(w)}</b>`).join(", ")} em <b>${esc(sh.name)}</b>.`;
       const ex = qExamples(sh).slice(0, 3);
       say(`${msg} Se for outro nome para algo que está na planilha, cadastre no dicionário e pergunte de novo.<div class="q-acts"><button type="button" class="btn ghost" data-act="dicio">📖 Abrir o dicionário</button>${ex.map(x => `<button type="button" class="btn ghost" data-run="${esc(x)}">${esc(x)}</button>`).join("")}</div>`, "bot", "err");
       return true;
     }
+    lastQ = { sh, q: { ...q, filters: q.filters.map(f => ({ ...f })) }, t: Date.now() }; // para "e em setembro?"
     if (!q.range && painelRange(sh)) { q.range = painelRange(sh); q.painelPeriod = true; }
     const rows = qRows(q), id = "q" + ++qSeq, all = filteredRows(sh).length;
     qCache.set(id, q); q.rows = rows;
@@ -4188,6 +4198,12 @@
         const [k, v] = list[0], ties = list.filter(x => x[1] === v).map(x => x[0]);
         top = `${ties.length > 1 ? `Empate: <b>${ties.slice(0, 5).map(esc).join(", ")}</b>` : `<b>${esc(k)}</b>`}, com <b>${qFmt(q, v)}</b>${q.agg === "count" ? ` ${cl}` : ""}${sumLike ? qPct(v, total) : ""}.`;
       } else top = `${qWhat(q).replace(/^./, s => s.toUpperCase())} por ${q.byMonth ? "mês" : esc(q.sh.columns[q.group].toLowerCase())}${sumLike ? ` · total ${qFmt(q, total)}` : ""}:`;
+      if (q.byMonth && !q.rank && list.length >= 3) {
+        const P = periodInfo(sh), lastK = list[list.length - 1], prev = list.slice(-4, -1), med = prev.reduce((s, x) => s + x[1], 0) / prev.length;
+        const partial = P && P.keys.find(k => k.key === lastK[0])?.order === curOrder();
+        const d = med ? Math.round((lastK[1] - med) / med * 1000) / 10 : null;
+        top += `<div class="q-crit">Tendência: ${esc(lastK[0])}${partial ? " (mês em andamento)" : ""} com ${qFmt(q, lastK[1])}, contra média de ${qFmt(q, med)} nos ${prev.length} meses anteriores${d != null ? ` (${d > 0 ? "▲" : d < 0 ? "▼" : "="} ${nfNum.format(Math.abs(d))}%)` : ""}.</div>`;
+      }
       say(`${top}${qTable(head, body, [1])}${list.length > lim ? `<small>e mais ${list.length - lim}.</small>` : ""}${critHtml}${qButtons(q, id, rows)}`);
       return true;
     }
@@ -4219,6 +4235,19 @@
     const q = qCache.get(id);
     if (!q || !state.sheets.includes(q.sh)) return say("Essa resposta é antiga. Faça a pergunta de novo para eu recalcular.");
     const { sh } = q, rows = qRows(q);
+    if (a === "excel") {
+      if (!window.XLSX) return say("A biblioteca de Excel não carregou.", "bot", "err");
+      const ws = XLSX.utils.aoa_to_sheet([sh.columns, ...qSortList(q, rows).map(r => sh.columns.map((_, c) => cellValue(sh, r, c).v))]);
+      ws["!cols"] = sh.columns.map(() => ({ wch: 16 }));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Consulta");
+      return saveFile(`${(sh.name.replace(/[^\w\-À-ú ]/g, "").trim() || "planilha")} - consulta.xlsx`, new Blob([XLSX.write(wb, { type: "array", bookType: "xlsx" })]));
+    }
+    if (a === "filtrar") {
+      clearFilters(); q.filters.forEach(f => setFilter(sh, f.c, sh.rows.map(r => r[f.c]).find(v => norm(v) === norm(f.v[0])) || f.v[0]));
+      if (q.range && q.range !== "last") { state.filter.from = q.range.from; state.filter.to = q.range.to; }
+      goto(state.view === "planilhas" ? "planilhas" : "painel");
+      return say(`Painel filtrado: <b>${esc(filterLabel(sh))}</b> (${nfNum.format(filteredRowsP(sh).length)} linhas). Para tirar: ${code("limpar filtros")}.`);
+    }
     if (a === "linhas") return say(`Linhas consideradas (${nfNum.format(rows.length)}):${qRowsTable(q, qSortList(q, rows), 20)}${rows.length > 20 ? `<small>Mostrando 20. Para ver todas, filtre a planilha.</small>` : ""}`);
     const where = qWhere(q) || null, agg = q.agg === "count" || !q.vcols.length ? "count" : q.agg;
     if (a === "grafico") {
@@ -4265,7 +4294,11 @@
     const venc = qDates(sh).find(c => /venc|fim|termino|validade|proxim/.test(norm(sh.columns[c])));
     if (venc != null) out.push(`quais vencem nos próximos 3 meses?`);
     if (P && status != null) out.push(`quantas ${cl} por mês?`);
-    return [...new Set(out)].slice(0, 5);
+    const C = raDetect(sh);
+    if (!DEMO && C.tipo != null && C.abertura != null && P) { const ks = P.keys.filter(k => k.order < 1e6); const k = ks.length > 1 && ks[ks.length - 1].order >= TODAY.getFullYear() * 12 + TODAY.getMonth() ? ks[ks.length - 2] : ks[ks.length - 1]; if (k) out.unshift(`indicadores de ${MES_FULL[k.order % 12].replace("marco", "março")}`); }
+    if (C.abertura != null && C.fechamento != null && place != null) out.push(`tempo médio de reparo por ${lower(sh.columns[place])}`);
+    if (P && P.keys.length >= 2) { const k2 = P.keys.slice(-2).map(k => { const mm = MES_NOMES.indexOf(norm(k.key).slice(0, 3)); return mm >= 0 ? MES_FULL[mm].replace("marco", "março") : k.key; }); if (k2[0] !== k2[1]) out.push(`compare ${k2[0]} com ${k2[1]}`); }
+    return [...new Set(out)].slice(0, 7);
   }
 
   /* =====================================================================
@@ -4361,6 +4394,171 @@
     if (a === "off" && !d.desligados.includes(de)) d.desligados.push(de);
     if (a === "on") d.desligados = d.desligados.filter(x => x !== de);
     save(); renderDicio();
+  }
+
+  /* =====================================================================
+     Mais coisas sem IA: continuar a pergunta anterior ("e em setembro?"), comparar meses,
+     indicadores da engenharia clínica, tempo médio entre datas (reparo, atendimento),
+     preencher o relatório pelo chat. Tudo por regras, sem internet.
+     ===================================================================== */
+  let lastQ = null;   // última pergunta respondida (para "e em setembro?")
+  let lastSaid = "";  // o que a pessoa escreveu, antes das trocas do dicionário
+  const Q_MORE_WORDS = "tempo medio mediana reparo atendimento resposta conserto solucao resolver resolvido leva levam levou demora demorou demoram mttr mtta mtbf evolucao tendencia historico comparar compare compara comparacao comparativo versus contra indicador indicadores taxa cumprimento aderencia sla reincidencia disponibilidade indisponibilidade relatorio preencher preencha agora";
+  Q_MORE_WORDS.split(" ").forEach(w => Q_FILLER.add(sing(w)));
+  const ymOfOrder = o => `${Math.floor(o / 12)}-${pad2(o % 12 + 1)}`;
+  const orderOfYm = ym => { const [y, m] = ym.split("-").map(Number); return y * 12 + m - 1; };
+  const curOrder = () => TODAY.getFullYear() * 12 + TODAY.getMonth();
+  // "outubro", "outubro de 2026", "out/26", "10/2026" -> "2026-10" (sem ano: o mais recente que já passou)
+  function ymIn(n, sh) {
+    let m = n.match(new RegExp(`\\b(${MES_FULL.join("|")}|${MES_NOMES.join("|")})\\b(?:\\s*(?:de|\\/)\\s*(\\d{2,4}))?`));
+    let mi, y;
+    if (m) { mi = MES_FULL.indexOf(m[1]); if (mi < 0) mi = MES_NOMES.indexOf(m[1]); y = m[2] ? +m[2] : null; }
+    else if ((m = n.match(/\b(\d{1,2})\/(\d{4})\b/))) { mi = +m[1] - 1; y = +m[2]; }
+    else if (/\b(mes passado|ultimo mes)\b/.test(n)) { const d = new Date(TODAY.getFullYear(), TODAY.getMonth() - 1, 1); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`; }
+    else if (/\b(este mes|mes atual|neste mes)\b/.test(n)) return `${TODAY.getFullYear()}-${pad2(TODAY.getMonth() + 1)}`;
+    else return null;
+    if (mi < 0 || mi > 11) return null;
+    if (y != null && y < 100) y += 2000;
+    if (y == null) {
+      const P = sh && periodInfo(sh), ks = P ? P.keys.filter(k => k.order < 1e6 && k.order % 12 === mi) : [];
+      y = ks.length ? Math.floor(ks[ks.length - 1].order / 12) : (mi <= TODAY.getMonth() ? TODAY.getFullYear() : TODAY.getFullYear() - 1);
+    }
+    return `${y}-${pad2(mi + 1)}`;
+  }
+
+  // ---------- "e em setembro?", "e na UTI?", "e as preventivas?", "e por setor?" ----------
+  function qFollow(raw, sh) {
+    if (!lastQ || lastQ.sh !== sh || Date.now() - lastQ.t > 30 * 60e3) return false;
+    const n = norm(raw).replace(/[?!.]+\s*$/, "").trim();
+    const m = n.match(/^(?:e|agora|mas|so que|e se for|e quanto a[os]?|e sobre|e para|e pra)\s+(.+)$/); if (!m) return false;
+    const rest = m[1];
+    if (qUnknown(sh, rest).length) return false;
+    const p = qParse(sh, rest), b = lastQ.q;
+    if (p.badMonth) return localAsk(raw, sh, { ...b, badMonth: p.badMonth });
+    const q = { ...b, filters: b.filters.map(f => ({ ...f })), raw: rest, rangeKeys: null, painelPeriod: false };
+    let changed = false;
+    if (p.range) { q.range = p.range; changed = true; }
+    if (/\b(todo o periodo|todos os meses|no total|no geral|tudo)\b/.test(rest)) { q.range = null; changed = true; }
+    for (const f of p.filters) { q.filters = q.filters.filter(x => x.c !== f.c); q.filters.push(f); changed = true; }
+    if (p.group != null && p.mode === "group") { q.group = p.group; q.byMonth = p.byMonth; q.mode = "group"; q.rank = p.rank; q.filters = q.filters.filter(f => f.c !== p.group); changed = true; }
+    if (p.vcols.length) { q.vcols = p.vcols; q.agg = p.agg; changed = true; }
+    if (!changed) return false;
+    return localAsk(raw, sh, q);
+  }
+
+  // ---------- "compare setembro com outubro", "outubro x setembro por setor" ----------
+  function qCompare(raw, sh) {
+    const n = norm(raw).replace(/[?!.]+\s*$/, "");
+    if (!/\b(compar\w*|versus|vs|contra)\b|\sx\s/.test(n)) return false;
+    const P = periodInfo(sh); if (!P) return false;
+    const found = (n.match(MONTH_RE()) || []).map(s => monthsIn(sh, norm(s).replace(/^(em|de|do|no|durante|entre|a|ate|e|com)\s+/, ""))).filter(r => r && typeof r === "object");
+    const keys = [...new Map(found.map(r => [r.from, r])).values()];
+    if (keys.length < 2) return false;
+    const o = k => P.keys.find(x => x.key === k).order;
+    const [A, B] = keys.slice(0, 2).sort((a, b) => o(a.from) - o(b.from));
+    const text = stripMonths(n).replace(/\b(compar\w*|versus|vs|contra|com|e)\b|\sx\s/g, " ").replace(/\s+/g, " ").trim();
+    const q = text ? qParse(sh, text) : { sh, filters: [], range: null, group: null, mode: "scalar", agg: "count", vcols: [] };
+    if (text && qUnknown(sh, text).length) return false;
+    q.sh = sh;
+    if (q.group == null) { const fc = filterCols(sh).filter(c => !q.filters.some(f => f.c === c)), nm = c => norm(sh.columns[c]); const g = fc.find(c => /tipo/.test(nm(c))) ?? fc.find(c => /setor|local|area/.test(nm(c))) ?? fc[0]; if (g != null) { q.group = g; q.byMonth = false; } }
+    const run = r => qRows({ ...q, range: r });
+    const ra = run(A), rb = run(B), va = qMeasure(q, ra), vb = qMeasure(q, rb);
+    const delta = (a, b) => a ? `${b > a ? "▲" : b < a ? "▼" : "="} ${nfNum.format(Math.abs(Math.round((b - a) / a * 1000) / 10))}%` : b ? "novo" : "—";
+    const cl = countLabel(sh) === "O.S." ? "O.S." : "registros";
+    const what = q.agg === "count" || !q.vcols.length ? cl : qWhat(q);
+    let table = "";
+    if (q.group != null) {
+      const ga = new Map(qGroups({ ...q, rank: 0, byMonth: false }, ra).map(x => [x[0], x[1]])), gb = new Map(qGroups({ ...q, rank: 0, byMonth: false }, rb).map(x => [x[0], x[1]]));
+      const ks = [...new Set([...ga.keys(), ...gb.keys()])].sort((x, y) => (gb.get(y) || 0) - (gb.get(x) || 0)).slice(0, 15);
+      table = qTable([sh.columns[q.group], A.from, B.from, "Variação"], ks.map(k => [k, qFmt(q, ga.get(k) || 0), qFmt(q, gb.get(k) || 0), delta(ga.get(k) || 0, gb.get(k) || 0)]), [1, 2, 3]);
+    }
+    const crit = q.filters.map(f => f.txt);
+    say(`<b>${esc(A.from)} → ${esc(B.from)}</b>: ${qFmt(q, va)} → <b>${qFmt(q, vb)}</b> ${esc(what)} (${delta(va, vb)}).${table}${crit.length ? `<div class="q-crit">Considerei: ${crit.map(esc).join(" · ")}</div>` : ""}`);
+    return true;
+  }
+
+  // ---------- Tempo médio entre datas: "tempo médio de reparo por setor", "tempo de atendimento das corretivas" ----------
+  const fmtHoras = h => h < 48 ? `${nfNum.format(Math.round(h * 10) / 10)} h` : `${nfNum.format(Math.round(h / 24 * 10) / 10)} dias`;
+  function qTempo(raw, sh) {
+    const said = norm(lastSaid || raw), n = norm(raw).replace(/[?!.]+\s*$/, "");
+    if (!/\b(tempo|mttr|mtta|demor\w*|quanto tempo|leva[m]? (quanto|para)|levou)\b/.test(said)) return false;
+    const C = raDetect(sh); if (C.abertura == null) return false;
+    const toAt = /\b(atendimento|resposta|mtta|chegada|atender|primeiro atendimento)\b/.test(said);
+    const end = toAt ? (C.atendimento ?? null) : (C.fechamento ?? null);
+    // Sem as duas datas, uma coluna numérica de horas ("Horas") responde melhor pela pergunta comum
+    if (end == null) return false;
+    if (!/\b(reparo|atendimento|resposta|fechamento|conserto|solucao|resolver|mttr|mtta|fechar|concluir|corretiv)\w*/.test(said) && qTimeCol(sh) != null) return false;
+    const text = n.replace(/\b(qual|quais|o|a|e|eh|foi|tempo|medio|media|de|do|da|das|dos|mttr|mtta|reparo|atendimento|resposta|fechamento|conserto|solucao|quanto|demora\w*|leva\w*|para|pra|fechar|resolver|concluir|atender)\b/g, " ").replace(/\s+/g, " ").trim();
+    if (text && qUnknown(sh, text).length) return false;
+    const q = text ? qParse(sh, text) : { sh, filters: [], range: null, group: null, mode: "scalar", agg: "count", vcols: [] };
+    q.sh = sh;
+    if (!q.range && painelRange(sh)) q.range = painelRange(sh);
+    const rows = qRows(q), dur = r => { const a = raDate(sh.rows[r][C.abertura]), b = raDate(sh.rows[r][end]); return a && b && b >= a ? (b - a) / 36e5 : null; };
+    const pairs = rows.map(r => [r, dur(r)]).filter(x => x[1] != null);
+    const what = `Tempo médio de ${toAt ? "atendimento" : "reparo"} (${sh.columns[C.abertura]} → ${sh.columns[end]})`;
+    const crit = [...q.filters.map(f => f.txt), ...(q.range ? [q.range === "last" ? "último mês" : q.range.from === q.range.to ? `mês ${q.range.from}` : `${q.range.from} a ${q.range.to}`] : [])];
+    const critHtml = crit.length ? `<div class="q-crit">Considerei: ${crit.map(esc).join(" · ")}</div>` : "";
+    if (!pairs.length) { say(`${esc(what)}: nenhuma O.S. com as duas datas preenchidas nesses critérios.${critHtml}`); return true; }
+    const avg = xs => xs.reduce((s, x) => s + x, 0) / xs.length, med = xs => { const s = [...xs].sort((a, b) => a - b), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+    const hs = pairs.map(x => x[1]);
+    let body = `${esc(what)}: <b>${fmtHoras(avg(hs))}</b> em ${nfNum.format(hs.length)} O.S. · mediana ${fmtHoras(med(hs))} · maior ${fmtHoras(Math.max(...hs))}`;
+    if (q.group != null) {
+      const g = new Map(); pairs.forEach(([r, h]) => { const k = qGroupKey(q, r); (g.get(k) || g.set(k, []).get(k)).push(h); });
+      const list = [...g].map(([k, xs]) => [k, avg(xs), xs.length]).sort((a, b) => q.byMonth ? 0 : b[1] - a[1]);
+      body += qTable([q.byMonth ? "Mês" : sh.columns[q.group], "Tempo médio", "O.S."], list.slice(0, 15).map(([k, v, c]) => [k, fmtHoras(v), nfNum.format(c)]), [1, 2]);
+    } else {
+      const slow = pairs.sort((a, b) => b[1] - a[1]).slice(0, 5), cols = qListCols({ ...q, vcols: [] }).slice(0, 3);
+      body += `<div class="q-crit">Mais demorados:</div>` + qTable([...cols.map(c => sh.columns[c]), "Tempo"], slow.map(([r, h]) => [...cols.map(c => String(sh.rows[r][c] ?? "").slice(0, 40)), fmtHoras(h)]), [cols.length]);
+    }
+    say(body + critHtml);
+    return true;
+  }
+
+  // ---------- Indicadores da engenharia clínica (os mesmos do relatório), pelo chat ----------
+  const IND_WORDS = [["prev", /preventiv/], ["cal", /calibra/], ["tse", /seguranca|eletric|\btse\b/], ["qt", /qualifica|termic/], ["ronda", /ronda/], ["sla", /\bsla\b|prazo|no tempo/], ["indisp", /indisponib/], ["disp", /\bdisponib/], ["reinc", /reincid/]];
+  function qIndicadores(raw, sh) {
+    if (DEMO) return false;
+    const n = norm(raw).replace(/[?!.]+\s*$/, "");
+    const asksAll = /\bindicador(es)?\b/.test(n), kinds = IND_WORDS.filter(([, re]) => re.test(n)).map(([k]) => k);
+    const asksOne = /\b(taxa|cumprimento|aderencia|indice|percentual|\bsla\b|reincidencia|disponibilidade|indisponibilidade)\b/.test(n) && kinds.length;
+    if (!asksAll && !asksOne) return false;
+    const r = raEnsure(), a0 = { ...RA_AUTO_DEFAULT(), ...(r.auto || {}) };
+    const osSheet = raDetect(sh).tipo != null && raDetect(sh).abertura != null ? sh : raBestSheet();
+    if (!osSheet) { say("Para calcular os indicadores, importe a planilha de ordens de serviço exportada do sistema.", "bot", "err"); return true; }
+    const a = a0.sheetId === osSheet.id && Object.keys(a0.cols || {}).length ? a0 : { ...a0, cols: raDetect(osSheet) };
+    if (a.cols.tipo == null || a.cols.abertura == null) { say(`Não identifiquei as colunas de tipo e de abertura em <b>${esc(osSheet.name)}</b>. Ajuste em <b>Relatório</b> → Colunas identificadas.`, "bot", "err"); return true; }
+    let ym = ymIn(n, osSheet), note = "";
+    if (!ym) { const P = periodInfo(osSheet), ks = P ? P.keys.filter(k => k.order < 1e6) : []; let k = ks[ks.length - 1]; if (k && k.order >= curOrder() && ks.length > 1) { k = ks[ks.length - 2]; note = " (último mês completo)"; } ym = k ? ymOfOrder(k.order) : ymOfOrder(curOrder() - 1); }
+    const cur = raCompute(osSheet, a, ym), ant = raCompute(osSheet, a, raPrevYm(ym));
+    const list = r.ind.map(i => [i, raAutoKind(i)]).filter(([, k]) => k && (!kinds.length || asksAll && !asksOne || kinds.includes(k)));
+    const rows = [], det = [];
+    for (const [i, k] of list) {
+      const o = cur[k], p = ant[k];
+      if (!o) { rows.push([i.nome, "sem dados", "", "", "—"]); continue; }
+      if (o.semTotal) { rows.push([i.nome, "falta o total de equipamentos", "", "", "—"]); continue; }
+      const pa = p && !p.semTotal && p.den ? raCalc({ ...i, den: String(p.den), num: String(p.num) }).res : null;
+      const c = raCalc({ ...i, den: String(o.den), num: String(o.num), ant: pa == null ? "" : String(pa) });
+      rows.push([i.nome, `${raFmt(c.res, i.un)} (${nfRa.format(o.num)}/${nfRa.format(o.den)})`, raFmt(c.meta, i.un), pa == null ? "—" : raFmt(pa, i.un), c.ok == null ? "—" : c.ok ? "✅ na meta" : "❌ fora"]);
+      if (list.length <= 2) { const L = o.pend || o.late || o.lista; if (L?.length) det.push(`<div class="q-crit">${esc(i.nome)}: ${esc((k === "indisp" ? L.slice(0, 8).map(([x, d]) => `${x} (${nfRa.format(Math.round(d * 10) / 10)} d)`) : L.slice(0, 8)).join("; "))}${L.length > 8 ? ` e mais ${L.length - 8}` : ""}</div>`); }
+    }
+    if (!rows.length) { say("Não encontrei esse indicador no relatório.", "bot", "err"); return true; }
+    say(`<b>Indicadores de ${esc(raMonthName(ym))}</b>${note} · planilha ${esc(osSheet.name)}${qTable(["Indicador", "Resultado", "Meta", "Mês anterior", ""], rows, [1, 2, 3])}${det.join("")}<div class="q-crit">Mesmas regras do relatório (prazo da corretiva ${esc(String(a.slaHoras))} h, reincidência em ${esc(String(a.reincDias))} dias).</div><div class="q-acts"><button type="button" class="btn ghost" data-run="preencher relatório de ${esc(raMonthName(ym))}">Preencher o relatório de ${esc(raMonthName(ym))}</button></div>`);
+    return true;
+  }
+
+  // ---------- "preencher relatório de outubro" ----------
+  function qRelatorio(raw) {
+    if (DEMO) return false;
+    const n = norm(raw).replace(/[?!.]+\s*$/, "");
+    const m = n.match(/^(?:preencher|preencha|gerar|gere|fazer|faca|montar|monte|calcular|calcule)\s+(?:o\s+)?relatorio(?:\s+de analise critica)?\s+(?:de|do mes de|do|da|referente a|para)\s+(.+)$/);
+    if (!m) return false;
+    const ym = ymIn(m[1], raBestSheet());
+    if (!ym) { say(`Não entendi o mês. Exemplo: ${code("preencher relatório de outubro de 2026")}.`, "bot", "err"); return true; }
+    const r = raEnsure(); r.mes = ym; r.periodo = raMonthName(ym);
+    goto("relatorio"); raAutoFill();
+    const st = $("#raStatus");
+    say(st && st.innerHTML.trim() ? st.innerHTML : `Abri o relatório de <b>${esc(r.periodo)}</b>.`);
+    return true;
   }
 
   /* =====================================================================

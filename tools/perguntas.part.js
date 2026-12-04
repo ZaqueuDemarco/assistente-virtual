@@ -145,6 +145,7 @@
       else { const g = colAt(m[1].split(/\s+/).slice(0, 3).join(" ")); if (g != null && !nums.includes(g)) { q.group = g; q.byMonth = isDateCol(sh, g); } }
       if (q.group != null) { q.mode = "group"; n = n.slice(0, m.index).trim(); }
     } else if (/\b(mensal|mes a mes|cada mes)\b/.test(n.replace(/\bvalor(es)? mensa\w*/g, "")) && !sh.columns.some(x => /mensal/.test(norm(x)) && n.includes(norm(x))) && P) { q.group = P.col; q.byMonth = true; q.mode = "group"; }
+    if (q.group == null && P && /\b(evolu\w*|tendenc\w*|historico|ao longo d[oa]s? (tempo|meses|ano))\b/.test(n)) { q.group = P.col; q.byMonth = true; q.mode = "group"; q.evol = true; }
     if (q.group == null && lead) {
       let g = null;
       if (lead === "quem") g = sh.columns.findIndex((x, c) => Q_PERSON.test(norm(x)) && !nums.includes(c) && !isDateCol(sh, c));
@@ -202,7 +203,7 @@
     }
     if (q.mode === "scalar" && listLead && !countWord && !/\b(total|soma|somad\w*|medi[ao]s?|valor total)\b/.test(n)) q.mode = "list";
     if (q.mode === "group" && !q.rank && lead && lead !== "quais" && lead !== "em quais" && q.group != null && !/\bpor\b/.test(norm(raw))) q.rank = -1; // "qual setor gastou?" = o que mais gastou
-    q.understood = q.filters.length || q.group != null || vc.length || countWord || q.range || q.mode === "list";
+    q.understood = q.evol || q.filters.length || q.group != null || vc.length || countWord || q.range || q.mode === "list";
     return q;
   }
 
@@ -282,6 +283,8 @@
     if (rows.length && q.mode !== "list") b.push(["linhas", `Ver as ${rows.length > 20 ? "primeiras 20 " : ""}linhas`]);
     if (q.mode !== "list" && where !== false && (q.group != null || P) && q.vcols.length <= 2) b.push(["grafico", q.group != null ? "Criar gráfico" : "Gráfico por mês"]);
     if (where !== false && q.mode === "scalar" && q.vcols.length <= 1) b.push(["cartao", "Criar cartão"]);
+    if (q.sh.id === state.activeSheet && q.filters.length && q.filters.every(f => f.op === "in" && f.v.length === 1) && q.range !== "last") b.push(["filtrar", "Filtrar o painel"]);
+    if (rows.length) b.push(["excel", "Baixar em Excel"]);
     return b.length ? `<div class="q-acts">${b.map(([a, l]) => `<button type="button" class="btn ghost" data-q="${id}" data-qa="${a}">${esc(l)}</button>`).join("")}</div>` : "";
   }
   function qCrit(q) {
@@ -293,18 +296,19 @@
     return c;
   }
 
-  function localAsk(raw, sh) {
+  function localAsk(raw, sh, pre) {
     if (!sh || !sh.rows.length) return false;
-    const q = qParse(sh, raw);
+    const q = pre || qParse(sh, raw);
     if (q.badMonth) { const P = periodInfo(sh); say(P ? `Não há dados de <b>${esc(q.badMonth.replace(/^(em|de|do|no|durante|entre|a|ate|e)\s+/, ""))}</b> em <b>${esc(sh.name)}</b>. Meses disponíveis: ${P.keys.map(k => esc(k.key)).join(", ")}.` : `<b>${esc(sh.name)}</b> não tem coluna de data ou de mês.`, "bot", "err"); return true; }
-    if (!q.understood) return false;
-    const unk = qUnknown(sh, raw);
+    if (!pre && !q.understood) return false;
+    const unk = pre ? [] : qUnknown(sh, raw);
     if (unk.length) {
       const msg = `Não sei o que ${unk.length > 1 ? "são" : "é"} ${unk.map(w => `<b>${esc(w)}</b>`).join(", ")} em <b>${esc(sh.name)}</b>.`;
       const ex = qExamples(sh).slice(0, 3);
       say(`${msg} Se for outro nome para algo que está na planilha, cadastre no dicionário e pergunte de novo.<div class="q-acts"><button type="button" class="btn ghost" data-act="dicio">📖 Abrir o dicionário</button>${ex.map(x => `<button type="button" class="btn ghost" data-run="${esc(x)}">${esc(x)}</button>`).join("")}</div>`, "bot", "err");
       return true;
     }
+    lastQ = { sh, q: { ...q, filters: q.filters.map(f => ({ ...f })) }, t: Date.now() }; // para "e em setembro?"
     if (!q.range && painelRange(sh)) { q.range = painelRange(sh); q.painelPeriod = true; }
     const rows = qRows(q), id = "q" + ++qSeq, all = filteredRows(sh).length;
     qCache.set(id, q); q.rows = rows;
@@ -327,6 +331,12 @@
         const [k, v] = list[0], ties = list.filter(x => x[1] === v).map(x => x[0]);
         top = `${ties.length > 1 ? `Empate: <b>${ties.slice(0, 5).map(esc).join(", ")}</b>` : `<b>${esc(k)}</b>`}, com <b>${qFmt(q, v)}</b>${q.agg === "count" ? ` ${cl}` : ""}${sumLike ? qPct(v, total) : ""}.`;
       } else top = `${qWhat(q).replace(/^./, s => s.toUpperCase())} por ${q.byMonth ? "mês" : esc(q.sh.columns[q.group].toLowerCase())}${sumLike ? ` · total ${qFmt(q, total)}` : ""}:`;
+      if (q.byMonth && !q.rank && list.length >= 3) {
+        const P = periodInfo(sh), lastK = list[list.length - 1], prev = list.slice(-4, -1), med = prev.reduce((s, x) => s + x[1], 0) / prev.length;
+        const partial = P && P.keys.find(k => k.key === lastK[0])?.order === curOrder();
+        const d = med ? Math.round((lastK[1] - med) / med * 1000) / 10 : null;
+        top += `<div class="q-crit">Tendência: ${esc(lastK[0])}${partial ? " (mês em andamento)" : ""} com ${qFmt(q, lastK[1])}, contra média de ${qFmt(q, med)} nos ${prev.length} meses anteriores${d != null ? ` (${d > 0 ? "▲" : d < 0 ? "▼" : "="} ${nfNum.format(Math.abs(d))}%)` : ""}.</div>`;
+      }
       say(`${top}${qTable(head, body, [1])}${list.length > lim ? `<small>e mais ${list.length - lim}.</small>` : ""}${critHtml}${qButtons(q, id, rows)}`);
       return true;
     }
@@ -358,6 +368,19 @@
     const q = qCache.get(id);
     if (!q || !state.sheets.includes(q.sh)) return say("Essa resposta é antiga. Faça a pergunta de novo para eu recalcular.");
     const { sh } = q, rows = qRows(q);
+    if (a === "excel") {
+      if (!window.XLSX) return say("A biblioteca de Excel não carregou.", "bot", "err");
+      const ws = XLSX.utils.aoa_to_sheet([sh.columns, ...qSortList(q, rows).map(r => sh.columns.map((_, c) => cellValue(sh, r, c).v))]);
+      ws["!cols"] = sh.columns.map(() => ({ wch: 16 }));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Consulta");
+      return saveFile(`${(sh.name.replace(/[^\w\-À-ú ]/g, "").trim() || "planilha")} - consulta.xlsx`, new Blob([XLSX.write(wb, { type: "array", bookType: "xlsx" })]));
+    }
+    if (a === "filtrar") {
+      clearFilters(); q.filters.forEach(f => setFilter(sh, f.c, sh.rows.map(r => r[f.c]).find(v => norm(v) === norm(f.v[0])) || f.v[0]));
+      if (q.range && q.range !== "last") { state.filter.from = q.range.from; state.filter.to = q.range.to; }
+      goto(state.view === "planilhas" ? "planilhas" : "painel");
+      return say(`Painel filtrado: <b>${esc(filterLabel(sh))}</b> (${nfNum.format(filteredRowsP(sh).length)} linhas). Para tirar: ${code("limpar filtros")}.`);
+    }
     if (a === "linhas") return say(`Linhas consideradas (${nfNum.format(rows.length)}):${qRowsTable(q, qSortList(q, rows), 20)}${rows.length > 20 ? `<small>Mostrando 20. Para ver todas, filtre a planilha.</small>` : ""}`);
     const where = qWhere(q) || null, agg = q.agg === "count" || !q.vcols.length ? "count" : q.agg;
     if (a === "grafico") {
@@ -404,5 +427,9 @@
     const venc = qDates(sh).find(c => /venc|fim|termino|validade|proxim/.test(norm(sh.columns[c])));
     if (venc != null) out.push(`quais vencem nos próximos 3 meses?`);
     if (P && status != null) out.push(`quantas ${cl} por mês?`);
-    return [...new Set(out)].slice(0, 5);
+    const C = raDetect(sh);
+    if (!DEMO && C.tipo != null && C.abertura != null && P) { const ks = P.keys.filter(k => k.order < 1e6); const k = ks.length > 1 && ks[ks.length - 1].order >= TODAY.getFullYear() * 12 + TODAY.getMonth() ? ks[ks.length - 2] : ks[ks.length - 1]; if (k) out.unshift(`indicadores de ${MES_FULL[k.order % 12].replace("marco", "março")}`); }
+    if (C.abertura != null && C.fechamento != null && place != null) out.push(`tempo médio de reparo por ${lower(sh.columns[place])}`);
+    if (P && P.keys.length >= 2) { const k2 = P.keys.slice(-2).map(k => { const mm = MES_NOMES.indexOf(norm(k.key).slice(0, 3)); return mm >= 0 ? MES_FULL[mm].replace("marco", "março") : k.key; }); if (k2[0] !== k2[1]) out.push(`compare ${k2[0]} com ${k2[1]}`); }
+    return [...new Set(out)].slice(0, 7);
   }

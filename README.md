@@ -100,6 +100,17 @@ Sem nenhuma IA ligada (e sem internet), o assistente responde as perguntas mais 
 
 Cada resposta diz o que foi considerado ("Considerei: Tipo = Corretiva · mês Out/26") e traz botões para ver as linhas, criar o gráfico ou o cartão no painel. O menu de pedidos e as sugestões do chat trazem perguntas prontas feitas com os dados da planilha. Com uma IA ligada, as perguntas vão primeiro para a IA; as regras continuam como reserva.
 
+### Mais coisas sem IA
+
+- **Continuar a pergunta**: depois de uma resposta, "e em setembro?", "e na UTI?", "e as preventivas?", "e por setor?", "e o custo?" reaproveitam a pergunta anterior (por 30 minutos).
+- **Comparar meses**: "compare setembro com outubro" (total e tabela por tipo de serviço, com variação), "compare as corretivas de setembro e outubro por setor".
+- **Evolução**: "evolução das corretivas" mostra mês a mês e a tendência do último mês contra a média dos três anteriores.
+- **Indicadores da engenharia clínica**: "indicadores de outubro", "SLA das corretivas em outubro", "taxa de preventivas" — os mesmos cálculos do relatório, com meta, mês anterior e status; para um ou dois indicadores, lista o que ficou pendente ou fora do prazo. O botão **Preencher o relatório** leva os números para o relatório.
+- **Tempo médio entre datas**: "tempo médio de reparo por setor" (abertura → fechamento), "tempo médio de atendimento em outubro" (abertura → atendimento), com mediana, maior e os mais demorados.
+- **Relatório pelo chat**: "preencher relatório de outubro".
+- **Das respostas**: botões **Baixar em Excel** (as linhas da resposta) e **Filtrar o painel** (aplica os mesmos filtros na barra).
+- **Vários pedidos**: "gráfico de O.S. por setor e depois filtrar outubro" faz um de cada vez.
+
 ### Dicionário de palavras
 
 O assistente já vem sabendo outros nomes usados na engenharia clínica: conserto, reparo, defeito, quebra = corretiva; revisão = preventiva; aferição = calibração; CTI = UTI; PS, pronto-socorro = emergência; central de material = CME; concluída, finalizada = fechada; esperando peça = aguardando peça; terceirizado = externo; respirador = ventilador pulmonar; ECG = eletrocardiógrafo...
