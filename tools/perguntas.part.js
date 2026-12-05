@@ -280,17 +280,18 @@
   }
   function qButtons(q, id, rows) {
     const b = [], where = qWhere(q), P = periodInfo(q.sh);
-    if (rows.length && q.mode !== "list") b.push(["linhas", `Ver as ${rows.length > 20 ? "primeiras 20 " : ""}linhas`]);
-    if (q.mode !== "list" && where !== false && (q.group != null || P) && q.vcols.length <= 2) b.push(["grafico", q.group != null ? "Criar gráfico" : "Gráfico por mês"]);
-    if (where !== false && q.mode === "scalar" && q.vcols.length <= 1) b.push(["cartao", "Criar cartão"]);
-    if (q.sh.id === state.activeSheet && q.filters.length && q.filters.every(f => f.op === "in" && f.v.length === 1) && q.range !== "last") b.push(["filtrar", "Filtrar o painel"]);
-    if (rows.length) b.push(["excel", "Baixar em Excel"]);
-    return b.length ? `<div class="q-acts">${b.map(([a, l]) => `<button type="button" class="btn ghost" data-q="${id}" data-qa="${a}">${esc(l)}</button>`).join("")}</div>` : "";
+    if (rows.length && q.mode !== "list") b.push(["linhas", "Ver linhas"]);
+    if (q.mode !== "list" && where !== false && (q.group != null || P) && q.vcols.length <= 2) b.push(["grafico", q.group != null ? "Gráfico" : "Gráfico por mês"]);
+    if (where !== false && q.mode === "scalar" && q.vcols.length <= 1) b.push(["cartao", "Cartão"]);
+    if (q.sh.id === state.activeSheet && q.filters.length && q.filters.every(f => f.op === "in") && q.range !== "last") b.push(["filtrar", "Filtrar painel"]);
+    if (rows.length) b.push(["excel", "Excel"]);
+    // Ações discretas, numa linha só (o chat fica limpo)
+    return b.length ? `<div class="q-acts">${b.map(([a, l]) => `<button type="button" class="linkbtn" data-q="${id}" data-qa="${a}">${esc(l)}</button>`).join("")}</div>` : "";
   }
   function qCrit(q) {
     const c = q.filters.map(f => f.txt);
     if (q.range) c.push(q.range === "last" ? `último mês${q.rangeKeys?.[0] ? ` (${q.rangeKeys[0].key})` : ""}` : q.range.from === q.range.to ? `mês ${q.range.from}` : `${q.range.from} a ${q.range.to}`);
-    if (filterConds(q.sh).length || state.filter.q) c.push(`filtro do painel: ${[...filterConds(q.sh).map(([k, v]) => `${q.sh.columns[k]}: ${v}`), state.filter.q ? `“${state.filter.q}”` : ""].filter(Boolean).join(" · ")}`);
+    if (filterConds(q.sh).length || state.filter.q) c.push(`filtro do painel: ${[...filterConds(q.sh).map(([k, v]) => `${q.sh.columns[k]}: ${v.join(" ou ")}`), state.filter.q ? `“${state.filter.q}”` : ""].filter(Boolean).join(" · ")}`);
     if (q.painelPeriod && q.range) c[q.filters.length] += " (período do painel)";
     dictUsed.forEach(t => c.push(`“${t.de}” = ${t.para} (dicionário)`));
     return c;
@@ -304,8 +305,7 @@
     const unk = pre ? [] : qUnknown(sh, raw);
     if (unk.length) {
       const msg = `Não sei o que ${unk.length > 1 ? "são" : "é"} ${unk.map(w => `<b>${esc(w)}</b>`).join(", ")} em <b>${esc(sh.name)}</b>.`;
-      const ex = qExamples(sh).slice(0, 3);
-      say(`${msg} Se for outro nome para algo que está na planilha, cadastre no dicionário e pergunte de novo.<div class="q-acts"><button type="button" class="btn ghost" data-act="dicio">📖 Abrir o dicionário</button>${ex.map(x => `<button type="button" class="btn ghost" data-run="${esc(x)}">${esc(x)}</button>`).join("")}</div>`, "bot", "err");
+      say(`${msg} Se for outro nome para algo da planilha, <button type="button" class="linkbtn" data-act="dicio">cadastre no dicionário</button>.`, "bot", "err");
       return true;
     }
     lastQ = { sh, q: { ...q, filters: q.filters.map(f => ({ ...f })) }, t: Date.now() }; // para "e em setembro?"
@@ -376,7 +376,7 @@
       return saveFile(`${(sh.name.replace(/[^\w\-À-ú ]/g, "").trim() || "planilha")} - consulta.xlsx`, new Blob([XLSX.write(wb, { type: "array", bookType: "xlsx" })]));
     }
     if (a === "filtrar") {
-      clearFilters(); q.filters.forEach(f => setFilter(sh, f.c, sh.rows.map(r => r[f.c]).find(v => norm(v) === norm(f.v[0])) || f.v[0]));
+      clearFilters(); q.filters.forEach(f => setFilter(sh, f.c, f.v.map(x => sh.rows.map(r => r[f.c]).find(v => norm(v) === norm(x)) || x)));
       if (q.range && q.range !== "last") { state.filter.from = q.range.from; state.filter.to = q.range.to; }
       goto(state.view === "planilhas" ? "planilhas" : "painel");
       return say(`Painel filtrado: <b>${esc(filterLabel(sh))}</b> (${nfNum.format(filteredRowsP(sh).length)} linhas). Para tirar: ${code("limpar filtros")}.`);

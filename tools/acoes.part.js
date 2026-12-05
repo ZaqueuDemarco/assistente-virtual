@@ -144,7 +144,7 @@
       if (list.length <= 2) { const L = o.pend || o.late || o.lista; if (L?.length) det.push(`<div class="q-crit">${esc(i.nome)}: ${esc((k === "indisp" ? L.slice(0, 8).map(([x, d]) => `${x} (${nfRa.format(Math.round(d * 10) / 10)} d)`) : L.slice(0, 8)).join("; "))}${L.length > 8 ? ` e mais ${L.length - 8}` : ""}</div>`); }
     }
     if (!rows.length) { say("Não encontrei esse indicador no relatório.", "bot", "err"); return true; }
-    say(`<b>Indicadores de ${esc(raMonthName(ym))}</b>${note} · planilha ${esc(osSheet.name)}${qTable(["Indicador", "Resultado", "Meta", "Mês anterior", ""], rows, [1, 2, 3])}${det.join("")}<div class="q-crit">Mesmas regras do relatório (prazo da corretiva ${esc(String(a.slaHoras))} h, reincidência em ${esc(String(a.reincDias))} dias).</div><div class="q-acts"><button type="button" class="btn ghost" data-run="preencher relatório de ${esc(raMonthName(ym))}">Preencher o relatório de ${esc(raMonthName(ym))}</button></div>`);
+    say(`<b>Indicadores de ${esc(raMonthName(ym))}</b>${note} · planilha ${esc(osSheet.name)}${qTable(["Indicador", "Resultado", "Meta", "Mês anterior", ""], rows, [1, 2, 3])}${det.join("")}<div class="q-crit">Mesmas regras do relatório (prazo da corretiva ${esc(String(a.slaHoras))} h, reincidência em ${esc(String(a.reincDias))} dias).</div><div class="q-acts"><button type="button" class="linkbtn" data-run="preencher relatório de ${esc(raMonthName(ym))}">Preencher o relatório de ${esc(raMonthName(ym))}</button></div>`);
     return true;
   }
 

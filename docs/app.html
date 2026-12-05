@@ -148,21 +148,51 @@
 
   /* ---------- Filters ---------- */
   .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .fbar { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); margin-bottom: 4px; }
+  .fbar { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); margin-bottom: 4px; }
   .fbar-min { padding: 8px 14px; }
+  .fbar-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .fbar-toggle { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--text); font: inherit; font-weight: 600; font-size: 14px; padding: 0; cursor: default; }
+  .fbar-toggle svg { width: 16px; height: 16px; color: var(--muted); }
+  .fcount { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11.5px; }
+  .fbar-total { color: var(--muted); font-size: 12.5px; } .fbar-total b { color: var(--text); }
+  .fbar-head .linkbtn, .fbar .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-size: 12.5px; cursor: pointer; }
+  .fbar-head .linkbtn { margin-left: auto; }
+  .fbar-body { display: flex; flex-direction: column; gap: 10px; }
+  .flbl { display: block; color: var(--muted); font-size: 11.5px; margin-bottom: 3px; }
+  .fper-row { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; } .fper-row .flbl { margin: 0; }
+  .fpresets { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fpre { border: 1px solid var(--border-strong); background: transparent; color: var(--text-2); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .fpre[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  .fper { display: flex; gap: 6px; align-items: center; } .fper i { color: var(--muted); font-style: normal; font-size: 12px; } .fper .ctl { width: auto; padding-top: 5px; padding-bottom: 5px; }
   .fbar-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
-  .fsel { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 0 1 190px; }
-  .fsel > span { color: var(--muted); font-size: 11.5px; letter-spacing: .02em; }
-  .fsel .ctl { width: 100%; min-width: 0; }
-  .fsel.on .ctl { border-color: var(--accent); background: var(--accent-soft); }
-  .fper { display: flex; gap: 6px; align-items: center; } .fper i { color: var(--muted); font-style: normal; font-size: 12px; }
-  .fper .ctl { width: auto; flex: 1 1 0; }
-  .fsel:first-child:has(.fper) { flex-basis: 260px; }
-  .fsearch { flex: 1 1 180px; }
+  .fdd { position: relative; flex: 0 1 180px; min-width: 0; }
+  .fdd-btn.ctl { background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); font: inherit; font-size: 13.5px; padding: 8px 10px; min-height: 38px; border-radius: 8px; }
+  .fdd-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left; cursor: pointer; }
+  .fdd-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fdd-btn svg { width: 14px; height: 14px; flex: none; color: var(--muted); }
+  .fdd.on .fdd-btn { border-color: var(--accent); background: var(--accent-soft); }
+  .fpop { display: none; position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; width: 290px; max-width: calc(100vw - 40px); background: var(--raised); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.35); padding: 8px; flex-direction: column; gap: 6px; }
+  .fdd.open .fpop { display: flex; }
+  .fpop-list { max-height: 260px; overflow: auto; display: flex; flex-direction: column; }
+  .fopt { display: flex; align-items: center; gap: 8px; padding: 6px 6px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .fopt:hover { background: var(--hover); } .fopt span { flex: 1; min-width: 0; } .fopt small { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .fopt.zero { opacity: .5; } .fopt[hidden] { display: none; } .fopt input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .fpop-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px solid var(--border); }
+  .fpop-foot .btn { padding: 4px 14px; }
+  .fsearch { flex: 1 1 200px; } .fsearch .ctl { width: 100%; }
+  .fmore { align-self: flex-start; }
+  .fchips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 12.5px; color: var(--text-2); max-width: 100%; }
+  .fchip b { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+  .fchip button { border: 0; background: none; color: var(--text-2); font-size: 15px; line-height: 1; width: 20px; height: 20px; border-radius: 50%; cursor: pointer; }
+  .fchip button:hover { background: rgba(255,255,255,.12); color: var(--text); }
   .fbar-info { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; }
-  .fbar-info b { color: var(--text); }
-  .fbar-info .btn { padding: 3px 10px; font-size: 12px; }
-  @media (max-width: 640px) { .fsel { flex: 1 1 calc(50% - 10px); } .fsel:first-child:has(.fper), .fsearch { flex-basis: 100%; } }
+  .fbar-info b { color: var(--text); } .fbar-info .btn { padding: 3px 10px; font-size: 12px; }
+  @media (max-width: 640px) {
+    .fbar-toggle { cursor: pointer; } .fbar-body { display: none; } .fbar.open .fbar-body { display: flex; }
+    .fbar-head .linkbtn { margin-left: 0; } .fbar-total { flex: 1; text-align: right; }
+    .fdd { flex: 1 1 calc(50% - 10px); } .fsearch { flex-basis: 100%; }
+    .fpop { width: min(290px, calc(100vw - 48px)); } .fdd:nth-child(even) .fpop { left: auto; right: 0; }
+  }
   .filters label { color: var(--muted); font-size: 12px; }
   .chip {
     display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
@@ -331,7 +361,9 @@
   .msg .qt th { color: var(--wa-meta); font-weight: 600; }
   .msg .qt .n { text-align: right; font-variant-numeric: tabular-nums; }
   .msg .q-crit { color: var(--wa-meta); font-size: 12px; margin-top: 4px; }
-  .msg .q-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .msg .q-acts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 6px; }
+  .msg .linkbtn { background: none; border: 0; padding: 2px 0; color: #8fb8ff; font: inherit; font-size: 12.5px; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(143,184,255,.35); text-underline-offset: 3px; }
+  .msg .linkbtn:hover { color: #c3d9ff; text-decoration-color: currentColor; }
   .msg .q-acts .btn { padding: 5px 12px; font-size: 12.5px; border-radius: 999px; border: 1px solid rgba(91,157,255,.45); background: rgba(91,157,255,.12); color: #b9d3ff; min-height: 0; }
   .msg .q-acts .btn:hover { background: rgba(91,157,255,.22); }
   .msg .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
@@ -395,6 +427,8 @@
   .menu-pick:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   .suggest { padding: 8px 12px; display: flex; gap: 6px; flex-wrap: wrap; background: var(--wa-bg); }
   .suggest:empty { display: none; }
+  .menu-btn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: var(--wa-meta); display: grid; place-items: center; cursor: pointer; }
+  .menu-btn:hover { color: var(--wa-text); background: rgba(255,255,255,.06); } .menu-btn svg { width: 20px; height: 20px; }
   .suggest button {
     background: var(--wa-in); border: 1px solid rgba(91,157,255,.35); border-radius: 999px;
     padding: 5px 12px; font-size: 12.5px; cursor: pointer; color: #a9c8ff;
@@ -817,6 +851,7 @@
     <div class="cmd">
       <div class="ac" id="ac" role="listbox" hidden></div>
       <form id="cmdForm" autocomplete="off">
+        <button class="menu-btn" type="button" data-run="menu" aria-label="Menu de pedidos" title="Menu de pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
         <input id="cmdInput" placeholder="Mensagem" aria-label="Mensagem para o assistente">
         <button class="send" type="submit" aria-label="Enviar" title="Enviar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z"/></svg></button>
       </form>
@@ -1558,19 +1593,20 @@
   /* Filtros do painel: valores de várias colunas (todas precisam valer), busca por texto e período.
      state.filter = { col, val (filtro antigo, continua valendo), more: {coluna: valor}, from, to (meses), q (busca) }
      O período não corta as linhas aqui: vira o período dos cartões e gráficos (assim a comparação com o mês anterior continua funcionando). */
-  function filterConds(sh) {
+  // Cada condição: [coluna, [valores]] (a linha vale se tiver QUALQUER um dos valores; colunas diferentes se somam)
+  function filterConds(sh, except) {
     const f = state.filter, out = [];
     if (!sh || sh.id !== state.activeSheet) return out;
-    if (f.val && f.col != null && f.col < sh.columns.length) out.push([f.col, f.val]);
-    Object.entries(f.more || {}).forEach(([c, v]) => { c = +c; if (v && c < sh.columns.length && !(c === f.col && f.val)) out.push([c, v]); });
+    if (f.val && f.col != null && f.col < sh.columns.length && f.col !== except) out.push([f.col, [f.val]]);
+    Object.entries(f.more || {}).forEach(([c, v]) => { c = +c; const vs = [].concat(v || []).filter(Boolean); if (vs.length && c < sh.columns.length && c !== except && !(c === f.col && f.val)) out.push([c, vs]); });
     return out;
   }
-  function filteredRows(sh) {
+  function filteredRows(sh, except) {
     const all = sh.rows.map((_, i) => i), f = state.filter;
     if (sh.id !== state.activeSheet) return all;
-    const conds = filterConds(sh), q = norm(f.q || "");
+    const conds = filterConds(sh, except).map(([c, vs]) => [c, new Set(vs.map(norm))]), q = norm(f.q || "");
     if (!conds.length && !q) return all;
-    return all.filter(r => conds.every(([c, v]) => norm(sh.rows[r][c]) === norm(v)) && (!q || sh.rows[r].some(v => norm(v).includes(q))));
+    return all.filter(r => conds.every(([c, set]) => set.has(norm(sh.rows[r][c]))) && (!q || sh.rows[r].some(v => norm(v).includes(q))));
   }
   // Período escolhido no painel -> {from, to} (chaves de mês da planilha) ou null
   function painelRange(sh) {
@@ -1584,19 +1620,24 @@
   }
   const withPeriod = (sh, x) => { const pr = painelRange(sh); return pr && !x.range && x.kind !== "tasks" ? { ...x, range: pr } : x; };
   // Linhas que aparecem na planilha: filtros + período
-  function filteredRowsP(sh) { const rows = filteredRows(sh), pr = painelRange(sh); if (!pr) return rows; const set = cardPeriodSet(sh, { range: pr }, rows); return set ? inSet(sh, rows, set) : rows; }
+  function filteredRowsP(sh, except) { const rows = filteredRows(sh, except), pr = painelRange(sh); if (!pr) return rows; const set = cardPeriodSet(sh, { range: pr }, rows); return set ? inSet(sh, rows, set) : rows; }
   const filterOn = sh => filterConds(sh).length > 0 || !!state.filter.q || !!painelRange(sh);
   function filterLabel(sh) {
-    const pr = painelRange(sh), parts = filterConds(sh).map(([c, v]) => `${sh.columns[c]}: ${v}`);
+    const pr = painelRange(sh), parts = filterConds(sh).map(([c, v]) => `${sh.columns[c]}: ${v.join(" ou ")}`);
     if (pr) parts.push(pr.from === pr.to ? pr.from : `${pr.from} a ${pr.to}`);
     if (state.filter.q) parts.push(`“${state.filter.q}”`);
     return parts.join(" · ");
   }
+  // v: um valor, uma lista de valores ou vazio (tira o filtro da coluna)
   function setFilter(sh, c, v) {
     const f = state.filter; f.more = f.more || {};
-    if (c === f.col) { f.val = v || ""; delete f.more[c]; }
-    else if (!f.val) { f.col = c; f.val = v || ""; delete f.more[c]; }
-    else if (v) f.more[c] = v; else delete f.more[c];
+    if (c === f.col && f.val) f.val = "";
+    const vs = [].concat(v || []).filter(Boolean);
+    if (vs.length) f.more[c] = [...new Set(vs)]; else delete f.more[c];
+  }
+  function toggleFilterVal(sh, c, v, on) {
+    const cur = (filterConds(sh).find(x => x[0] === c) || [c, []])[1];
+    setFilter(sh, c, on ? [...cur, v] : cur.filter(x => x !== v));
   }
   function clearFilters() { const f = state.filter; f.val = ""; f.more = {}; f.from = ""; f.to = ""; f.q = ""; }
   // Colunas que viram listas de filtro: categorias com poucos valores, as mais úteis primeiro
@@ -1608,27 +1649,66 @@
       return sh.columns.map((_, c) => c).filter(c => !nums.includes(c) && !isDateCol(sh, c) && (!P || c !== P.col || !isDateCol(sh, c)) && !isIdCol(sh, c) && uniq(c) >= 2 && uniq(c) <= 300 && uniq(c) < sh.rows.length * 0.9).sort((a, b) => score(a) - score(b));
     });
   }
-  let moreFilters = false;
+  let moreFilters = false, fbarOpen = false, fOpenCol = null, fQTimer = 0;
+  document.addEventListener("input", e => {
+    const t = e.target;
+    if (t.id === "fQ") { // procura enquanto digita, sem perder o cursor
+      clearTimeout(fQTimer);
+      fQTimer = setTimeout(() => { if (state.filter.q === t.value.trim()) return; state.filter.q = t.value.trim(); const pos = t.selectionStart; render(); const i = $("#fQ"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch {} } }, 350);
+    }
+    if (t.dataset.fpopq != null) { const q = norm(t.value); t.closest(".fpop").querySelectorAll(".fopt").forEach(o => { o.hidden = !!q && !o.dataset.fv.includes(q); }); }
+  });
+  document.addEventListener("click", e => { if (fOpenCol != null && !e.target.closest(".fdd")) { fOpenCol = null; document.querySelectorAll(".fdd.open").forEach(d => d.classList.remove("open")); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && fOpenCol != null) { fOpenCol = null; document.querySelectorAll(".fdd.open").forEach(d => d.classList.remove("open")); } });
+  // Atalhos de período a partir dos meses que existem na planilha
+  function periodPresets(sh) {
+    const P = periodInfo(sh); if (!P) return [];
+    const ks = P.keys.filter(k => k.order < 1e6), n = ks.length; if (!n) return [];
+    const yr = Math.floor(ks[n - 1].order / 12), ano = ks.filter(k => Math.floor(k.order / 12) === yr);
+    return [["Tudo", "", ""], ["Último mês", ks[n - 1].key, ks[n - 1].key], ...(n >= 3 ? [["Últimos 3 meses", ks[n - 3].key, ks[n - 1].key]] : []), ...(ano.length > 1 && ano.length < n ? [[`Ano de ${yr}`, ano[0].key, ano[ano.length - 1].key]] : [])];
+  }
   function filterBar(sh) {
     // Com IA ligada, filtra-se pelo chat: a barra só aparece sem IA (modo offline, versão offline ou IA desligada).
     if (aiOn()) return filterOn(sh) ? `<div class="fbar fbar-min"><div class="fbar-info"><span>Filtrado: <b>${nfNum.format(filteredRowsP(sh).length)}</b> de ${nfNum.format(sh.rows.length)} linhas · ${esc(filterLabel(sh))}</span><button type="button" class="btn ghost" data-act="clearFilters">Limpar filtros</button></div></div>` : "";
-    const f = state.filter, P = periodInfo(sh), cols = filterCols(sh), main = moreFilters ? cols : cols.slice(0, 4);
-    const cur = new Map(filterConds(sh));
-    const counts = c => { const m = new Map(); sh.rows.forEach(r => { const v = String(r[c] ?? "").trim(); if (v) m.set(v, (m.get(v) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR")); };
-    const sel = c => { const v = cur.get(c) || ""; const opts = counts(c); return `<label class="fsel${v ? " on" : ""}"><span>${esc(sh.columns[c])}</span><select class="ctl" data-fcol="${c}"><option value="">Todos</option>${opts.map(([x, n]) => `<option value="${esc(x)}" ${x === v ? "selected" : ""}>${esc(x)} (${nfNum.format(n)})</option>`).join("")}</select></label>`; };
+    const f = state.filter, P = periodInfo(sh), cols = filterCols(sh), conds = new Map(filterConds(sh));
+    const main = cols.slice(0, 4), extra = cols.slice(4), shown = moreFilters ? cols : [...main, ...extra.filter(c => conds.has(c))];
+    // Quantidade de cada valor considerando os OUTROS filtros (o que sobraria escolhendo esse valor)
+    const facet = c => { const m = new Map(); filteredRowsP(sh, c).forEach(r => { const v = String(sh.rows[r][c] ?? "").trim(); if (v) m.set(v, (m.get(v) || 0) + 1); }); const all = new Set(sh.rows.map(r => String(r[c] ?? "").trim()).filter(Boolean)); all.forEach(v => m.has(v) || m.set(v, 0)); return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR")); };
+    const dd = c => {
+      const sel = conds.get(c) || [], vals = facet(c), on = new Set(sel);
+      const txt = !sel.length ? "Todos" : sel.length === 1 ? sel[0] : `${sel.length} selecionados`;
+      return `<div class="fdd${sel.length ? " on" : ""}${fOpenCol === c ? " open" : ""}" data-fdd="${c}">
+        <span class="flbl">${esc(sh.columns[c])}</span>
+        <button type="button" class="fdd-btn ctl" data-fopen="${c}" aria-expanded="${fOpenCol === c}" title="${esc(sel.join(", "))}"><span>${esc(txt)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="fpop" role="dialog" aria-label="Filtrar ${esc(sh.columns[c])}">
+          ${vals.length > 8 ? `<input class="ctl fpop-q" type="search" placeholder="Procurar em ${esc(sh.columns[c].toLowerCase())}…" data-fpopq="${c}" autocomplete="off">` : ""}
+          <div class="fpop-list">${vals.map(([v, n]) => `<label class="fopt${n ? "" : " zero"}" data-fv="${esc(norm(v))}"><input type="checkbox" data-fchk="${c}" value="${esc(v)}" ${on.has(v) ? "checked" : ""}><span>${esc(v)}</span><small>${nfNum.format(n)}</small></label>`).join("")}</div>
+          <div class="fpop-foot">${sel.length ? `<button type="button" class="linkbtn" data-fclear="${c}">Limpar ${esc(sh.columns[c].toLowerCase())}</button>` : "<span></span>"}<button type="button" class="btn" data-fopen="">Pronto</button></div>
+        </div></div>`;
+    };
     const pr = painelRange(sh), keys = P ? P.keys : [];
-    const msel = (id, val, lbl) => `<select class="ctl" id="${id}" aria-label="${lbl}"><option value="">${id === "fFrom" ? "Desde o início" : "Até o fim"}</option>${keys.map(k => `<option value="${esc(k.key)}" ${k.key === val ? "selected" : ""}>${esc(k.key)}</option>`).join("")}</select>`;
-    const total = filteredRowsP(sh).length;
-    return `<div class="fbar" role="search" aria-label="Filtros">
-      <div class="fbar-row">
-        ${P ? `<label class="fsel${pr ? " on" : ""}"><span>Período</span><span class="fper">${msel("fFrom", pr ? (f.from ? pr.from : "") : "", "Mês inicial")}<i>até</i>${msel("fTo", pr ? (f.to ? pr.to : "") : "", "Mês final")}</span></label>` : ""}
-        ${main.map(sel).join("")}
-        <label class="fsel fsearch${f.q ? " on" : ""}"><span>Procurar</span><input class="ctl" id="fQ" type="search" placeholder="equipamento, nº, nome…" value="${esc(f.q || "")}" autocomplete="off"></label>
-        ${cols.length > 4 ? `<button type="button" class="btn ghost" data-act="moreFilters">${moreFilters ? "Menos filtros" : `Mais filtros (${cols.length - 4})`}</button>` : ""}
+    const presets = periodPresets(sh), isPreset = ([, a, b]) => (!a && !pr) || (pr && f.from && pr.from === a && pr.to === b);
+    const msel = (id, val, lbl) => `<select class="ctl" id="${id}" aria-label="${lbl}"><option value="">${id === "fFrom" ? "Início" : "Fim"}</option>${keys.map(k => `<option value="${esc(k.key)}" ${k.key === val ? "selected" : ""}>${esc(k.key)}</option>`).join("")}</select>`;
+    const total = filteredRowsP(sh).length, nOn = conds.size + (pr ? 1 : 0) + (f.q ? 1 : 0);
+    const chips = [...[...conds].map(([c, vs]) => `<span class="fchip">${esc(sh.columns[c])}: <b>${esc(vs.join(", "))}</b><button type="button" data-fclear="${c}" aria-label="Tirar filtro de ${esc(sh.columns[c])}">×</button></span>`),
+      ...(pr ? [`<span class="fchip">Período: <b>${esc(pr.from === pr.to ? pr.from : `${pr.from} a ${pr.to}`)}</b><button type="button" data-fper="" aria-label="Tirar período">×</button></span>`] : []),
+      ...(f.q ? [`<span class="fchip">Contém: <b>${esc(f.q)}</b><button type="button" data-fqclear="1" aria-label="Tirar busca">×</button></span>`] : [])];
+    return `<div class="fbar${fbarOpen ? " open" : ""}" role="search" aria-label="Filtros">
+      <div class="fbar-head"><button type="button" class="fbar-toggle" data-act="fbarToggle" aria-expanded="${fbarOpen}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filtros${nOn ? ` <b class="fcount">${nOn}</b>` : ""}</button>
+        <span class="fbar-total">Mostrando <b>${nfNum.format(total)}</b> de ${nfNum.format(sh.rows.length)} linhas</span>
+        ${nOn ? `<button type="button" class="linkbtn" data-act="clearFilters">Limpar tudo</button>` : ""}</div>
+      <div class="fbar-body">
+        ${P ? `<div class="fper-row"><span class="flbl">Período</span><div class="fpresets">${presets.map(p => `<button type="button" class="fpre" data-fpre="${esc(p[1])}|${esc(p[2])}" aria-pressed="${!!isPreset(p)}">${esc(p[0])}</button>`).join("")}</div><span class="fper">${msel("fFrom", pr ? pr.from : "", "Mês inicial")}<i>até</i>${msel("fTo", pr ? pr.to : "", "Mês final")}</span></div>` : ""}
+        <div class="fbar-row">
+          ${shown.map(dd).join("")}
+          <label class="fsearch"><span class="flbl">Contém o texto</span><input class="ctl" id="fQ" type="search" placeholder="equipamento, nº, tag, nome…" value="${esc(f.q || "")}" autocomplete="off"></label>
+        </div>
+        ${extra.length ? `<button type="button" class="linkbtn fmore" data-act="moreFilters">${moreFilters ? "Menos filtros" : `+ Mais filtros (${extra.length})`}</button>` : ""}
+        ${chips.length ? `<div class="fchips">${chips.join("")}</div>` : ""}
       </div>
-      <div class="fbar-info">${filterOn(sh) ? `<span>Mostrando <b>${nfNum.format(total)}</b> de ${nfNum.format(sh.rows.length)} linhas · ${esc(filterLabel(sh))}</span><button type="button" class="btn ghost" data-act="clearFilters">Limpar filtros</button>` : `<span>Mostrando todas as ${nfNum.format(sh.rows.length)} linhas. Escolha acima ou peça no chat, por exemplo “filtrar ${esc(cols[0] != null ? `${sh.columns[cols[0]].toLowerCase()} ${String(counts(cols[0])[0]?.[0] || "").toLowerCase()}` : "outubro")}”.</span>`}</div>
     </div>`;
   }
+
   function findCol(sh, name) {
     const n = norm(name).replace(/^(a|o|as|os|de|do|da)\s+/, "");
     if (!n) return -1;
@@ -1656,7 +1736,7 @@
   }
   /* Valores citados no pedido: "abertas x fechadas" são valores (Aberta, Fechada) da coluna Situação,
      não nomes de coluna. Compara por radical, ignorando plural e gênero. */
-  const sing = w => w.replace(/(oes|aes)$/, "ao").replace(/is$/, "l").replace(/(es|s)$/, "").replace(/[oae]$/, "");
+  const sing = w => w.length <= 3 ? w : w.replace(/(oes|aes)$/, "ao").replace(/is$/, "l").replace(/(es|s)$/, "").replace(/[oae]$/, "");
   const stemPhrase = s => norm(s).replace(/[^\w\s]/g, " ").split(/\s+/).filter(Boolean).map(sing).join(" ");
   function valuesIn(sh, text) {
     const t = ` ${stemPhrase(text)} `, hits = [], pc = periodCol(sh);
@@ -1667,9 +1747,9 @@
       const pos = v => t.indexOf(` ${stemPhrase(v)} `);
       let found = vals.filter(v => { const s = stemPhrase(v); return s.length >= 3 && pos(v) >= 0; }).sort((a, b) => pos(a) - pos(b)); // na ordem em que foram escritos
       // "corretivas" também acha "Manutenção Corretiva": palavra que aparece em poucos valores da coluna
-      if (!found.length && vals.length <= 60) {
-        const colW = new Set(sh.columns.flatMap(x => stemPhrase(x).split(" ")));
-        const words = t.trim().split(" ").filter(w => w.length >= 3 && !colW.has(w) && !Q_STOP.has(w));
+      if (vals.length <= 60) {
+        const colW = new Set(sh.columns.flatMap(x => stemPhrase(x).split(" "))), usedW = new Set(found.flatMap(v => stemPhrase(v).split(" ")));
+        const words = t.trim().split(" ").filter(w => w.length >= 3 && !colW.has(w) && !Q_STOP.has(w) && !usedW.has(w));
         for (const w of words) { const m = vals.filter(v => stemPhrase(v).split(" ").includes(w)); if (m.length && m.length <= 3 && m.length < vals.length) found.push(...m.filter(v => !found.includes(v))); }
       }
       if (found.length) hits.push({ col: c, vals: found });
@@ -1806,7 +1886,7 @@
   }
   function showMenu(sh) {
     if (!sh) return say(`Ainda não há planilhas. Digite ${code("importar dados")} ou arraste um arquivo para a página.`);
-    say(`📋 <b>O que você quer ver em ${esc(sh.name)}?</b> Escolha no menu e eu faço na hora.${menuHtml(sh)}<small style="display:block;margin-top:6px;color:var(--wa-meta)">O menu fica guardado aqui na conversa. Para abrir de novo, toque em <b>📋 Menu de pedidos</b> ou digite ${code("menu")}.</small>`);
+    say(`<b>O que você quer ver em ${esc(sh.name)}?</b>${menuHtml(sh)}`);
   }
   function chartExamples(sh) {
     if (!sh) return [];
@@ -1929,7 +2009,8 @@
     }
     const values = f.col != null ? [...new Set(sh.rows.map(r => r[f.col]).filter(Boolean))] : [];
     if (f.val && !values.includes(f.val)) f.val = "";
-    f.more = Object.fromEntries(Object.entries(f.more || {}).filter(([c, v]) => +c < sh.columns.length && sh.rows.some(r => r[+c] === v)));
+    // tira valores que não existem mais na planilha (ex.: depois de reimportar)
+    f.more = Object.fromEntries(Object.entries(f.more || {}).map(([c, v]) => { const have = +c < sh.columns.length ? new Set(sh.rows.map(r => String(r[+c] ?? "").trim())) : new Set(); return [c, [].concat(v || []).filter(x => have.has(x))]; }).filter(([, v]) => v.length));
     const myCharts = state.charts.filter(c => c.sheetId === sh.id);
     const isSample = isSampleSheet(sh);
     return `${demoBanner()}${sampleBanner()}${sheetTabs()}
@@ -1946,7 +2027,6 @@
           ${myCharts.length ? `<button class="btn ghost" data-run="limpar gráficos">Remover todos</button>` : ""}
         </div>
       </div>
-      <p class="hint-line">Peça com suas palavras no assistente, por exemplo ${chartExamples(sh).slice(0, 3).map(e => `<button class="ex-chip" data-suggest="${esc(e)}">${esc(e)}</button>`).join(" ")}</p>
       <div class="charts">
         ${myCharts.length ? myCharts.map(c => `
           <section class="panel chart-card">
@@ -3739,8 +3819,8 @@
       for (let k = w.length - 1; k >= 1 && !hit; k--) { const c = findCol(sh, w.slice(0, k).join(" ")), v = w.slice(k).join(" "); if (c >= 0 && hasVal(c, v)) hit = [c, v]; }
       if (!hit) { const c = sh.columns.findIndex((_, i) => hasVal(i, m[1].trim())); if (c >= 0) hit = [c, m[1].trim()]; }
       if (!hit) { // "filtrar corretivas da UTI": valores de uma ou mais colunas, por radical
-        const vh = valuesIn(sh, m[1]).filter(x => x.vals.length === 1);
-        if (vh.length) { vh.forEach(x => setFilter(sh, x.col, x.vals[0])); goto(state.view === "planilhas" ? "planilhas" : "painel"); return say(`Painel filtrado: <b>${esc(filterLabel(sh))}</b> (${nfNum.format(filteredRowsP(sh).length)} linhas). Para tirar: ${code("limpar filtros")}.`); }
+        const vh = valuesIn(sh, m[1]);
+        if (vh.length) { vh.forEach(x => setFilter(sh, x.col, x.vals)); goto(state.view === "planilhas" ? "planilhas" : "painel"); return say(`Painel filtrado: <b>${esc(filterLabel(sh))}</b> (${nfNum.format(filteredRowsP(sh).length)} linhas). Para tirar: ${code("limpar filtros")}.`); }
       }
       if (hit) m = [null, sh.columns[hit[0]], hit[1]];
       else return say(`Não entendi o filtro. Use assim: ${code(`filtrar ${sh.columns[0].toLowerCase()} = valor`)}.`, "bot", "err");
@@ -3864,8 +3944,7 @@
 
     if (!nested && await askAI(raw)) return;
     if (!nested && localAsk(raw, sh)) return;
-    const ex = qExamples(sh);
-    say(`Não entendi “${esc(raw)}”. ${ex.length ? `Experimente perguntar assim:<div class="q-acts">${ex.slice(0, 4).map(x => `<button type="button" class="btn ghost" data-run="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}Ou abra o ${code("menu")} de pedidos, ou digite ${code("ajuda")}.`, "bot", "err");
+    say(`Não entendi “${esc(raw)}”. <button type="button" class="linkbtn" data-run="menu">Ver o que posso fazer</button>`, "bot", "err");
   }
 
   /* =====================================================================
@@ -4150,17 +4229,18 @@
   }
   function qButtons(q, id, rows) {
     const b = [], where = qWhere(q), P = periodInfo(q.sh);
-    if (rows.length && q.mode !== "list") b.push(["linhas", `Ver as ${rows.length > 20 ? "primeiras 20 " : ""}linhas`]);
-    if (q.mode !== "list" && where !== false && (q.group != null || P) && q.vcols.length <= 2) b.push(["grafico", q.group != null ? "Criar gráfico" : "Gráfico por mês"]);
-    if (where !== false && q.mode === "scalar" && q.vcols.length <= 1) b.push(["cartao", "Criar cartão"]);
-    if (q.sh.id === state.activeSheet && q.filters.length && q.filters.every(f => f.op === "in" && f.v.length === 1) && q.range !== "last") b.push(["filtrar", "Filtrar o painel"]);
-    if (rows.length) b.push(["excel", "Baixar em Excel"]);
-    return b.length ? `<div class="q-acts">${b.map(([a, l]) => `<button type="button" class="btn ghost" data-q="${id}" data-qa="${a}">${esc(l)}</button>`).join("")}</div>` : "";
+    if (rows.length && q.mode !== "list") b.push(["linhas", "Ver linhas"]);
+    if (q.mode !== "list" && where !== false && (q.group != null || P) && q.vcols.length <= 2) b.push(["grafico", q.group != null ? "Gráfico" : "Gráfico por mês"]);
+    if (where !== false && q.mode === "scalar" && q.vcols.length <= 1) b.push(["cartao", "Cartão"]);
+    if (q.sh.id === state.activeSheet && q.filters.length && q.filters.every(f => f.op === "in") && q.range !== "last") b.push(["filtrar", "Filtrar painel"]);
+    if (rows.length) b.push(["excel", "Excel"]);
+    // Ações discretas, numa linha só (o chat fica limpo)
+    return b.length ? `<div class="q-acts">${b.map(([a, l]) => `<button type="button" class="linkbtn" data-q="${id}" data-qa="${a}">${esc(l)}</button>`).join("")}</div>` : "";
   }
   function qCrit(q) {
     const c = q.filters.map(f => f.txt);
     if (q.range) c.push(q.range === "last" ? `último mês${q.rangeKeys?.[0] ? ` (${q.rangeKeys[0].key})` : ""}` : q.range.from === q.range.to ? `mês ${q.range.from}` : `${q.range.from} a ${q.range.to}`);
-    if (filterConds(q.sh).length || state.filter.q) c.push(`filtro do painel: ${[...filterConds(q.sh).map(([k, v]) => `${q.sh.columns[k]}: ${v}`), state.filter.q ? `“${state.filter.q}”` : ""].filter(Boolean).join(" · ")}`);
+    if (filterConds(q.sh).length || state.filter.q) c.push(`filtro do painel: ${[...filterConds(q.sh).map(([k, v]) => `${q.sh.columns[k]}: ${v.join(" ou ")}`), state.filter.q ? `“${state.filter.q}”` : ""].filter(Boolean).join(" · ")}`);
     if (q.painelPeriod && q.range) c[q.filters.length] += " (período do painel)";
     dictUsed.forEach(t => c.push(`“${t.de}” = ${t.para} (dicionário)`));
     return c;
@@ -4174,8 +4254,7 @@
     const unk = pre ? [] : qUnknown(sh, raw);
     if (unk.length) {
       const msg = `Não sei o que ${unk.length > 1 ? "são" : "é"} ${unk.map(w => `<b>${esc(w)}</b>`).join(", ")} em <b>${esc(sh.name)}</b>.`;
-      const ex = qExamples(sh).slice(0, 3);
-      say(`${msg} Se for outro nome para algo que está na planilha, cadastre no dicionário e pergunte de novo.<div class="q-acts"><button type="button" class="btn ghost" data-act="dicio">📖 Abrir o dicionário</button>${ex.map(x => `<button type="button" class="btn ghost" data-run="${esc(x)}">${esc(x)}</button>`).join("")}</div>`, "bot", "err");
+      say(`${msg} Se for outro nome para algo da planilha, <button type="button" class="linkbtn" data-act="dicio">cadastre no dicionário</button>.`, "bot", "err");
       return true;
     }
     lastQ = { sh, q: { ...q, filters: q.filters.map(f => ({ ...f })) }, t: Date.now() }; // para "e em setembro?"
@@ -4246,7 +4325,7 @@
       return saveFile(`${(sh.name.replace(/[^\w\-À-ú ]/g, "").trim() || "planilha")} - consulta.xlsx`, new Blob([XLSX.write(wb, { type: "array", bookType: "xlsx" })]));
     }
     if (a === "filtrar") {
-      clearFilters(); q.filters.forEach(f => setFilter(sh, f.c, sh.rows.map(r => r[f.c]).find(v => norm(v) === norm(f.v[0])) || f.v[0]));
+      clearFilters(); q.filters.forEach(f => setFilter(sh, f.c, f.v.map(x => sh.rows.map(r => r[f.c]).find(v => norm(v) === norm(x)) || x)));
       if (q.range && q.range !== "last") { state.filter.from = q.range.from; state.filter.to = q.range.to; }
       goto(state.view === "planilhas" ? "planilhas" : "painel");
       return say(`Painel filtrado: <b>${esc(filterLabel(sh))}</b> (${nfNum.format(filteredRowsP(sh).length)} linhas). Para tirar: ${code("limpar filtros")}.`);
@@ -4545,7 +4624,7 @@
       if (list.length <= 2) { const L = o.pend || o.late || o.lista; if (L?.length) det.push(`<div class="q-crit">${esc(i.nome)}: ${esc((k === "indisp" ? L.slice(0, 8).map(([x, d]) => `${x} (${nfRa.format(Math.round(d * 10) / 10)} d)`) : L.slice(0, 8)).join("; "))}${L.length > 8 ? ` e mais ${L.length - 8}` : ""}</div>`); }
     }
     if (!rows.length) { say("Não encontrei esse indicador no relatório.", "bot", "err"); return true; }
-    say(`<b>Indicadores de ${esc(raMonthName(ym))}</b>${note} · planilha ${esc(osSheet.name)}${qTable(["Indicador", "Resultado", "Meta", "Mês anterior", ""], rows, [1, 2, 3])}${det.join("")}<div class="q-crit">Mesmas regras do relatório (prazo da corretiva ${esc(String(a.slaHoras))} h, reincidência em ${esc(String(a.reincDias))} dias).</div><div class="q-acts"><button type="button" class="btn ghost" data-run="preencher relatório de ${esc(raMonthName(ym))}">Preencher o relatório de ${esc(raMonthName(ym))}</button></div>`);
+    say(`<b>Indicadores de ${esc(raMonthName(ym))}</b>${note} · planilha ${esc(osSheet.name)}${qTable(["Indicador", "Resultado", "Meta", "Mês anterior", ""], rows, [1, 2, 3])}${det.join("")}<div class="q-crit">Mesmas regras do relatório (prazo da corretiva ${esc(String(a.slaHoras))} h, reincidência em ${esc(String(a.reincDias))} dias).</div><div class="q-acts"><button type="button" class="linkbtn" data-run="preencher relatório de ${esc(raMonthName(ym))}">Preencher o relatório de ${esc(raMonthName(ym))}</button></div>`);
     return true;
   }
 
@@ -5918,14 +5997,8 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     const moneyCols = sh.columns.filter((_, i) => sh.types[i] === "moeda");
     const numCols = sh.columns.filter((_, i) => sh.types[i] === "numero");
     const fixes = fixesTotal(res.st);
-    say(`${wasReplace ? "Organizei" : "Criei"} a planilha <b>${esc(sh.name)}</b> com ${sh.rows.length} linhas.<ul>
-      <li>Colunas: ${ident}.</li>
-      <li>${fixes} valor(es) corrigido(s)${res.dups ? `, ${res.dups} linha(s) duplicada(s) removida(s)` : ""}.</li>
-      <li>${moneyCols.length ? `Tratei como dinheiro (R$): ${moneyCols.map(c => code(c)).join(", ")}.` : "Nenhuma coluna foi tratada como dinheiro."}${numCols.length ? ` Números comuns (sem R$): ${numCols.map(c => code(c)).join(", ")}.` : ""} Se algo estiver errado, diga por exemplo ${code(`${(moneyCols[0] || numCols[0] || "coluna").toLowerCase()} ${moneyCols.length ? "não é custo" : "é custo"}`)} ou troque o tipo no cabeçalho da planilha.</li>
-      <li>${newCharts.length ? `Montei ${newCharts.length} gráfico(s) no painel: ${newCharts.map(c => esc(c.title.toLowerCase())).join("; ")}.` : "Não havia colunas numéricas ou categorias para gráficos automáticos."}</li>
-    </ul>${api ? `Conectada à API: para trazer dados novos, clique em <b>Atualizar</b> no painel ou digite ${code("atualizar")}${api.every ? ` (também atualizo sozinho a cada ${api.every >= 60 ? api.every / 60 + " hora(s)" : api.every + " min"} enquanto a página estiver aberta)` : ""}. ` : ""}Próximos passos: ${code("resumo")}${firstCat >= 0 ? `, ${code(`filtrar ${sh.columns[firstCat].toLowerCase()} = ${sh.rows.find(r => r[firstCat])?.[firstCat] || ""}`)}` : ""}${newCharts.length ? "" : `, ${code(`criar gráfico de registros por ${sh.columns[0].toLowerCase()}`)}`}.`);
+    say(`${wasReplace ? "Organizei" : "Criei"} a planilha <b>${esc(sh.name)}</b>: ${nfNum.format(sh.rows.length)} linhas, ${sh.columns.length} colunas${fixes ? `, ${fixes} valor(es) corrigido(s)` : ""}${res.dups ? `, ${res.dups} linha(s) repetida(s) removida(s)` : ""}.${newCharts.length ? ` Montei ${newCharts.length} gráfico(s) no painel.` : ""}${api ? ` Conectada à API: para trazer dados novos, toque em <b>Atualizar</b>.` : ""} Pergunte o que quiser sobre ela.`);
     renderSuggest();
-    if (!aiOn()) showMenu(sh); // sem pedidos livres: já mostra o que dá para pedir
   }
 
   // Exemplo propositalmente desorganizado para demonstrar a identificação.
@@ -6310,7 +6383,13 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (t.dataset.deltask) { state.tasks = state.tasks.filter(x => x.id !== t.dataset.deltask); render(); return; }
     if (t.dataset.act === "import") { openImport(); return; }
     if (t.dataset.act === "dicio") { openDicio(); return; }
-    if (t.dataset.act === "clearFilters") { clearFilters(); render(); return; }
+    if (t.dataset.act === "clearFilters") { clearFilters(); fOpenCol = null; render(); return; }
+    if (t.dataset.act === "fbarToggle") { fbarOpen = !fbarOpen; const b = t.closest(".fbar"); if (b) b.classList.toggle("open", fbarOpen); t.setAttribute("aria-expanded", fbarOpen); return; }
+    if (t.dataset.fopen != null) { const c = t.dataset.fopen === "" ? null : +t.dataset.fopen; fOpenCol = fOpenCol === c ? null : c; document.querySelectorAll(".fdd").forEach(d => { const o = +d.dataset.fdd === fOpenCol; d.classList.toggle("open", o); d.querySelector(".fdd-btn")?.setAttribute("aria-expanded", o); }); if (fOpenCol != null) setTimeout(() => document.querySelector(`.fdd.open .fpop-q`)?.focus(), 0); return; }
+    if (t.dataset.fclear != null) { setFilter(sheet(), +t.dataset.fclear, ""); render(); return; }
+    if (t.dataset.fper != null) { state.filter.from = ""; state.filter.to = ""; render(); return; }
+    if (t.dataset.fqclear) { state.filter.q = ""; render(); return; }
+    if (t.dataset.fpre != null) { const [a, b] = t.dataset.fpre.split("|"); state.filter.from = a; state.filter.to = b; render(); return; }
     if (t.dataset.act === "moreFilters") { moreFilters = !moreFilters; render(); return; }
     if (t.dataset.act === "present") { apStart(state.view === "relatorio" ? "relatorio" : "painel"); return; }
     if (t.dataset.act === "settings") { openCfg(); return; }
@@ -6336,9 +6415,9 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (t.closest?.(".ra")) { raInput(t); if (raChange(t)) return; }
     if (t.id === "sheetPick") { state.activeSheet = t.value; state.filter = { col: null, val: "" }; render(); }
     else if (t.id === "filterCol") { state.filter = { col: +t.value, val: "" }; render(); }
-    else if (t.dataset.fcol != null) { setFilter(sheet(), +t.dataset.fcol, t.value); render(); }
+    else if (t.dataset.fchk != null) { toggleFilterVal(sheet(), +t.dataset.fchk, t.value, t.checked); render(); }
     else if (t.id === "fFrom" || t.id === "fTo") { state.filter[t.id === "fFrom" ? "from" : "to"] = t.value; render(); }
-    else if (t.id === "fQ") { state.filter.q = t.value.trim(); render(); }
+    else if (t.id === "fQ") { if (state.filter.q !== t.value.trim()) { state.filter.q = t.value.trim(); render(); } }
     else if (t.dataset.task) { const x = state.tasks.find(x => x.id === t.dataset.task); x.done = t.checked; render(); }
     else if (t.dataset.settype) {
       const sh = sheet(), c = +t.dataset.settype;
@@ -6467,19 +6546,9 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
   $("#openAssist").addEventListener("click", () => { openAssist(); input.focus(); });
   $("#closeAssist").addEventListener("click", closeAssist);
 
-  function renderSuggest() {
-    const sh = sheet();
-    let list;
-    if (!state.sheets.length) list = ["importar dados", "ver dados de exemplo", "ajuda"];
-    else if (sh && !isSampleSheet(sh)) {
-      const cat = (sh.types || []).findIndex((t, i) => t === "categoria" && i !== sh.periodCol);
-      const num = numericCols(sh)[0];
-      list = [aiOn() ? null : "📋 Menu de pedidos", ...qExamples(sh).slice(0, aiOn() ? 1 : 2), ...chartExamples(sh).slice(0, 2), "resumo", hasSamples() ? "apagar exemplos" : null, "ajuda"].filter(Boolean);
-    } else list = ["apagar exemplos", "importar dados", "resumo", "criar gráfico de receita por categoria", "ajuda"];
-    $("#suggest").innerHTML = list.map(s => `<button type="button" data-suggest="${esc(s.startsWith("📋") ? "menu" : s)}">${esc(s)}</button>`).join("");
-  }
-  $("#suggest").innerHTML = ["importar dados", "resumo", "criar gráfico de receita por categoria", "maior lucro", "filtrar categoria = Serviços", "listar tarefas", "ajuda"]
-    .map(s => `<button type="button" data-suggest="${esc(s)}">${esc(s)}</button>`).join("");
+  // Chat limpo: sem fileira de sugestões. O menu de pedidos fica no botão ☰ ao lado da mensagem.
+  function renderSuggest() { const el = $("#suggest"); if (el) el.innerHTML = ""; }
+
 
   // Planilhas importadas por versões anteriores: a regra de dinheiro era frouxa ("total" já bastava).
   const fixedCols = [];

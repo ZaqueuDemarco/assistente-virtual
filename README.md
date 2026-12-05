@@ -81,12 +81,13 @@ Botão **Apresentar** no painel e no relatório (ou o comando `apresentar`): tel
 
 Sem IA disponível (modo offline, versão offline ou IA desligada), o painel e a planilha mostram uma barra de filtros que funciona sem chat. Com IA ligada a barra fica escondida e os filtros são pedidos no chat; se houver filtro ativo, aparece só a linha "Filtrado: … · Limpar filtros".
 
-- **Período**: mês inicial e final. Cartões e gráficos passam a mostrar esses meses, e a comparação com o mês anterior continua funcionando;
-- **uma lista por coluna** (Situação, Tipo, Setor, Equipamento...), com a quantidade de linhas de cada valor. Os filtros se somam: Corretiva + UTI Adulto + Out/26. **Mais filtros** mostra as demais colunas;
-- **Procurar**: mostra só as linhas que contêm o texto (equipamento, nº da O.S., tag, nome);
-- **Limpar filtros** volta a mostrar tudo.
+- **Período**: atalhos (Tudo, Último mês, Últimos 3 meses, Ano) ou mês inicial e final. Cartões e gráficos passam a mostrar esses meses, e a comparação com o mês anterior continua funcionando;
+- **uma lista por coluna** (Situação, Tipo, Setor, Equipamento...) com **várias escolhas** (ex.: UTI Adulto e CME). Cada valor mostra quantas linhas sobram considerando os outros filtros; listas longas têm busca. **Mais filtros** mostra as demais colunas;
+- **Contém o texto**: filtra enquanto você digita (equipamento, nº da O.S., tag, nome);
+- os filtros ativos aparecem como etiquetas com **×** para tirar um de cada vez, e **Limpar tudo** volta a mostrar tudo;
+- no celular, a barra fica recolhida no botão **Filtros** (com o número de filtros ativos).
 
-O mesmo pelo chat: `filtrar setor UTI`, `filtrar corretivas do CTI em outubro`, `filtrar de agosto a outubro`, `procurar bomba de infusão`, `limpar filtros`. As perguntas feitas no chat respeitam os filtros do painel e dizem isso em "Considerei".
+O mesmo pelo chat: `filtrar setor UTI`, `filtrar UTI e CME`, `filtrar corretivas do CTI em outubro`, `filtrar de agosto a outubro`, `procurar bomba de infusão`, `limpar filtros`. As perguntas feitas no chat respeitam os filtros do painel e dizem isso em "Considerei".
 
 ## Perguntas sem IA
 
