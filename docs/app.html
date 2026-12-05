@@ -409,14 +409,7 @@
   @keyframes coverFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .cover-art .bar { transform-box: fill-box; transform-origin: bottom; animation: coverRise .9s cubic-bezier(.2,.8,.2,1) both; }
   .cover-art .pop { animation: coverFade .6s ease both; }
-  .cover-in.cover-simple { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0; width: min(560px, 100%); }
-  .cover-simple .cover-mark { width: 64px; height: 64px; border-radius: 18px; font-size: 22px; }
-  .cover-simple h1 { font-size: clamp(30px, 6vw, 44px); margin: 18px 0 0; }
-  .cover-simple h1 .tag { font-size: 12px; vertical-align: middle; font-family: var(--sans); letter-spacing: 0; }
-  .cover-simple .cover-actions { justify-content: center; margin-top: 30px; }
-  .cover-simple .cover-actions .btn.primary { min-width: 180px; justify-content: center; }
-  .cover-simple .cover-sheets { margin-top: 22px; } .cover-simple .cover-sheets div { justify-content: center; }
-  .cover-simple .cover-foot { justify-content: center; margin-top: 34px; }
+  .cover-in.cover-noart { grid-template-columns: minmax(0, 1fr); width: min(700px, 100%); }
   @media (max-width: 860px) { .cover-in { grid-template-columns: minmax(0, 1fr); gap: 28px; } .cover-art { order: -1; max-width: 520px; width: 100%; justify-self: center; aspect-ratio: 6 / 4; } }
   @media (prefers-reduced-motion: reduce) { .cover, .cover-art .bar, .cover-art .pop { animation: none !important; transition: none !important; } }
   dialog.cfg { width: min(560px, calc(100vw - 32px)); }
@@ -6588,21 +6581,31 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
   /* ---------- Capa de abertura ----------
      Mostra o assistente, o estado (internet, IA, planilhas, backup) e atalhos. Não aparece em testes automáticos. */
 
-  // Capa enxuta: nome, Entrar e as planilhas salvas.
   function renderCover() {
-    const el = $("#cover");
-    el.innerHTML = `<div class="cover-in cover-simple">
-      <div class="cover-brand"><span class="cover-mark">AG</span></div>
-      <h1 id="coverTitle">Assistente de Gestão${DEMO ? ' <span class="tag">demonstração</span>' : ""}</h1>
-      <div class="cover-actions">
-        <button type="button" class="btn primary" data-cover="enter">Entrar</button>
-        ${state.sheets.length ? "" : `<button type="button" class="btn" data-cover="import">${ICONS.up}Importar planilha</button>`}
+    const el = $("#cover"), real = state.sheets.filter(s => !isSampleSheet(s)), e = aiEngine(), age = backupAge();
+    const chips = [
+      cfg.online ? (navigator.onLine === false ? `<span class="warn">🌐 Online · sem sinal agora</span>` : `<span>🌐 Online</span>`) : `<span>📴 Offline</span>`,
+      `<span>${e ? `✨ IA: ${e.kind === "sample" ? "Claude do link" : AI_PROVIDERS[e.id].short}` : "📋 IA desligada · menu de pedidos"}</span>`,
+      state.sheets.length ? `<span>${state.sheets.length} planilha(s) salva(s)</span>` : "",
+      real.length && !DEMO ? (age === null ? `<span class="warn">Nenhum backup ainda</span>` : `<span${age >= 7 ? ' class="warn"' : ""}>Último backup: ${age === 0 ? "hoje" : age === 1 ? "ontem" : `há ${age} dias`}</span>`) : "",
+    ].join("");
+    el.innerHTML = `<div class="cover-in cover-noart">
+      <div>
+        <div class="cover-brand"><span class="cover-mark">AG</span>Assistente de Gestão${DEMO ? ' <span class="tag" style="margin-left:6px">demonstração</span>' : ""}</div>
+        <h1 id="coverTitle">Suas planilhas viram <em>painel</em> numa conversa.</h1>
+        <p class="cover-lead">Importe o relatório do seu sistema, conecte uma API e peça o que quer ver: cartões, gráficos, filtros e respostas, do seu jeito.</p>
+        <div class="cover-status">${chips}</div>
+        <div class="cover-actions">
+          <button type="button" class="btn primary" data-cover="enter">${state.sheets.length ? "Entrar" : "Começar"}</button>
+          <button type="button" class="btn" data-cover="import">${ICONS.up}Importar planilha</button>
+          ${state.sheets.length ? "" : `<button type="button" class="btn ghost" data-cover="sample">Ver um exemplo</button>`}
+          <button type="button" class="btn ghost" data-cover="settings">⚙️ Configurações</button>
+        </div>
+        ${state.sheets.length ? `<div class="cover-sheets"><p>Abrir direto</p><div>${state.sheets.slice(0, 6).map(s => `<button type="button" data-cover="sheet" data-id="${esc(s.id)}">${ICONS.sheet}${esc(s.name)} <small>${nfNum.format(s.rows.length)}</small></button>`).join("")}</div></div>` : ""}
+        <div class="cover-foot"><label><input type="checkbox" id="coverShow" ${cfg.cover !== false ? "checked" : ""}> Mostrar esta tela ao abrir</label><span>Seus dados ficam neste aparelho.</span></div>
       </div>
-      ${state.sheets.length ? `<div class="cover-sheets"><div>${state.sheets.slice(0, 6).map(s => `<button type="button" data-cover="sheet" data-id="${esc(s.id)}">${ICONS.sheet}${esc(s.name)} <small>${nfNum.format(s.rows.length)}</small></button>`).join("")}</div></div>` : ""}
-      <div class="cover-foot"><label><input type="checkbox" id="coverShow" ${cfg.cover !== false ? "checked" : ""}> Mostrar ao abrir</label></div>
     </div>`;
   }
-
   function showCover() { if (navigator.webdriver && !window.__showCover) return; renderCover(); const el = $("#cover"); el.classList.remove("closing"); el.hidden = false; setTimeout(() => el.querySelector("[data-cover=enter]")?.focus(), 50); }
   function hideCover(then) {
     const el = $("#cover"); if (el.hidden) { then?.(); return; }
