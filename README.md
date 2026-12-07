@@ -6,6 +6,15 @@ Assistente virtual para gestão com planilhas editáveis, painéis (dashboards) 
 
 Abra o arquivo `index.html` no navegador. Não precisa instalar nada; os gráficos (Chart.js) e a exportação para Excel (SheetJS) são carregados de CDN.
 
+## Segurança
+
+- **Senha ou PIN** (⚙️ Configurações → Segurança): planilhas, relatório, conversa, tokens de API e chaves de IA passam a ficar **criptografados** no aparelho (AES-GCM 256, chave derivada da senha com PBKDF2-SHA256, 310 mil iterações). A senha não é guardada em lugar nenhum: sem ela, só dá para apagar tudo e restaurar um backup. O assistente **bloqueia sozinho** depois de 5, 10, 15, 30 ou 60 minutos parado (ou nunca); `bloquear` ou o botão 🔒 Bloquear trancam na hora.
+- **Backup com senha**: ao fazer backup, escolha **Baixar com senha** (arquivo criptografado; a senha é pedida ao restaurar) ou **Baixar sem senha**.
+- **Cópia na nuvem do Claude** (só no link do Claude): pode ser desligada em Configurações → Segurança (a cópia é apagada). Com senha ligada, a cópia na nuvem também fica criptografada.
+- **Aviso antes da IA**: na primeira pergunta para cada IA, o assistente avisa o que é enviado e para quem. "Agora não" responde pelas regras, sem IA.
+- **Privacidade na importação**: cada coluna pode ser **mantida**, **mascarada** (o mesmo nome vira sempre o mesmo apelido, como "Solicitante 7K2Q", sem guardar a lista de nomes reais) ou **tirada**. Colunas como telefone, e-mail, CPF, prontuário e paciente já vêm marcadas para tirar; solicitante e nome, para mascarar. A escolha vale também nas atualizações pela API.
+- **Proteções da página**: o site e a versão offline trazem as bibliotecas dentro do arquivo (nada de código vindo de outro site) e uma regra de segurança (CSP) que bloqueia scripts externos, plugins, envio de formulários e páginas embutidas. O link do Claude também usa as bibliotecas embutidas.
+
 ## Onde ficam os dados
 
 - O assistente começa **vazio**; os dados de exemplo só aparecem se você pedir (`ver dados de exemplo`).

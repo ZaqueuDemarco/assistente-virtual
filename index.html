@@ -344,6 +344,16 @@
   .msg ul { margin: 6px 0 0; padding-left: 18px; }
   .msg li { margin: 2px 0; }
   .ra.no-ai [data-ra^="ai"] { display: none; }
+  .lockscr { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: radial-gradient(800px 500px at 80% 10%, rgba(139,108,240,.14), transparent 60%), var(--bg); }
+  .lock-in { width: min(360px, 100%); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .lock-in h1 { font-family: "Bricolage Grotesque", var(--sans); font-size: 28px; margin: 6px 0 0; }
+  .lock-in p { margin: 0; color: var(--text-2); }
+  .lock-in .ctl { width: 100%; text-align: center; font-size: 18px; letter-spacing: .15em; padding: 12px; }
+  .lock-in .btn.primary { width: 100%; justify-content: center; padding: 12px; font-size: 15px; }
+  .lock-err { min-height: 1.2em; color: var(--bad) !important; font-size: 13px; }
+  .lock-forgot { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .pass-dlg { width: min(460px, calc(100vw - 32px)); } .pass-dlg .bfield { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+  .priv-pick { width: 100%; } .priv-pick.on { border-color: var(--warn); color: var(--warn); }
   .dic-add { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .dic-add .ctl { flex: 1 1 160px; min-width: 0; }
   .dic-list { max-height: 46vh; overflow: auto; margin-top: 6px; border: 1px solid var(--border); border-radius: 8px; }
@@ -618,7 +628,8 @@
   .imp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
   .sec-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px; }
   .cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px; }
-  .colrow { display: grid; grid-template-columns: minmax(0, 1fr) 156px; gap: 6px; align-items: center; background: var(--raised); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+  .colrow [data-colname] { grid-column: 1 / -1; }
+  .colrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; background: var(--raised); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
   .colrow input, .colrow select { width: 100%; }
   .colrow .ex { grid-column: 1 / -1; color: var(--muted); font: 11.5px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .type-badge { font: 10.5px var(--mono); color: var(--accent); }
@@ -828,7 +839,7 @@
     <div class="side-foot">
       <div class="store" id="storeInfo"><div class="store-line">Carregando dados…</div></div>
       <div class="store-actions"><button type="button" class="btn ghost net-pill" id="netPill" data-act="settings">🌐 Online</button></div>
-      <div class="store-actions"><button type="button" class="btn ghost" data-run="fazer backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Fazer backup</button><button type="button" class="btn ghost" data-act="restore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg>Restaurar</button></div>
+      <div class="store-actions"><button type="button" class="btn ghost" data-run="fazer backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Fazer backup</button><button type="button" class="btn ghost" data-act="restore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg>Restaurar</button><button type="button" class="btn ghost" data-act="lock" hidden>🔒 Bloquear</button></div>
       <input type="file" id="backupFile" accept=".json,application/json" hidden>
       <div>Digite <kbd>/</kbd> para comandos ou <kbd>Ctrl</kbd> + <kbd>K</kbd> para focar o assistente.</div>
     </div>
@@ -1067,19 +1078,22 @@
     clearTimeout(saveTimer); saveTimer = null;
     if (!state) return;
     if (storeMode === "idb") {
-      // Uma gravação por vez, na ordem.
-      saveChain = saveChain.then(() => idbReq("readwrite", st => st.put(state, "state")))
+      // Uma gravação por vez, na ordem. Com senha, grava só a versão criptografada.
+      saveChain = saveChain.then(async () => { const v = await sealState(); return idbReq("readwrite", st => st.put(v, "state")); })
         .then(() => { lastSaveOk = true; updateStoreInfo(); })
-        .catch(() => { lastSaveOk = false; updateStoreInfo(); warnStorage(`Não consegui salvar no navegador (o disco pode estar cheio). Os dados continuam abertos agora, mas faça um ${code("backup")} para não perder nada.`); });
+        .catch(() => { lastSaveOk = false; updateStoreInfo(); warnStorage(`Não consegui salvar no navegador (o disco pode estar cheio). Os dados continuam abertos agora, mas faça um ${code("backup")} para não perder nada.`, "bot", "err"); });
     } else if (storeMode === "local") {
-      try { localStorage.setItem(KEY, JSON.stringify(state)); lastSaveOk = true; }
-      catch { lastSaveOk = false; warnStorage(`Seus dados passaram do limite deste navegador (cerca de 5 MB) e <b>podem sumir ao fechar a página</b>. Faça um ${code("backup")} agora.`); }
-      updateStoreInfo();
+      saveChain = saveChain.then(async () => {
+        try { localStorage.setItem(KEY, JSON.stringify(await sealState())); lastSaveOk = true; }
+        catch { lastSaveOk = false; warnStorage(`Seus dados passaram do limite deste navegador (cerca de 5 MB) e <b>podem sumir ao fechar a página</b>. Faça um ${code("backup")} agora.`); }
+        updateStoreInfo();
+      });
     } else if (!cloudOk) {
       warnStorage(`Este navegador não está permitindo salvar dados (janela anônima ou bloqueio). Tudo funciona agora, mas some ao fechar. Use ${code("backup")} para guardar um arquivo.`);
       updateStoreInfo();
     }
   }
+
   const save = () => { if (!state) return; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500); scheduleCloud(); };
 
   /* ---------- Nuvem (capacidade "db" do Claude) ----------
@@ -1100,21 +1114,28 @@
     if (!cloudDb || !state) return;
     if (cloudBusy) { cloudDirty = true; return; }
     if (!state.sheets.length && cloudHadSheets && !userRemovedSheets) return; // estado vazio não substitui planilhas salvas
-    const txt = cloudText();
-    if (txt === cloudLast) return;
+    const plain = cloudText();
+    if (plain === cloudLast) return;
     cloudBusy = true; cloudDirty = false;
     try {
+      const txt = protKey ? JSON.stringify(await encryptObj(JSON.parse(plain), protKey, protSalt)) : plain; // com senha, a nuvem só recebe a versão criptografada
       const now = Date.now(), parts = [];
       for (let i = 0; i < txt.length; i += CLOUD_CHUNK) parts.push(txt.slice(i, i + CLOUD_CHUNK));
       for (let i = 0; i < parts.length; i++) if (cloudChunks[i] !== parts[i]) { await cloudDb.doc(`nuvem/parte${i}`).set({ t: parts[i] }); cloudChunks[i] = parts[i]; }
       await cloudDb.doc("nuvem/meta").set({ n: parts.length, len: txt.length, savedAt: now, v: 1 });
       for (let i = parts.length; i < cloudChunks.length; i++) await cloudDb.doc(`nuvem/parte${i}`).delete().catch(() => {});
-      cloudChunks.length = parts.length; cloudLast = txt; cloudOk = true; cloudHadSheets = state.sheets.length;
+      cloudChunks.length = parts.length; cloudLast = plain; cloudOk = true; cloudHadSheets = state.sheets.length;
       state.savedAt = now; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500);
     } catch (e) { cloudOk = false; console.warn("nuvem:", e?.code || e); }
     finally { cloudBusy = false; updateStoreInfo(); if (cloudDirty) scheduleCloud(); }
   }
+  async function cloudErase() {
+    const db = cloudDb || await withTimeout(dbReady, 6000).catch(() => null); if (!db) return;
+    try { const m = await db.doc("nuvem/meta").get(); const n = m.exists ? m.data().n || 0 : 0; for (let i = 0; i < Math.max(n, cloudChunks.length); i++) await db.doc(`nuvem/parte${i}`).delete().catch(() => {}); await db.doc("nuvem/meta").delete().catch(() => {}); } catch {}
+    cloudDb = null; cloudChunks = []; cloudLast = ""; updateStoreInfo();
+  }
   async function cloudLoad() {
+    if (cfg.cloud === false) return null; // o usuário escolheu não guardar cópia na nuvem
     const db = await withTimeout(dbReady, 6000).catch(() => null);
     if (!db) return null;
     // Só passa a gravar na nuvem depois de conseguir LER o que já está lá; se a leitura falhar,
@@ -1128,9 +1149,9 @@
       const parts = docs.map(d => d.data().t), txt = parts.join("");
       if (m.len && txt.length !== m.len) { cloudOk = false; return null; } // cópia pela metade: fica com a do aparelho e não grava
       const parsed = JSON.parse(txt);
-      cloudChunks = parts; cloudLast = txt; cloudOk = true; cloudDb = db;
+      cloudChunks = parts; cloudLast = isEnv(parsed) ? "" : txt; cloudOk = true; cloudDb = db;
       cloudHadSheets = (parsed.sheets || []).length;
-      return { state: parsed, savedAt: m.savedAt || 0 };
+      return { state: parsed, savedAt: m.savedAt || 0 }; // pode vir criptografada (com senha): a abertura decifra
     } catch (e) { cloudOk = false; console.warn("nuvem:", e?.code || e); return null; }
   }
   addEventListener("pagehide", () => { if (saveTimer) saveNow(); });
@@ -2842,6 +2863,7 @@
   async function raAiWrite(prompt) {
     const e = aiEngine();
     if (!e) throw { code: "off" };
+    if (!(await aiConsent(e))) throw { code: "off" };
     if (e.kind === "sample") {
       const sample = await sampleReady; if (!sample) throw { code: "off" };
       const r = await sample([{ role: "user", content: `${RA_AI_RULES}\n\n${prompt}` }], { modelTier: "default" });
@@ -3604,6 +3626,7 @@
     let m;
 
     if (/^(menu|menu de pedidos|opcoes|o que (eu )?posso pedir|pedidos)\b/.test(n)) return showMenu(sh);
+    if (/^(bloquear|trancar|travar|sair|bloquear (o )?assistente)$/.test(n)) { if (!protKey) return say(`Para bloquear, primeiro crie uma senha em ⚙️ Configurações → Segurança.`); return lockNow(); }
     if (/^(abrir |ver |mostrar )?(o )?(dicionario|sinonimos|vocabulario)( de palavras)?$/.test(n)) { openDicio(); return say("Abri o dicionário de palavras."); }
     if (/^(capa|inicio|tela inicial|abertura)$/.test(n)) { showCover(); return say("Abri a capa."); }
     if (!DEMO && /^(abrir |ver |fazer |montar |novo )?(o )?relatorio( de analise critica| mensal| de indicadores)?$|^analise critica$/.test(n)) { goto("relatorio"); return say(`Abri o <b>relatório de análise crítica</b> (${esc(raEnsure().periodo)}). Preencha os números de cada indicador; os textos podem ser gerados com <b>Gerar texto</b> e o relatório sai em Word ou PDF.`); }
@@ -4642,6 +4665,244 @@
   }
 
   /* =====================================================================
+     Segurança: senha (ou PIN) com os dados criptografados no aparelho (AES-GCM, chave derivada
+     da senha por PBKDF2), bloqueio automático, backup com senha e aviso antes de usar uma IA.
+     A senha nunca é guardada; sem ela não há como abrir os dados (só apagar e restaurar um backup).
+     ===================================================================== */
+  const LOCK_KEY = "assistente-bloqueio";
+  var lockCfg = { on: false, min: 10, pin: false };
+  try { Object.assign(lockCfg, JSON.parse(localStorage.getItem(LOCK_KEY) || "{}")); } catch {}
+  const saveLockCfg = () => { try { localStorage.setItem(LOCK_KEY, JSON.stringify(lockCfg)); } catch {} };
+  var protKey = null, protSalt = null; // só na memória, enquanto o assistente está aberto
+  const cryptoOk = () => !!(window.crypto?.subtle && window.isSecureContext !== false);
+  const toB64 = buf => { const u = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const fromB64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+  const KDF_IT = 310000;
+  async function deriveKey(pass, salt, it = KDF_IT) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: it, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function encryptObj(obj, key, salt) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+    return { enc: 1, v: 1, kdf: "PBKDF2-SHA256", it: KDF_IT, salt: toB64(salt), iv: toB64(iv), ct: toB64(ct), savedAt: obj?.savedAt || Date.now() };
+  }
+  async function decryptObj(env, keyOrPass) {
+    const salt = fromB64(env.salt), key = typeof keyOrPass === "string" ? await deriveKey(keyOrPass, salt, env.it || KDF_IT) : keyOrPass;
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(env.iv) }, key, fromB64(env.ct)); // senha errada: lança erro
+    return { obj: JSON.parse(new TextDecoder().decode(pt)), key, salt };
+  }
+  const isEnv = x => !!(x && x.enc === 1 && x.ct && x.salt);
+  // O que vai para o armazenamento: criptografado quando há senha
+  const sealState = async () => protKey ? encryptObj(state, protKey, protSalt) : state;
+
+  // ---------- Janela de senha (reaproveitada para proteger, mudar, backup e restaurar) ----------
+  function askPass({ title, text = "", confirm = false, okLabel = "Continuar", altLabel = "", numeric = false, min = 4, cancel = true }) {
+    return new Promise(resolve => {
+      let d = $("#passDlg");
+      if (!d) { d = document.createElement("dialog"); d.id = "passDlg"; d.className = "imp builder cfg pass-dlg"; document.body.appendChild(d); }
+      d.innerHTML = `<form method="dialog" class="pass-form">
+        <div class="imp-head"><h2>${esc(title)}</h2></div>
+        <div class="imp-body">${text ? `<p class="cfg-note">${text}</p>` : ""}
+          <label class="bfield"><span class="flbl">Senha</span><input class="ctl" type="password" id="passA" autocomplete="new-password" ${numeric ? 'inputmode="numeric"' : ""}></label>
+          ${confirm ? `<label class="bfield"><span class="flbl">Repita a senha</span><input class="ctl" type="password" id="passB" autocomplete="new-password" ${numeric ? 'inputmode="numeric"' : ""}></label>` : ""}
+          <p class="cfg-status err" id="passErr" role="alert"></p></div>
+        <div class="imp-foot">${cancel ? `<button class="btn" type="button" data-pass="cancel">Cancelar</button>` : ""}<span class="grow"></span>${altLabel ? `<button class="btn" type="button" data-pass="alt">${esc(altLabel)}</button>` : ""}<button class="btn primary" type="submit">${esc(okLabel)}</button></div></form>`;
+      const done = v => { d.onclose = null; try { d.close(); } catch { d.removeAttribute("open"); } resolve(v); };
+      d.querySelector("form").onsubmit = e => {
+        e.preventDefault();
+        const a = $("#passA").value, b = confirm ? $("#passB").value : a, err = $("#passErr");
+        if (a.length < min) { err.textContent = `Use pelo menos ${min} caracteres.`; return; }
+        if (a !== b) { err.textContent = "As duas senhas não são iguais."; return; }
+        done({ pass: a });
+      };
+      d.querySelector('[data-pass="cancel"]')?.addEventListener("click", () => done(null));
+      d.querySelector('[data-pass="alt"]')?.addEventListener("click", () => done({ alt: true }));
+      d.onclose = () => resolve(null);
+      d.oncancel = e => { if (!cancel) e.preventDefault(); };
+      try { d.showModal(); } catch { d.setAttribute("open", ""); }
+      setTimeout(() => $("#passA")?.focus(), 30);
+    });
+  }
+  // Pergunta simples com dois botões
+  function askConfirm({ title, html, okLabel = "Continuar", noLabel = "Cancelar" }) {
+    return new Promise(resolve => {
+      let d = $("#passDlg");
+      if (!d) { d = document.createElement("dialog"); d.id = "passDlg"; d.className = "imp builder cfg pass-dlg"; document.body.appendChild(d); }
+      d.innerHTML = `<div class="imp-head"><h2>${esc(title)}</h2></div><div class="imp-body"><div class="cfg-note">${html}</div></div><div class="imp-foot"><span class="grow"></span><button class="btn" type="button" data-ok="0">${esc(noLabel)}</button><button class="btn primary" type="button" data-ok="1">${esc(okLabel)}</button></div>`;
+      const done = v => { d.onclose = null; try { d.close(); } catch { d.removeAttribute("open"); } resolve(v); };
+      d.querySelectorAll("[data-ok]").forEach(b => b.addEventListener("click", () => done(b.dataset.ok === "1")));
+      d.onclose = () => resolve(false);
+      try { d.showModal(); } catch { d.setAttribute("open", ""); }
+    });
+  }
+
+  // ---------- Tela de bloqueio (ao abrir, quando os dados estão criptografados) ----------
+  function unlockScreen(env) {
+    return new Promise(resolve => {
+      const el = document.createElement("div");
+      el.className = "lockscr"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "lockTitle");
+      el.innerHTML = `<form class="lock-in" autocomplete="off">
+        <span class="cover-mark">AG</span>
+        <h1 id="lockTitle">Assistente de Gestão</h1>
+        <p>🔒 Seus dados estão protegidos. Digite ${lockCfg.pin ? "o PIN" : "a senha"} para abrir.</p>
+        <input class="ctl" type="password" id="lockPass" ${lockCfg.pin ? 'inputmode="numeric"' : ""} aria-label="${lockCfg.pin ? "PIN" : "Senha"}" autocomplete="current-password">
+        <button class="btn primary" type="submit">Abrir</button>
+        <p class="lock-err" id="lockErr" role="alert"></p>
+        <button type="button" class="linkbtn lock-forgot" data-lock="forgot">Esqueci ${lockCfg.pin ? "o PIN" : "a senha"}</button>
+      </form>`;
+      document.body.appendChild(el);
+      const inp = el.querySelector("#lockPass"), err = el.querySelector("#lockErr"), btn = el.querySelector('button[type="submit"]');
+      setTimeout(() => inp.focus(), 50);
+      let tries = 0;
+      el.querySelector("form").onsubmit = async e => {
+        e.preventDefault();
+        const pass = inp.value; if (!pass) return;
+        btn.disabled = true; err.textContent = "Abrindo…";
+        try { const r = await decryptObj(env, pass); el.remove(); resolve({ ...r, pass }); }
+        catch { tries++; err.textContent = `${lockCfg.pin ? "PIN" : "Senha"} incorreta.`; inp.select(); await new Promise(r => setTimeout(r, Math.min(4000, 400 * tries))); btn.disabled = false; }
+      };
+      el.querySelector('[data-lock="forgot"]').onclick = async () => {
+        const ok = await askConfirm({ title: "Esqueci a senha", html: `Sem a senha não existe jeito de abrir os dados guardados neste aparelho: eles estão criptografados. Você pode <b>apagar tudo e começar de novo</b> e depois restaurar um backup (se o backup tiver senha, vai precisar dela).`, okLabel: "Apagar tudo e começar de novo", noLabel: "Voltar" });
+        if (!ok) return inp.focus();
+        await wipeAllStorage(); location.reload();
+      };
+    });
+  }
+  async function wipeAllStorage() {
+    try { if (idb) await idbReq("readwrite", st => st.delete("state")); } catch {}
+    try { localStorage.removeItem(KEY); } catch {}
+    lockCfg = { on: false, min: lockCfg.min || 10, pin: false }; saveLockCfg();
+    try { const db = await withTimeout(dbReady, 4000); if (db) { const m = await db.doc("nuvem/meta").get(); const n = m.exists ? m.data().n || 0 : 0; for (let i = 0; i < n; i++) await db.doc(`nuvem/parte${i}`).delete().catch(() => {}); await db.doc("nuvem/meta").delete().catch(() => {}); } } catch {}
+  }
+
+  // ---------- Bloqueio automático ----------
+  let lastAct = Date.now();
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(ev => addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
+  async function lockNow() {
+    if (!protKey) return;
+    clearTimeout(saveTimer); saveNow();
+    try { await saveChain; } catch {}
+    try { if (cloudDb) await cloudSave(); } catch {}
+    location.reload(); // tira os dados da memória e volta para a tela de senha
+  }
+  const idleTooLong = () => protKey && lockCfg.min > 0 && Date.now() - lastAct > lockCfg.min * 60e3;
+  setInterval(() => { if (idleTooLong()) lockNow(); }, 20000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && idleTooLong()) lockNow(); });
+  function updateLockBtn() { document.querySelectorAll('[data-act="lock"]').forEach(b => { b.hidden = !protKey; }); }
+
+  // ---------- Ligar, mudar e tirar a senha ----------
+  async function protectOn(pass, pin) {
+    protSalt = crypto.getRandomValues(new Uint8Array(16)); protKey = await deriveKey(pass, protSalt);
+    lockCfg.on = true; lockCfg.pin = !!pin; saveLockCfg();
+    state.secretKeys = { ...cfg.keys }; saveCfg(); // chaves de IA passam a ficar só dentro dos dados criptografados
+    saveNow(); await saveChain; if (cloudDb) cloudSave();
+    updateLockBtn();
+  }
+  async function checkPass(pass) { try { const k = await deriveKey(pass, protSalt); const probe = await encryptObj({ t: 1 }, protKey, protSalt); await decryptObj(probe, k); return true; } catch { return false; } }
+  async function protectOff() {
+    protKey = null; protSalt = null; lockCfg.on = false; saveLockCfg();
+    delete state.secretKeys; saveCfg(); saveNow(); await saveChain; if (cloudDb) cloudSave();
+    updateLockBtn();
+  }
+  let secMsg = null;
+  const secSay = (t, ok = true) => { if (!$("#cfgDlg").open) return say(t, "bot", ok ? "" : "err"); secMsg = { t, ok }; renderCfg(); };
+  async function secAction(a) {
+    if (a === "on") {
+      if (!cryptoOk()) return secSay("Este navegador não permite criptografia aqui. Use o link do GitHub ou um navegador atualizado.", false);
+      const pin = $("#secPin")?.checked;
+      const r = await askPass({ title: pin ? "Criar PIN" : "Criar senha", text: `Os dados deste aparelho passam a ficar criptografados e o assistente pede ${pin ? "o PIN" : "a senha"} ao abrir. <b>Anote em lugar seguro:</b> se esquecer, não há como recuperar (só apagando tudo e restaurando um backup).`, confirm: true, okLabel: "Proteger", numeric: pin, min: pin ? 4 : 6 });
+      if (!r?.pass) return;
+      await protectOn(r.pass, pin); secSay(`🔒 Pronto: dados protegidos. Bloqueia sozinho depois de ${lockCfg.min} min parado.`);
+      say(`🔒 <b>Dados protegidos com ${pin ? "PIN" : "senha"}.</b> Ficam criptografados neste aparelho${cloudDb ? " e na cópia da nuvem" : ""}. O assistente bloqueia depois de ${lockCfg.min} minutos parado; para bloquear na hora, digite ${code("bloquear")}.`);
+    }
+    if (a === "lock") return lockNow();
+    if (a === "change") {
+      const old = await askPass({ title: "Mudar senha", text: "Digite a senha atual.", okLabel: "Continuar", numeric: lockCfg.pin, min: 1 });
+      if (!old?.pass) return;
+      if (!(await checkPass(old.pass))) return secSay("Senha atual incorreta.", false);
+      const pin = $("#secPin")?.checked ?? lockCfg.pin;
+      const r = await askPass({ title: pin ? "Novo PIN" : "Nova senha", confirm: true, okLabel: "Salvar", numeric: pin, min: pin ? 4 : 6 });
+      if (!r?.pass) return;
+      await protectOn(r.pass, pin); secSay("Senha trocada.");
+    }
+    if (a === "off") {
+      const old = await askPass({ title: "Tirar a senha", text: "Os dados voltam a ficar sem criptografia neste aparelho. Digite a senha atual para confirmar.", okLabel: "Tirar a senha", numeric: lockCfg.pin, min: 1 });
+      if (!old?.pass) return;
+      if (!(await checkPass(old.pass))) return secSay("Senha incorreta.", false);
+      await protectOff(); secSay("A senha foi retirada. Os dados não estão mais criptografados.");
+    }
+  }
+  function securityHtml() {
+    if (DEMO) return "";
+    const m = secMsg; secMsg = null;
+    const msg = m ? `<p class="cfg-status ${m.ok ? "ok" : "err"}" role="status">${m.t}</p>` : "";
+    if (!cryptoOk()) return `<div class="bfield"><label>Segurança</label><p class="cfg-note">Este navegador não permite criptografia nesta página. Use o link do GitHub ou um navegador atualizado para proteger os dados com senha.</p></div>`;
+    return `<div class="bfield"><label>Segurança</label>${protKey ? `
+      <p class="cfg-note">🔒 <b>Protegido com ${lockCfg.pin ? "PIN" : "senha"}.</b> Planilhas, relatório, conversa e chaves de IA ficam criptografados neste aparelho${cloudDb ? " e na cópia da nuvem" : ""}.</p>
+      <div class="cfg-row"><span class="flbl" style="margin:0">Bloquear depois de</span><select class="ctl" id="secMin" style="width:auto;flex:0 0 auto">${[[5, "5 min"], [10, "10 min"], [15, "15 min"], [30, "30 min"], [60, "1 hora"], [0, "nunca"]].map(([v, l]) => `<option value="${v}" ${+lockCfg.min === v ? "selected" : ""}>${l}</option>`).join("")}</select><span class="flbl" style="margin:0">parado</span></div>
+      <div class="cfg-row"><button type="button" class="btn" data-sec="lock">🔒 Bloquear agora</button><button type="button" class="btn ghost" data-sec="change">Mudar senha</button><button type="button" class="btn ghost" data-sec="off">Tirar a senha</button></div>` : `
+      <p class="cfg-note">Hoje os dados ficam neste navegador <b>sem senha</b>: quem usar este computador consegue abrir. Com senha, ficam criptografados e o assistente bloqueia sozinho quando fica parado.</p>
+      <div class="cfg-row"><button type="button" class="btn primary" data-sec="on">🔒 Proteger com senha</button><label class="flbl" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="secPin"> usar PIN de números</label></div>`}
+      ${msg}
+      ${window.claude?.use ? `<label class="cfg-row" style="gap:8px"><input type="checkbox" id="cfgCloud" ${cfg.cloud !== false ? "checked" : ""}> Guardar uma cópia na nuvem do Claude (para abrir em outro aparelho)${protKey ? ", criptografada" : ""}</label>` : ""}
+    </div>`;
+  }
+
+  // ---------- Backup com senha ----------
+  async function sealBackup(payload) {
+    const r = await askPass({ title: "Proteger o backup", text: "O arquivo de backup tem todas as suas planilhas. Com senha, ele fica criptografado: só abre com ela (inclusive para restaurar). <b>Sem a senha não há como recuperar.</b>", confirm: true, okLabel: "Baixar com senha", altLabel: "Baixar sem senha", min: 6 });
+    if (!r) return null;
+    if (r.alt || !cryptoOk()) return payload;
+    const salt = crypto.getRandomValues(new Uint8Array(16)), key = await deriveKey(r.pass, salt), env = await encryptObj(payload.state, key, salt);
+    return { app: payload.app, backupVersion: payload.backupVersion, createdAt: payload.createdAt, protegido: true, ...env };
+  }
+  async function openBackup(data) {
+    if (!isEnv(data)) return data;
+    if (!cryptoOk()) { say("Esse backup tem senha, e este navegador não permite abrir arquivos criptografados aqui.", "bot", "err"); return null; }
+    for (let i = 0; i < 3; i++) {
+      const r = await askPass({ title: "Backup com senha", text: i ? "Senha incorreta. Tente de novo." : "Esse backup está protegido. Digite a senha usada ao criar o backup.", okLabel: "Abrir", min: 1 });
+      if (!r?.pass) return null;
+      try { const { obj } = await decryptObj(data, r.pass); return { app: data.app, backupVersion: data.backupVersion, createdAt: data.createdAt, state: obj }; } catch {}
+    }
+    say("Não consegui abrir o backup: senha incorreta.", "bot", "err");
+    return null;
+  }
+
+  // ---------- Aviso antes de mandar dados para uma IA ----------
+  let aiDeclined = false;
+  async function aiConsent(engine) {
+    if (!engine) return false;
+    const id = engine.kind === "sample" ? "claude-link" : engine.id;
+    if (cfg.aiAck?.[id]) return true;
+    if (aiDeclined) return false;
+    const who = engine.kind === "sample" ? "Claude (Anthropic), pela sua conta" : AI_PROVIDERS[engine.id].name;
+    const ok = await askConfirm({ title: "Antes de usar a IA", html: `Para responder, a IA recebe <b>os nomes das colunas e os resultados das consultas</b> da planilha, que são enviados para <b>${esc(who)}</b>.${engine.id === "gemini" ? " No plano grátis do Gemini, o Google pode usar esse conteúdo para melhorar os produtos dele." : ""}<br><br>Nunca use com dados de pacientes. Com dados reais do hospital, confirme antes se a instituição permite, ou use o <b>modo offline</b> (sem IA).`, okLabel: "Entendi, usar a IA", noLabel: "Agora não" });
+    if (ok) { cfg.aiAck = { ...(cfg.aiAck || {}), [id]: true }; saveCfg(); } else aiDeclined = true;
+    return ok;
+  }
+
+  // ---------- Mascarar ou tirar colunas na importação ----------
+  const PRIV_REMOVE = /paciente|prontuario|\bcpf\b|\brg\b|\bcns\b|cartao (do )?sus|nascimento|telefone|celular|e-?mail|endereco|\bcep\b/;
+  const PRIV_MASK = /solicitante|requisitante|requerente|contato|^nome\b|nome do (usuario|solicitante|cliente)/;
+  const privDefault = name => { const n = norm(name); return PRIV_REMOVE.test(n) ? "remove" : PRIV_MASK.test(n) ? "mask" : "keep"; };
+  // Apelido estável para o mesmo valor (ex.: "Solicitante 7K2Q"), sem guardar a lista de nomes reais
+  const pseud = (label, v) => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; const s = norm(v); for (let i = 0; i < s.length; i++) { const ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); return `${label} ${((h1 >>> 0) % 1679616).toString(36).toUpperCase().padStart(4, "0")}`; };
+  // priv: { nome normalizado da coluna: "mask" | "remove" }
+  function applyPrivacy(res, priv) {
+    if (!priv || !Object.keys(priv).length) return res;
+    const label = name => name.replace(/\s*\(.*?\)/g, "").trim() || "Pessoa";
+    res.columns.forEach((name, c) => { if (priv[norm(name)] === "mask") res.rows.forEach(r => { if (String(r[c] ?? "").trim()) r[c] = pseud(label(name), r[c]); }); });
+    const drop = res.columns.map((name, c) => priv[norm(name)] === "remove" ? c : -1).filter(c => c >= 0);
+    if (drop.length) {
+      const keep = res.columns.map((_, c) => c).filter(c => !drop.includes(c));
+      if (res.periodCol != null) res.periodCol = drop.includes(res.periodCol) ? null : keep.indexOf(res.periodCol);
+      res.columns = keep.map(c => res.columns[c]); res.types = keep.map(c => res.types[c]); res.rows = res.rows.map(r => keep.map(c => r[c]));
+    }
+    return res;
+  }
+
+  /* =====================================================================
      Pedidos livres: o que as regras não entendem vai para o Claude, que
      consulta os dados e age no painel por meio das funções abaixo.
      Só funciona dentro do Claude (capacidade "sample"); fora dele, as regras seguem valendo.
@@ -4661,7 +4922,7 @@
   };
   let cfg = { online: true, ai: "auto", keys: {}, models: {} };
   try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || "null"); if (c) cfg = { ...cfg, ...c, keys: { ...(c.keys || {}) }, models: { ...(c.models || {}) } }; } catch {}
-  const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch {} updateNetUI(); if (state) { renderSuggest(); if (!$("#cover").hidden) renderCover(); const ra = document.querySelector(".ra"); if (ra) ra.classList.toggle("no-ai", !aiOn()); if (state.view === "painel" || state.view === "planilhas") render(); } };
+  const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(protKey ? { ...cfg, keys: {} } : cfg)); } catch {} if (protKey && state) { state.secretKeys = { ...cfg.keys }; save(); } updateNetUI(); if (state) { renderSuggest(); if (!$("#cover").hidden) renderCover(); const ra = document.querySelector(".ra"); if (ra) ra.classList.toggle("no-ai", !aiOn()); if (state.view === "painel" || state.view === "planilhas") render(); } };
   // Qual IA responde: a do link do Claude (grátis) ou uma com chave própria. Modo offline desliga tudo.
   function aiEngine() {
     if (!cfg.online || cfg.ai === "off") return null;
@@ -4813,6 +5074,7 @@
     const d = $("#cfgDlg"); try { d.showModal(); } catch { d.setAttribute("open", ""); }
   }
   function renderCfg(status = "", ok = true) {
+    if (!cfgDraft) { if (!$("#cfgDlg").open) return; cfgDraft = JSON.parse(JSON.stringify(cfg)); }
     const d = cfgDraft, p = AI_PROVIDERS[d.ai], inC = !!window.claude?.use;
     const models = [...new Set([...(cfgModels[d.ai] || []), d.models[d.ai] || (p && p.model) || ""].filter(Boolean))];
     $("#cfgBody").innerHTML = `
@@ -4836,7 +5098,8 @@
         <div class="cfg-row"><button type="button" class="btn" data-cfg="test">Testar conexão</button><span class="cfg-status ${ok ? "ok" : "err"}" id="cfgStatus">${status}</span></div>
         <p class="cfg-note">Ao usar a IA, a descrição das colunas e os resultados das consultas são enviados ao ${esc(p.short)}. A chave fica guardada só neste aparelho: não vai para a nuvem, para o backup nem para o GitHub.${inC ? ` <b style="color:var(--warn)">Dentro do link do Claude, sites externos são bloqueados: a IA com chave própria funciona no link do GitHub e na versão offline.</b>` : ""}</p>` : ""}
       ${d.online && d.ai === "auto" ? `<p class="cfg-note">${sampleOk ? "Usa o Claude do seu link, sem custo extra." : "A IA do link só existe quando o assistente é aberto pelo link do Claude. Aqui, escolha um provedor com chave própria."}</p>` : ""}
-      ${!d.online ? `<p class="cfg-note">No modo offline, painel, gráficos, cartões, importação de arquivos e o menu de pedidos continuam funcionando normalmente.</p>` : ""}`;
+      ${!d.online ? `<p class="cfg-note">No modo offline, painel, gráficos, cartões, importação de arquivos e o menu de pedidos continuam funcionando normalmente.</p>` : ""}
+      ${securityHtml()}`;
   }
   const readCfgForm = () => { const d = cfgDraft; if (!d) return; const ai = $("#cfgAi"); if (ai) d.ai = ai.value; const k = $("#cfgKey"); if (k) d.keys[d.ai] = k.value.replace(/\s+/g, "").replace(/^["'“”]+|["'“”]+$/g, ""); const m = $("#cfgModel"); if (m && m.value) d.models[d.ai] = m.value; };
   async function cfgAction(a) {
@@ -4897,8 +5160,16 @@
   $("#cfgDlg").addEventListener("click", e => {
     const n = e.target.closest("[data-net]"); if (n && cfgDraft) { readCfgForm(); cfgDraft.online = n.dataset.net === "on"; renderCfg(); return; }
     const b = e.target.closest("[data-cfg]"); if (b) cfgRun(b.dataset.cfg);
+    const sb = e.target.closest("[data-sec]"); if (sb && cfgDraft) { readCfgForm(); secAction(sb.dataset.sec); }
   });
   $("#cfgDlg").addEventListener("change", e => {
+    if (e.target.id === "secMin") { lockCfg.min = +e.target.value; saveLockCfg(); lastAct = Date.now(); return; }
+    if (e.target.id === "cfgCloud" && cfgDraft) {
+      const on = e.target.checked; cfg.cloud = on; cfgDraft.cloud = on; saveCfg();
+      if (!on) cloudErase().then(() => secSay("Cópia da nuvem apagada. Os dados ficam só neste aparelho; faça backup de vez em quando."));
+      else dbReady.then(db => { if (db) { cloudDb = db; cloudOk = true; cloudLast = ""; scheduleCloud(); secSay("Cópia na nuvem ligada."); } });
+      return;
+    }
     if (e.target.id === "cfgAi" && cfgDraft) { readCfgForm(); renderCfg(); }
   });
   // Colou a chave: já busca os modelos, sem precisar tocar no botão.
@@ -5108,6 +5379,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     await sampleReady.catch(() => null);
     const engine = aiEngine();
     if (!engine || (engine.kind === "sample" && aiOff)) return false;
+    if (!(await aiConsent(engine))) return false; // sem o "de acordo", responde pelas regras, sem IA
     const sample = engine.kind === "sample" ? await sampleReady : null;
     if (aiCtl) aiCtl.abort();
     const ctl = aiCtl = new AbortController();
@@ -5194,7 +5466,9 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
   async function makeBackup() {
     const d = new Date(), stamp = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
     const payload = { app: "assistente-gestao", backupVersion: 1, createdAt: d.toISOString(), state: { sheets: state.sheets.map(s => s.api ? { ...s, api: publicApi(s.api) } : s), charts: state.charts, tasks: state.tasks, activeSheet: state.activeSheet, ra: state.ra || null, raHist: state.raHist || [], dicio: state.dicio || null } };
-    const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+    const sealed = await sealBackup(payload);
+    if (!sealed) return say("Backup cancelado.");
+    const blob = new Blob([JSON.stringify(sealed)], { type: "application/json" });
     const rows = state.sheets.reduce((n, s) => n + s.rows.length, 0);
     const ok = await saveFile(`assistente-backup-${stamp}.json`, blob, `Backup salvo: <b>assistente-backup-${stamp}.json</b> (${state.sheets.length} planilha(s), ${nfNum.format(rows)} linhas, ${state.tasks.length} tarefa(s), ${fmtBytes(blob.size)}). Guarde esse arquivo (no iCloud ou no computador); para voltar, use <b>Restaurar</b> na barra lateral.${isOfflineBuild() ? "" : ` Para ter o assistente mesmo sem o Claude, digite ${code("baixar versão reserva")}.`}`);
     if (ok) { state.lastBackupAt = Date.now(); save(); updateStoreInfo(); }
@@ -5241,7 +5515,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
   // Versão reserva: o mesmo assistente num arquivo só, que abre sem internet e sem o Claude.
   const isOfflineBuild = () => !!document.getElementById("lib-pdf"); // blocos ficam no fim do arquivo: checar só na hora do uso
   async function downloadOffline() {
-    if (isOfflineBuild() && !window.ASSISTENTE_SITE) return say("Você já está usando a <b>versão reserva</b> (funciona sem internet e sem o Claude).");
+    if (isOfflineBuild() && !window.ASSISTENTE_SITE && !window.claude?.use) return say("Você já está usando a <b>versão reserva</b> (funciona sem internet e sem o Claude).");
     say("Preparando a versão reserva…");
     let blob;
     try {
@@ -5256,6 +5530,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
   async function readBackup(file) {
     let data;
     try { data = JSON.parse(await file.text()); } catch { return say("Esse arquivo não é um backup válido (não consegui ler o conteúdo).", "bot", "err"); }
+    if (data?.app === "assistente-gestao" && isEnv(data)) { data = await openBackup(data); if (!data) return; }
     if (data?.app !== "assistente-gestao" || !Array.isArray(data?.state?.sheets)) return say("Esse arquivo .json não é um backup do Assistente de Gestão.", "bot", "err");
     pendingRestore = data;
     const b = data.state, rows = b.sheets.reduce((n, s) => n + (s.rows?.length || 0), 0);
@@ -5856,6 +6131,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     // Ao reorganizar uma planilha já tipada, mantém os tipos que ela já tinha.
     if (pre.types) an.columns.forEach((c, i) => { if (pre.types[i]) c.type = pre.types[i]; });
     imp.an = an;
+    imp.priv = Object.fromEntries(an.columns.map((c, i) => [i, privDefault(c.name)]).filter(([, v]) => v !== "keep")); // sugestão: pode trocar na prévia
     imp.replaceId = pre.replaceId || null;
     imp.note = pre.note || "";
     imp.name = name || suggestName(an);
@@ -5879,15 +6155,20 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (type === "duracao") { const n = parseNum(v); return isNaN(n) ? v : fmtDur(n); }
     return v;
   }
+  // { nome da coluna: "mask" | "remove" } a partir das escolhas da prévia
+  const impPrivMap = () => Object.fromEntries(Object.entries(imp.priv || {}).filter(([, v]) => v !== "keep").map(([i, v]) => [norm(imp.an.columns[+i]?.name || ""), v]).filter(([k]) => k));
   function fixesTotal(st) { return Object.values(st).reduce((a, b) => a + b, 0); }
 
   function renderStep2() {
-    const an = imp.an, res = organize(an, imp.opts);
-    imp.res = res;
+    const an = imp.an, privMap = impPrivMap(), res = applyPrivacy(organize(an, imp.opts), privMap);
+    imp.res = res; imp.privMap = privMap;
     $("#impStep").textContent = "Passo 2 de 2 · Conferir";
     const hasDate = an.columns.some(c => c.type === "data");
     const notes = [];
     if (imp.note) notes.push(esc(imp.note));
+    const pm = Object.entries(imp.priv || {}).filter(([, v]) => v !== "keep").map(([i, v]) => [an.columns[+i]?.name, v]).filter(x => x[0]);
+    if (pm.some(x => x[1] === "remove")) notes.push(`🔒 Colunas retiradas por privacidade: ${pm.filter(x => x[1] === "remove").map(x => `<code>${esc(x[0])}</code>`).join(", ")}.`);
+    if (pm.some(x => x[1] === "mask")) notes.push(`🔒 Nomes trocados por apelidos (o mesmo nome vira sempre o mesmo apelido): ${pm.filter(x => x[1] === "mask").map(x => `<code>${esc(x[0])}</code>`).join(", ")}.`);
     if (an.skipped.length) notes.push(`Ignorei ${an.skipped.length} linha(s) de título acima da tabela, ex.: <code>${esc(an.skipped[0].slice(0, 60))}</code>.`);
     notes.push(an.hasHeader ? `A linha com ${an.columns.slice(0, 3).map(c => `<code>${esc(c.name)}</code>`).join(", ")}… foi reconhecida como cabeçalho.` : "Não havia cabeçalho; dei nomes às colunas pelo conteúdo.");
     if (an.junk.length) notes.push(`Removi ${an.junk.length} linha(s) de total, rodapé, cabeçalho repetido ou título de grupo, ex.: <code>${esc(an.junk[0].slice(0, 60))}</code>.`);
@@ -5923,6 +6204,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
               <div class="colrow">
                 <input class="ctl" data-colname="${i}" value="${esc(c.name)}" aria-label="Nome da coluna ${i + 1}">
                 <select class="ctl" data-coltype="${i}" aria-label="Tipo da coluna ${esc(c.name)}">${TYPES.map(t => `<option value="${t}" ${t === c.type ? "selected" : ""}>${TYPE_LABEL[t]}</option>`).join("")}</select>
+                <select class="ctl priv-pick${(imp.priv?.[i] || "keep") !== "keep" ? " on" : ""}" data-colpriv="${i}" aria-label="Privacidade da coluna ${esc(c.name)}" title="Privacidade"><option value="keep" ${(imp.priv?.[i] || "keep") === "keep" ? "selected" : ""}>Manter</option><option value="mask" ${imp.priv?.[i] === "mask" ? "selected" : ""}>🔒 Mascarar</option><option value="remove" ${imp.priv?.[i] === "remove" ? "selected" : ""}>🗑 Tirar</option></select>
                 <div class="ex" title="${esc(c.samples.join(" · "))}">${esc(c.samples.join(" · ")) || "(vazia)"}</div>
               </div>`).join("")}
             </div>
@@ -5979,6 +6261,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
       state.sheets.push(sh);
     }
     if (sh.periodCol == null) sh.periodCol = periodCol(sh) ?? null;
+    if (imp.privMap && Object.keys(imp.privMap).length) sh.privacy = imp.privMap; else delete sh.privacy; // vale também nas atualizações pela API
     const newCharts = autoCharts(sh);
     state.charts.push(...newCharts);
     state.activeSheet = sh.id;
@@ -6062,6 +6345,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
   dlg.addEventListener("change", async e => {
     const t = e.target;
     if (t.id === "impFile" && t.files[0]) handleFile(t.files[0]);
+    else if (t.dataset.colpriv) { imp.priv = { ...(imp.priv || {}), [+t.dataset.colpriv]: t.value }; imp.name = $("#impName").value; renderStep2(); }
     else if (t.dataset.coltype) { imp.an.columns[+t.dataset.coltype].type = t.value; imp.name = $("#impName").value; renderStep2(); }
     else if (t.dataset.colname) { imp.an.columns[+t.dataset.colname].name = t.value.trim() || imp.an.columns[+t.dataset.colname].name; imp.name = $("#impName").value; renderStep2(); }
     else if (t.id === "apiMethod") $("#apiBodyWrap").hidden = t.value !== "POST";
@@ -6290,7 +6574,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
       if (!an) throw Object.assign(new Error("x"), { html: "A API não trouxe registros." });
       const oldCols = sh.columns.map(norm), oldType = new Map(oldCols.map((c, i) => [c, sh.types?.[i]]));
       an.columns.forEach(c => { const t = oldType.get(norm(c.name)); if (t) c.type = t; });
-      const res = organize(an, { sortDate: true, addMonth: oldCols.includes("mes") });
+      const res = applyPrivacy(organize(an, { sortDate: true, addMonth: oldCols.includes("mes") }), sh.privacy);
       const idx = new Map(res.columns.map((c, i) => [norm(c), i]));
       const map = c => c == null || c < 0 ? c : idx.get(oldCols[c]) ?? null;
       const before = sh.rows.length;
@@ -6381,6 +6665,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (t.dataset.deltask) { state.tasks = state.tasks.filter(x => x.id !== t.dataset.deltask); render(); return; }
     if (t.dataset.act === "import") { openImport(); return; }
     if (t.dataset.act === "dicio") { openDicio(); return; }
+    if (t.dataset.act === "lock") { lockNow(); return; }
     if (t.dataset.act === "clearFilters") { clearFilters(); fOpenCol = null; render(); return; }
     if (t.dataset.act === "fbarToggle") { fbarOpen = !fbarOpen; const b = t.closest(".fbar"); if (b) b.classList.toggle("open", fbarOpen); t.setAttribute("aria-expanded", fbarOpen); return; }
     if (t.dataset.fopen != null) { const c = t.dataset.fopen === "" ? null : +t.dataset.fopen; fOpenCol = fOpenCol === c ? null : c; document.querySelectorAll(".fdd").forEach(d => { const o = +d.dataset.fdd === fOpenCol; d.classList.toggle("open", o); d.querySelector(".fdd-btn")?.setAttribute("aria-expanded", o); }); if (fOpenCol != null) setTimeout(() => document.querySelector(`.fdd.open .fpop-q`)?.focus(), 0); return; }
@@ -6626,7 +6911,18 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
   boot();
   async function boot() {
   state = await loadState();
-  const cloud = await cloudLoad();
+  let cloud = await cloudLoad();
+  // Dados criptografados (neste aparelho ou na nuvem): só abrem com a senha
+  const envL = isEnv(state) ? state : null, envC = isEnv(cloud?.state) ? cloud.state : null;
+  if (envL || envC) {
+    if (!cryptoOk()) { document.body.insertAdjacentHTML("beforeend", `<div class="lockscr"><div class="lock-in"><h1>Dados protegidos</h1><p>Este navegador não permite abrir dados criptografados nesta página. Abra pelo link do GitHub ou por um navegador atualizado.</p></div></div>`); return; }
+    const u = await unlockScreen(envL || envC);
+    protKey = u.key; protSalt = u.salt; lockCfg.on = true; saveLockCfg();
+    if (envL) state = u.obj; else state = emptyState();
+    if (envC) { if (envC === (envL || envC)) cloud.state = u.obj; else { try { cloud.state = (await decryptObj(envC, u.pass)).obj; } catch { cloud = null; } } if (cloud) cloud.savedAt = Math.max(cloud.savedAt || 0, envC.savedAt || 0); }
+    if (envL && envC === null && cloud?.state && !isEnv(cloud.state)) { /* nuvem antiga sem senha: será trocada pela versão criptografada */ }
+  } else if (lockCfg.on) { lockCfg.on = false; saveLockCfg(); }
+  if (state.secretKeys) cfg.keys = { ...cfg.keys, ...state.secretKeys }; // chaves de IA guardadas junto com os dados protegidos
   let fromCloud = false;
   const cloudSheets = cloud?.state?.sheets?.length || 0;
   if (cloud?.state && cloud.savedAt > (state.savedAt || 0) && (cloudSheets || !state.sheets.length)) {
@@ -6645,6 +6941,8 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
   render();
   updateStoreInfo();
   updateNetUI();
+  updateLockBtn();
+  if (protKey && cloudDb && cloudLast === "") scheduleCloud(); // nuvem antiga sem criptografia: regrava protegida
   if (cfg.cover !== false) showCover();
   // Link próprio (GitHub Pages): guarda o assistente no aparelho para abrir mesmo sem internet.
   if (window.ASSISTENTE_SITE && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
