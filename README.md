@@ -86,6 +86,21 @@ Botão **Apresentar** no painel e no relatório (ou o comando `apresentar`): tel
 - **Painel**: indicadores com variação e minigráficos, filtros por categoria e gráficos de barras, linhas ou rosca que se atualizam quando a planilha muda.
 - **Tarefas**: prazos, atrasadas em destaque e contagem de pendentes.
 
+## Atenção hoje
+
+No alto do painel, quando a planilha é de ordens de serviço, o assistente mostra o que precisa de ação, sem você perguntar:
+
+- **O.S. atrasadas**: data programada já passou e a O.S. não foi fechada;
+- **Vencem em 7 dias**: data programada de hoje até a próxima semana;
+- **Corretivas abertas há mais de 48 h** (o prazo do relatório);
+- **Equipamentos com reincidência**: 2 ou mais corretivas no mesmo equipamento nos últimos 30 dias.
+
+Tocar num número mostra a lista no chat, com link para baixar em Excel. Respeita os filtros do painel (ex.: só a UTI).
+
+## Visões salvas
+
+Escolha os filtros e toque em **☆ Salvar visão** (ex.: "Corretivas da UTI"). As visões ficam na barra de filtros e abrem com um toque; × apaga. Pelo chat: `salvar visão Corretivas da UTI`, `abrir visão corretivas da uti`, `visões`. Vão no backup.
+
 ## Filtros
 
 Sem IA disponível (modo offline, versão offline ou IA desligada), o painel e a planilha mostram uma barra de filtros que funciona sem chat. Com IA ligada a barra fica escondida e os filtros são pedidos no chat; se houver filtro ativo, aparece só a linha "Filtrado: … · Limpar filtros".
@@ -109,6 +124,10 @@ Sem nenhuma IA ligada (e sem internet), o assistente responde as perguntas mais 
 - listas: "quais peças estão abaixo do estoque mínimo?", "em quais meses o realizado passou do orçado?", "quais contratos vencem nos próximos 6 meses?", "quais O.S. estão atrasadas?" (data programada antes de hoje e ainda não fechada), "quais O.S. com custo peças acima de 1000?".
 
 Cada resposta diz o que foi considerado ("Considerei: Tipo = Corretiva · mês Out/26") e traz botões para ver as linhas, criar o gráfico ou o cartão no painel. O menu de pedidos e as sugestões do chat trazem perguntas prontas feitas com os dados da planilha. Com uma IA ligada, as perguntas vão primeiro para a IA; as regras continuam como reserva.
+
+### Evolução dos indicadores
+
+Em **Relatório**, a seção **Evolução dos indicadores** mostra os últimos 12 meses de cada indicador, calculados direto da planilha de O.S. (mesmas regras do preenchimento automático), com a linha da meta e os meses dentro ou fora dela. Os gráficos de cada indicador no relatório, no Word e na apresentação também passam a mostrar esses meses. Pelo chat: `evolução dos indicadores` (últimos 6 meses numa tabela).
 
 ### Mais coisas sem IA
 
