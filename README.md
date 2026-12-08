@@ -97,6 +97,13 @@ No alto do painel, quando a planilha é de ordens de serviço, o assistente most
 
 Tocar num número mostra a lista no chat, com link para baixar em Excel. Respeita os filtros do painel (ex.: só a UTI).
 
+## Velocímetros e mapa de calor
+
+- **Indicadores do mês** (no alto do painel): os indicadores do Relatório (cumprimento de preventiva, calibração, segurança elétrica, rondas, corretiva no prazo, indisponibilidade, reincidência) em **velocímetros**, com a meta, as faixas verde/amarela/vermelha e a comparação com o mês anterior. São calculados pela planilha inteira, sem os filtros. **×** esconde; pelo chat: `mostrar velocímetros` / `esconder velocímetros`. Saem também na impressão e num slide da apresentação.
+- **Cartão em velocímetro**: no lápis do cartão, em **Mostrar como**, escolha **Velocímetro**. Com uma meta, as faixas de cor seguem a meta.
+- **Mapa de calor**: tabela com uma categoria nas linhas (ex.: Setor) e os meses nas colunas; quanto mais forte a cor, maior o número. Ao importar uma lista de O.S. com setor e data ele já é criado. Para outros: botão **Calor** no gráfico, **Mapa de calor** no montador, ou pelo chat: `mapa de calor de O.S. por setor`, `mapa de calor de O.S. corretivas por equipamento`.
+- Visual: gráficos de período ocupam a largura toda, as linhas têm preenchimento em degradê, os botões de cada gráfico aparecem ao passar o mouse e cada cartão tem uma faixa de cor no topo (verde/amarela/vermelha quando tem meta).
+
 ## Tema claro ou escuro
 
 O app inteiro (painel, gráficos, chat, relatório, janelas) tem **tema claro** e **escuro**. Para trocar: botão **☀️/🌙** no alto do chat ou na barra lateral, ou **⚙️ Configurações › Aparência** (Escuro, Claro ou **Igual ao aparelho**, que acompanha o modo escuro do iPad/computador). Pelo chat: `tema claro`, `tema escuro`, `tema do aparelho`. A escolha fica guardada neste aparelho; a apresentação abre no mesmo tema (e continua com o seu próprio botão).

@@ -111,12 +111,13 @@
     }).join("");
     const A = attentionData(sh);
     const att = A ? A.items.map(x => `<div class="pp-kpi${(x.n ?? x.rows.length) ? (x.bad ? " bad" : " near") : " ok"}"><span>${esc(x.t)}</span><b>${nfNum.format(x.n ?? x.rows.length)}</b><small>${esc(x.d)}</small></div>`).join("") : "";
-    const charts = state.charts.filter(c => c.sheetId === sh.id).map(c => { const img = printChartImg(sh, c, rows); return img ? `<figure class="pp-chart"><figcaption>${esc(c.title)}<small>${esc(unitText(sh, c))}</small></figcaption><img src="${img.url}" alt="${esc(c.title)}"></figure>` : ""; }).join("");
+    const charts = state.charts.filter(c => c.sheetId === sh.id).map(c => { if (c.type === "heat") return `<figure class="pp-chart pp-wide"><figcaption>${esc(c.title)}<small>${esc(unitText(sh, c))}</small></figcaption>${heatHtml(sh, c, rows, "#2a66d0")}</figure>`; const img = printChartImg(sh, c, rows); return img ? `<figure class="pp-chart"><figcaption>${esc(c.title)}<small>${esc(unitText(sh, c))}</small></figcaption><img src="${img.url}" alt="${esc(c.title)}"></figure>` : ""; }).join("");
     let box = $("#raPrint"); if (!box) { box = document.createElement("div"); box.id = "raPrint"; document.body.appendChild(box); }
     box.innerHTML = `<div class="pp">
       <h1 class="rp-title">Painel · ${esc(sh.name)}</h1>
       <p class="rp-sub">${esc(now.toLocaleDateString("pt-BR", { dateStyle: "long" }))} · ${nfNum.format(rows.length)} ${countLabel(sh) === "O.S." ? "O.S." : "registros"}${fl ? ` · Filtros: ${esc(fl)}` : ""}</p>
       ${att ? `<h3>Atenção hoje</h3><div class="pp-kpis">${att}</div>` : ""}
+      ${gaugePrintHtml(sh)}
       ${cardRowsHtml ? `<h3>Indicadores</h3><div class="pp-kpis">${cardRowsHtml}</div>` : ""}
       ${charts ? `<h3>Gráficos</h3><div class="pp-charts">${charts}</div>` : ""}
       <p class="pp-foot">Gerado pelo Assistente de Gestão em ${esc(now.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }))}.</p>

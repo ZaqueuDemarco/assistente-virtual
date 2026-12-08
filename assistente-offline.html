@@ -150,7 +150,8 @@
   .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .att { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
   /* ---------- Meta nos cartões, resumo da semana, ficha, conferência ---------- */
-  .kpi.goal-ok { box-shadow: inset 3px 0 0 var(--good); } .kpi.goal-near { box-shadow: inset 3px 0 0 var(--warn); } .kpi.goal-bad { box-shadow: inset 3px 0 0 var(--bad); }
+  .kpi[data-card] { border-top: 3px solid var(--kc, var(--border-strong)); }
+  .kpi.goal-ok { --kc: var(--good); } .kpi.goal-near { --kc: var(--warn); } .kpi.goal-bad { --kc: var(--bad); }
   .kpi .goal { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; font-size: 12px; color: var(--muted); margin-top: 2px; }
   .kpi .goal b { font-weight: 600; } .kpi .goal-ok b { color: var(--good); } .kpi .goal-near b { color: var(--warn); } .kpi .goal-bad b { color: var(--bad); }
   .weekly { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 12px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; background: var(--surface); font-size: 13.5px; color: var(--text-2); }
@@ -802,9 +803,57 @@
     #raPrint .pp-chart.tall { grid-column: 1 / -1; }
     #raPrint .pp-chart figcaption { font-weight: 600; font-size: 9.5pt; color: #1f3864; } #raPrint .pp-chart figcaption small { display: block; font-weight: 400; font-size: 7.5pt; color: #627083; }
     #raPrint .pp-chart img { max-width: 100%; margin: 4px 0 0; }
+    #raPrint { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #raPrint .pp-gauges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    #raPrint .pp-gauge { border: 1px solid #c3cdd9; border-radius: 6px; padding: 5px 6px; display: grid; gap: 1px; break-inside: avoid; }
+    #raPrint .pp-gauge span { font-size: 8pt; color: #364354; line-height: 1.2; min-height: 2.4em; } #raPrint .pp-gauge small { font-size: 7pt; color: #627083; }
+    #raPrint .pp-gauge svg { width: 100%; height: auto; }
+    #raPrint .pp-wide { grid-column: 1 / -1; }
+    #raPrint table.heat { border-collapse: separate; border-spacing: 2px; font-size: 7.5pt; margin: 4px 0; }
+    #raPrint table.heat th, #raPrint table.heat td { border: 0; padding: 3px 4px; text-align: center; background: none; }
+    #raPrint table.heat tbody th, #raPrint table.heat tfoot th { text-align: left; color: #364354; font-weight: 400; }
+    #raPrint table.heat td.htot { font-weight: 700; } #raPrint table.heat td.hz { color: #c3cdd9; }
+    #raPrint .heat-legend { display: none; }
     #raPrint .pp-foot { margin-top: 12px; font-size: 7.5pt; color: #627083; text-align: right; }
   }
 
+  /* ---------- Painel mais visual: velocímetros, mapa de calor, cartões e gráficos ---------- */
+  .kpi-gauge .gauge { width: 100%; max-width: 230px; align-self: center; margin: -2px 0 -6px; }
+  .gauge { display: block; } .gauge text { font-family: var(--sans); }
+  [data-goalflip] { background: none; border: 0; padding: 0 2px; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+  .gstrip { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 12px 14px 14px; margin-bottom: 14px; }
+  .gstrip-head { display: flex; align-items: baseline; gap: 6px 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .gstrip-head h2 { margin: 0; font-size: 14px; } .gstrip-sub { color: var(--muted); font-size: 12.5px; }
+  .gstrip-head .grow { flex: 1; } .gstrip-head .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 2px 4px; }
+  .gstrip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+  .gcard { border: 1px solid var(--border); border-top: 3px solid var(--border-strong); border-radius: 10px; padding: 9px 10px 8px; background: var(--raised); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .gcard.ok { border-top-color: var(--good); } .gcard.bad { border-top-color: var(--bad); }
+  .gname { font-size: 12.5px; color: var(--text-2); line-height: 1.3; min-height: 2.6em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .gmeta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; font-size: 11.5px; color: var(--muted); }
+  .gmeta .up { color: var(--good); } .gmeta .down { color: var(--bad); }
+  @media (max-width: 600px) { .gstrip-grid { grid-template-columns: 1fr 1fr; gap: 8px; } .gcard { padding: 8px 8px 6px; } .gname { font-size: 11.5px; } .gmeta { font-size: 10.5px; } .gstrip { padding: 10px; } }
+  .charts .chart-card.wide { grid-column: 1 / -1; }
+  .chart-card.heat-card .body, .heat-body { height: auto !important; min-height: 120px; }
+  .heat-wrap { overflow-x: auto; }
+  table.heat { border-collapse: separate; border-spacing: 3px; width: 100%; font-size: 12.5px; }
+  table.heat th { font-weight: 500; color: var(--muted); text-align: center; white-space: nowrap; padding: 4px 6px; }
+  table.heat tbody th, table.heat tfoot th { text-align: left; color: var(--text-2); max-width: 190px; overflow: hidden; text-overflow: ellipsis; position: sticky; left: 0; background: var(--surface); z-index: 1; }
+  table.heat td { text-align: center; padding: 7px 6px; border-radius: 5px; font-variant-numeric: tabular-nums; min-width: 44px; white-space: nowrap; }
+  table.heat td.hz { color: var(--muted); opacity: .5; }
+  table.heat td.htot { font-weight: 600; color: var(--text); background: var(--raised); }
+  .heat-legend { display: flex; align-items: center; gap: 8px; justify-content: flex-end; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+  .heat-legend i { width: 120px; height: 8px; border-radius: 4px; display: block; }
+  .heat-err { color: var(--muted); font-size: 13px; padding: 20px 4px; }
+  @media (hover: hover) {
+    .chart-card .panel-head { position: relative; }
+    .chart-card .panel-head > .row.nowrap { position: absolute; top: 8px; right: 10px; z-index: 2; background: var(--raised); border: 1px solid var(--border); border-radius: 8px; padding: 3px; box-shadow: 0 6px 18px rgba(0,0,0,.18); opacity: 0; transition: opacity .15s; }
+    .chart-card:hover .panel-head > .row.nowrap, .chart-card:focus-within .panel-head > .row.nowrap { opacity: 1; }
+  }
+  .chart-card { transition: border-color .15s; } .chart-card:hover { border-color: var(--border-strong); }
+  .apresenta .ap-heat { overflow: auto; display: flex; flex-direction: column; justify-content: center; }
+  .apresenta table.heat { font-size: clamp(13px, 1.3vw, 19px); } .apresenta table.heat tbody th, .apresenta table.heat tfoot th { background: var(--bg); }
+  .apresenta .gstrip-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1.6vw; flex: 1; align-content: center; }
+  .apresenta .gname { font-size: clamp(14px, 1.3vw, 19px); } .apresenta .gmeta { font-size: clamp(12px, 1.1vw, 16px); }
   /* ---------- Tema claro (Configurações › Aparência, ou o botão ☀️/🌙) ---------- */
   :root[data-theme="light"] {
     color-scheme: light;
@@ -1365,7 +1414,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <div class="bfield"><label for="bGroup">Agrupar por</label>
         <select class="ctl" id="bGroup">${groupOpts.map(i => `<option value="${i}" ${i === d.label ? "selected" : ""}>${esc(sh.columns[i])}${isDateCol(sh, i) ? " (por período)" : ""}</option>`).join("")}</select></div>
       ${isDateCol(sh, d.label) ? `<div class="bfield"><label>Período</label>${seg("dateGroup", [["dia", "Dia"], ["mes", "Mês"], ["ano", "Ano"]], d.dateGroup || "mes")}</div>` : ""}
-      <div class="bfield"><label>Tipo</label>${seg("type", [["bar", "Barras"], ["rank", "Ranking"], ["line", "Linhas"], ["doughnut", "Rosca"]], d.type)}</div>
+      <div class="bfield"><label>Tipo</label>${seg("type", [["bar", "Barras"], ["rank", "Ranking"], ["line", "Linhas"], ["doughnut", "Rosca"], ...(periodInfo(sh) && !isDateCol(sh, d.label) && d.label !== periodCol(sh) ? [["heat", "Mapa de calor"]] : [])], d.type)}</div>
       <div class="bfield"><label>Mostrar</label>${seg("top", [[0, "Todos"], [5, "Top 5"], [10, "Top 10"], [20, "Top 20"]], d.top || 0)}</div>
       <div class="bpreview"><span>Vai aparecer como</span><b>${esc(preview.title)}</b><small>${esc(unitText(sh, preview))}</small></div>`;
   }
@@ -1421,6 +1470,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <div class="bfield"><label for="cMeta">Meta <span class="opt">(opcional)</span></label>
         <input class="ctl free" id="cMeta" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(d.goalTxt || "")}" placeholder="ex.: 95%, até 48 h, no mínimo 30, até R$ 50.000" autocomplete="off">
         <small class="understood" id="hMeta"></small></div>
+      <div class="bfield"><label>Mostrar como</label><div class="seg big" role="group" aria-label="Mostrar como">${[["num", "Número"], ["gauge", "Velocímetro"]].map(([v, l]) => `<button type="button" data-cstyle="${v}" aria-pressed="${(d.style || "num") === v}">${l}</button>`).join("")}</div><small class="understood">${(d.style === "gauge") ? "O ponteiro mostra o valor; as faixas verde, amarela e vermelha seguem a meta." : ""}</small></div>
       <div class="bfield"><label for="cTitle">Título <span class="opt">(opcional)</span></label><input class="ctl free" id="cTitle" value="${esc(d.title || "")}" placeholder="" autocomplete="off"></div>
       ${d.editing ? `<div class="bfield"><label>Posição</label><div class="row"><button type="button" class="btn" data-cact="left" ${pos <= 0 ? "disabled" : ""}>◀ Para a esquerda</button><button type="button" class="btn" data-cact="right" ${pos >= cards.length - 1 ? "disabled" : ""}>Para a direita ▶</button></div></div>` : ""}
       <div class="bpreview" id="cPreview"></div>`;
@@ -1531,6 +1581,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const auto = cdraft.editing && !list.some(c => c.id === cdraft.editing) ? defaultCards(sh).findIndex(c => c.id === cdraft.editing) : -1;
       const card = { id: uid(), kind: cdraft.kind || "data", col: cdraft.col, agg: cdraft.col < 0 ? "count" : cdraft.agg, where: cdraft.where, range: cdraft.range || null, cmp: cdraft.cmp || "auto", title: (cdraft.title || "").trim() };
       if (cdraft.goal && card.kind !== "tasks") { card.goal = cdraft.goal; card.goalTxt = (cdraft.goalTxt || "").trim(); }
+      if (cdraft.style === "gauge" && card.kind !== "tasks") card.style = "gauge";
       if (card.kind === "tasks") { delete card.col; delete card.agg; delete card.where; }
       const i = auto >= 0 ? auto : list.findIndex(c => c.id === cdraft.editing);
       if (i >= 0) { card.id = list[i].id; list[i] = card; } else list.splice(list.findIndex(c => c.kind === "tasks") >= 0 ? list.findIndex(c => c.kind === "tasks") : list.length, 0, card);
@@ -1917,7 +1968,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
   const stripMonths = n => n.replace(MONTH_RE(), " ").replace(/\b(no |do |o )?(ultimo mes|mes passado|este mes|mes atual)\b/g, " ").replace(/\s+/g, " ").trim();
   // Palavras que o interpretador de gráficos conhece; sobrando outras, o pedido vai para a IA (quando disponível).
-  const CHART_WORDS = new Set(("de do da dos das por e o a os as em no na nos nas com um uma para pra que quero queria criar crie cria faca faz fazer gerar gere gera monte montar mostrar mostre mostra ver exibir exiba grafico graficos pizza rosca donut torta barra barras coluna colunas linha linhas ranking top lista tabela quantidade numero total soma somar media medio medias contagem qtd quantos quantas cada mes meses ano anos dia dias periodo mensal anual diario evolucao tendencia versus vs x contra comparando comparar comparacao comparativo entre me novo nova adicionar adiciona colocar coloca painel mais maiores principais primeiros registro registros o.s os ao longo tempo valor valores so apenas somente").split(" "));
+  const CHART_WORDS = new Set(("de do da dos das por e o a os as em no na nos nas com um uma para pra que quero queria criar crie cria faca faz fazer gerar gere gera monte montar mostrar mostre mostra ver exibir exiba grafico graficos pizza rosca donut torta barra barras coluna colunas linha linhas ranking top lista tabela mapa calor heatmap quantidade numero total soma somar media medio medias contagem qtd quantos quantas cada mes meses ano anos dia dias periodo mensal anual diario evolucao tendencia versus vs x contra comparando comparar comparacao comparativo entre me novo nova adicionar adiciona colocar coloca painel mais maiores principais primeiros registro registros o.s os ao longo tempo valor valores so apenas somente").split(" "));
   function chartUnderstood(sh, n) {
     const vh = valuesIn(sh, n)[0];
     const vStems = new Set(vh ? vh.vals.flatMap(v => stemPhrase(v).split(" ")) : []);
@@ -1938,7 +1989,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const parts = n.split(/\s+(?:por|de cada|em cada|para cada|agrupado por|separado por)\s+/);
     let measureText = parts.length > 1 ? parts.slice(0, -1).join(" ") : n;
     let groupText = parts.length > 1 ? parts[parts.length - 1] : "";
-    groupText = groupText.replace(/\s+(em|no|na|como|tipo|usando)\s+(pizza|rosca|barras?|linhas?|ranking|lista).*$/, "").replace(/\b(top\s*\d+)\b/, "").trim();
+    groupText = groupText.replace(/\s+(em|no|na|como|tipo|usando)\s+(pizza|rosca|barras?|linhas?|ranking|lista|mapa de calor|calor).*$/, "").replace(/\b(top\s*\d+)\b/, "").replace(/\s+e\s+(mes|meses)$/, "").trim();
     // Agrupamento
     const dateCols = sh.columns.map((_, i) => i).filter(i => isDateCol(sh, i));
     if (/^(mes|meses|mensal|ano|anos|anual|dia|dias|diario|periodo|data)\b/.test(groupText)) {
@@ -1980,6 +2031,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if (range) out.range = range;
     // Tipo
     const period = isDateCol(sh, out.label) || out.label === periodCol(sh);
+    if (/calor|heatmap/.test(n0)) { if (!heatChartFrom(sh, out)) return { error: "Para o mapa de calor preciso de uma coluna de categoria (ex.: Setor) e de datas." }; return out; }
     if (/pizza|rosca|donut|torta/.test(n0) && !out.split) out.type = "doughnut";
     else if ((/ranking|lista|tabela/.test(n0) || (out.top && !/barra|coluna/.test(n0))) && !out.split) out.type = "rank";
     else if (/linha|evolucao|tendencia|ao longo/.test(n0) || period && !/barra|coluna|versus|\bvs\b|\bx\b|contra|compar/.test(n0)) out.type = "line";
@@ -2173,6 +2225,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       </div>
       ${weeklyHtml(sh)}
       ${attentionHtml(sh)}
+      ${gaugeStripHtml(sh)}
       <div class="kpis" id="kpis"></div>
       ${filterBar(sh)}
       <div class="charts-head">
@@ -2184,19 +2237,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       </div>
       <div class="charts">
         ${myCharts.length ? myCharts.map(c => `
-          <section class="panel chart-card">
+          <section class="panel chart-card${c.type === "heat" || c.type === "line" && (isDateCol(sh, c.label) || c.label === periodCol(sh)) ? " wide" : ""}${c.type === "heat" ? " heat-card" : ""}">
             <div class="panel-head">
               <div><h2>${esc(c.title)}</h2><div class="sub">${esc(unitText(sh, c))}</div></div>
               <div class="row nowrap">
                 <div class="seg" role="group" aria-label="Tipo de gráfico">
-                  ${[["bar", "Barras"], ["rank", "Ranking"], ["line", "Linhas"], ["doughnut", "Rosca"]].map(([t, l]) =>
+                  ${[["bar", "Barras"], ["rank", "Ranking"], ["line", "Linhas"], ["doughnut", "Rosca"], ["heat", "Calor"]].map(([t, l]) =>
                     `<button data-ctype="${t}" data-chart="${c.id}" aria-pressed="${c.type === t}">${l}</button>`).join("")}
                 </div>
                 <button class="icon-btn" data-editchart="${c.id}" title="Editar gráfico" aria-label="Editar gráfico">${ICONS.edit}</button>
                 <button class="icon-btn" data-delchart="${c.id}" title="Remover gráfico" aria-label="Remover gráfico">${ICONS.x}</button>
               </div>
             </div>
-            <div class="body ${c.type === "rank" ? "rank-body" : ""}">${c.type === "rank" ? `<ol class="rank" id="r_${c.id}"></ol>` : `<canvas id="c_${c.id}" role="img" aria-label="${esc(c.title)}"></canvas>`}</div>
+            <div class="body ${c.type === "rank" ? "rank-body" : c.type === "heat" ? "heat-body" : ""}">${c.type === "rank" ? `<ol class="rank" id="r_${c.id}"></ol>` : c.type === "heat" ? `<div id="h_${c.id}"></div>` : `<canvas id="c_${c.id}" role="img" aria-label="${esc(c.title)}"></canvas>`}</div>
           </section>`).join("") : `<div class="panel empty">Nenhum gráfico ainda. Clique em <b>Novo gráfico</b> ou peça no assistente, por exemplo <code>${esc(chartExamples(sh)[0])}</code>.</div>`}
       </div>`;
   }
@@ -2213,7 +2266,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function chartTitle(sh, c) {
     const m = c.values.map(v => v < 0 ? countLabel(sh) : `${useAvg(sh, v, c.agg) ? "Média de " : ""}${useAvg(sh, v, c.agg) ? sh.columns[v].toLowerCase() : sh.columns[v]}`).join(" e ");
     const g = isDateCol(sh, c.label) ? ({ ano: "ano", dia: "dia" }[c.dateGroup] || "mês") : sh.columns[c.label].toLowerCase();
-    const t = `${c.top ? `Top ${c.top}: ` : ""}${m} por ${g}`;
+    const t = `${c.top ? `Top ${c.top}: ` : ""}${m} por ${g}${c.type === "heat" ? " e mês" : ""}`;
     let s = t.charAt(0).toUpperCase() + t.slice(1);
     if (c.split) s += `: ${c.split.vals.join(" x ")}`;
     if (c.where) s += ` · ${c.where.vals ? c.where.vals.join(" x ") : c.where.val}`;
@@ -2224,6 +2277,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
   function unitText(sh, c) {
     const what = c.values.map(v => v < 0 ? `contagem de ${countLabel(sh) === "O.S." ? "O.S." : "registros"}` : `${useAvg(sh, v, c.agg) ? "média" : "soma"} de ${sh.columns[v]}${isMoney(sh, v) ? " em R$" : isDur(sh, v) ? " em horas" : ""}`).join(" · ");
+    if (c.type === "heat") return `${what} · ${sh.columns[c.label]?.toLowerCase() || ""} nas linhas, meses nas colunas · cor mais forte = maior`;
     return `${what} · agrupado por ${groupLabel(sh, c.label, c.dateGroup)}${c.top ? ` · só os ${c.top} maiores` : ""}`;
   }
   function aggregate(sh, labelCol, valueCol, rows, agg = "auto", dateGroup = "mes") {
@@ -2529,12 +2583,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       }
     }
     const huge = cd.col >= 0 && Math.abs(v) >= 1e8 && !isMoney(sh, cd.col);
-    return `<div class="panel kpi${goalClass(sh, cd, v)}" data-card="${cd.id}" role="button" tabindex="0" aria-label="Editar cartão ${esc(cardTitle(sh, cd))}">${tools}<span class="lbl" title="${esc(cardTitle(sh, cd))}">${esc(cardTitle(sh, cd))}</span><span class="val" title="${esc(cd.col >= 0 && cd.agg !== "count" ? fmtCol(sh, cd.col, v) : nfNum.format(v))}">${cardFormat(sh, cd, v)}</span>`
+    if (cd.style === "gauge") return `<div class="panel kpi kpi-gauge${goalClass(sh, cd, v)}" style="--kc: var(--s${i % 5 + 1})" data-card="${cd.id}" role="button" tabindex="0" aria-label="Editar cartão ${esc(cardTitle(sh, cd))}">${tools}<span class="lbl" title="${esc(cardTitle(sh, cd))}">${esc(cardTitle(sh, cd))}</span>${cardGaugeHtml(sh, cd, v)}${delta}${goalLine(sh, cd, v)}</div>`;
+    return `<div class="panel kpi${goalClass(sh, cd, v)}" style="--kc: var(--s${i % 5 + 1})" data-card="${cd.id}" role="button" tabindex="0" aria-label="Editar cartão ${esc(cardTitle(sh, cd))}">${tools}<span class="lbl" title="${esc(cardTitle(sh, cd))}">${esc(cardTitle(sh, cd))}</span><span class="val" title="${esc(cd.col >= 0 && cd.agg !== "count" ? fmtCol(sh, cd.col, v) : nfNum.format(v))}">${cardFormat(sh, cd, v)}</span>`
       + (huge ? `<div class="delta" style="margin-top:2px"><span class="down">⚠ Valor muito alto. É um código?</span></div><button class="btn" style="margin-top:6px;align-self:flex-start" data-suggest="${esc(sh.columns[cd.col].toLowerCase())} é código">Marcar como código</button>` : "")
       + `${delta}${goalLine(sh, cd, v)}</div>`;
   }
 
   function drawChart(sh, c, rows, tok, series) {
+    if (c.type === "heat") { const el = $("#h_" + c.id); if (el) el.innerHTML = heatHtml(sh, c, rows, tok("--accent")); return; }
     const cp = withPeriod(sh, c);
     const { aggs, labels, isPeriod } = chartData(sh, c, cp.where || cp.range ? cardRows(sh, cp, rows) : rows); // gráfico pode ter filtro/mês próprios (ou o período do painel)
     const round = c.type === "doughnut";
@@ -2560,7 +2616,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const datasets = vals.map((a, i) => ({
       label: c.split ? c.split.vals[i] : measureLabel(sh, c.values[i], c.agg),
       data: labels.map(l => a.get(l) || 0),
-      backgroundColor: round ? labels.map((l, j) => /^Outros/.test(l) ? tok("--border-strong") : series[j]) : (c.type === "line" ? series[i] + "22" : series[i]),
+      backgroundColor: round ? labels.map((l, j) => /^Outros/.test(l) ? tok("--border-strong") : series[j]) : c.type === "line" ? (ctx => { const a = ctx.chart.chartArea; if (!a) return series[i] + "22"; const gr = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom); gr.addColorStop(0, series[i] + "55"); gr.addColorStop(1, series[i] + "05"); return gr; }) : series[i],
       borderColor: round ? tok("--surface") : series[i],
       borderWidth: round ? 3 : 2,
       borderRadius: c.type === "bar" ? 5 : 0,
@@ -3466,6 +3522,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const sh = sheet(); if (!sh) return S;
     const f = state.filter, rows = filteredRows(sh);
     S.push({ t: "capa", titulo: sh.name, sub: [filterOn(sh) ? filterLabel(sh) : "", `${nfNum.format(rows.length)} registros`, new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })].filter(Boolean).join(" · ") });
+    if (gaugeData(sh)?.items.length) S.push({ t: "gauges" });
     if (cardsFor(sh).length) S.push({ t: "kpis" });
     state.charts.filter(c => c.sheetId === sh.id).forEach(c => S.push({ t: "chart", id: c.id }));
     return S;
@@ -3473,10 +3530,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const apBadge = (ok, txt) => `<span class="ra-badge ${ok ? "ok" : ok === false ? "bad" : "neu"}">${esc(txt)}</span>`;
   function apSlideHtml(s) {
     if (s.t === "capa") return `<div class="ap-capa"><small>Assistente de Gestão</small><h1>${esc(s.titulo)}</h1><p>${esc(s.sub)}</p></div>`;
+    if (s.t === "gauges") { const G = gaugeData(sheet()); return G ? `<h2>Indicadores de ${esc(raMonthShort(G.month))}</h2><p class="ap-sub">${G.items.filter(y => y.ok).length} de ${G.items.length} na meta</p>${gaugeStripHtml(sheet(), true)}` : ""; }
     if (s.t === "kpis") { const sh = sheet(), rows = filteredRows(sh); return `<h2>Indicadores</h2><div class="kpis ap-kpis">${cardsFor(sh).map((cd, i) => cardHtml(sh, cd, rows, i)).join("")}</div>`; }
     if (s.t === "chart") {
       const sh = sheet(), c = state.charts.find(x => x.id === s.id); if (!c) return "";
-      return `<h2>${esc(c.title)}</h2><p class="ap-sub">${esc(unitText(sh, c))}</p><div class="ap-chart ${c.type === "rank" ? "ap-rank" : ""}">${c.type === "rank" ? `<ol class="rank" id="r_${c.id}"></ol>` : `<canvas id="c_${c.id}" role="img" aria-label="${esc(c.title)}"></canvas>`}</div>`;
+      return `<h2>${esc(c.title)}</h2><p class="ap-sub">${esc(unitText(sh, c))}</p><div class="ap-chart ${c.type === "rank" ? "ap-rank" : c.type === "heat" ? "ap-heat" : ""}">${c.type === "rank" ? `<ol class="rank" id="r_${c.id}"></ol>` : c.type === "heat" ? `<div id="h_${c.id}"></div>` : `<canvas id="c_${c.id}" role="img" aria-label="${esc(c.title)}"></canvas>`}</div>`;
     }
     const r = state.ra;
     if (s.t === "raResumo") {
@@ -3774,6 +3832,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if (sh && (m = n.match(/^(?:abrir|usar|mostrar|aplicar|ir para)\s+(?:a\s+)?visao\s+(.+)$/))) { const v = viewsOf(sh).find(x => norm(x.name) === m[1].trim()) || viewsOf(sh).find(x => norm(x.name).includes(m[1].trim())); if (!v) return say(`Não achei a visão “${esc(m[1])}”. Digite ${code("visões")} para ver as salvas.`, "bot", "err"); applyView(v.id); return say(`Visão <b>★ ${esc(v.name)}</b>: ${esc(filterLabel(sh))}.`); }
     if (/^(capa|inicio|tela inicial|abertura)$/.test(n)) { showCover(); return say("Abri a capa."); }
     if (!nested && (qFicha(raw) || qSemana(raw) || qConferir(raw))) return;
+    if (sh && /^(mostrar|ver|ligar|voltar|exibir|abrir) (os )?(velocimetros|indicadores do mes)$/.test(n)) { if (state.gaugeHide) delete state.gaugeHide[sh.id]; goto("painel"); return say(gaugeData(sh)?.items.length ? "Velocímetros dos indicadores do mês no alto do painel." : "Não consegui calcular os indicadores com esta planilha. Confira as colunas em <b>Relatório</b> → Preencher automaticamente.", "bot", gaugeData(sh)?.items.length ? "" : "err"); }
+    if (sh && /^(esconder|ocultar|tirar|desligar) (os )?(velocimetros|indicadores do mes)$/.test(n)) { state.gaugeHide = { ...(state.gaugeHide || {}), [sh.id]: true }; render(); return say(`Escondi os velocímetros. Para voltar: ${code("mostrar velocímetros")}.`); }
     if ((m = n.match(/^(?:usar |mudar para |trocar para |por |colocar |ativar |ligar )?(?:o )?(?:tema|modo|fundo|visual) (claro|branco|escuro|preto|noturno|automatico|do aparelho|igual ao aparelho|do sistema)$/))) { const v = /claro|branco/.test(m[1]) ? "claro" : /escuro|preto|noturno/.test(m[1]) ? "escuro" : "auto"; applyTema(v); return say(v === "auto" ? "Tema igual ao do aparelho: claro de dia, escuro quando o aparelho estiver no modo escuro." : `Tema ${v} ligado. Para trocar: botão ${v === "claro" ? "🌙" : "☀️"} no alto do chat, ou ⚙️ Configurações › Aparência.`); }
     if (/^(imprimir|salvar em pdf|gerar pdf|pdf)( (o )?painel)?$|^imprimir (o )?painel( em pdf)?$/.test(n) && state.sheets.length) { if (state.view !== "painel") goto("painel"); painelPrint(); return say("Abri a impressão do painel. Escolha <b>Salvar como PDF</b> para guardar o arquivo."); }
     if (!DEMO && /^(abrir |ver |fazer |montar |novo )?(o )?relatorio( de analise critica| mensal| de indicadores)?$|^analise critica$/.test(n)) { goto("relatorio"); return say(`Abri o <b>relatório de análise crítica</b> (${esc(raEnsure().periodo)}). Preencha os números de cada indicador; os textos podem ser gerados com <b>Gerar texto</b> e o relatório sai em Word ou PDF.`); }
@@ -4047,7 +4107,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       return say(`Cartão <b>${esc(cardTitle(sh, cd))}</b> adicionado: ${esc(cardFormat(sh, cd, cardValue(sh, cd, filteredRows(sh))))}. Clique no lápis dele para mudar título, filtro ou posição.`);
     }
     if (/^(criar|cria|novo|nova|adicionar|fazer|faz|gerar|gera|montar|quero)?\s*(um\s+)?(novo\s+)?grafico$/.test(n)) { openBuilder(); return say("Abri o montador de gráfico. Escolha o que medir e como agrupar."); }
-    const chartIntent = !/^(nova|criar|cria|adicionar)\s+tarefa|^concluir|^(abrir|apagar|excluir|remover)\s+planilha/.test(n) && (/grafico|pizza|rosca|ranking|\btop\s*\d/.test(n)
+    const chartIntent = !/^(nova|criar|cria|adicionar)\s+tarefa|^concluir|^(abrir|apagar|excluir|remover)\s+planilha/.test(n) && (/grafico|pizza|rosca|ranking|mapa de calor|heatmap|\btop\s*\d/.test(n)
       || (/ por /.test(` ${n} `) && /^(mostrar|mostre|mostra|quero|ver|exibir|quantos|quantas|quantidade|numero|total|qtd|media|contar|conte|distribuicao|evolucao|comparar|o\.?s\b|os\b)/.test(n))
       || / por /.test(` ${n} `) && chartColsIn(sh, n.split(" por ")[0]).length > 0);
     if (chartIntent) {
@@ -5304,12 +5364,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     }).join("");
     const A = attentionData(sh);
     const att = A ? A.items.map(x => `<div class="pp-kpi${(x.n ?? x.rows.length) ? (x.bad ? " bad" : " near") : " ok"}"><span>${esc(x.t)}</span><b>${nfNum.format(x.n ?? x.rows.length)}</b><small>${esc(x.d)}</small></div>`).join("") : "";
-    const charts = state.charts.filter(c => c.sheetId === sh.id).map(c => { const img = printChartImg(sh, c, rows); return img ? `<figure class="pp-chart"><figcaption>${esc(c.title)}<small>${esc(unitText(sh, c))}</small></figcaption><img src="${img.url}" alt="${esc(c.title)}"></figure>` : ""; }).join("");
+    const charts = state.charts.filter(c => c.sheetId === sh.id).map(c => { if (c.type === "heat") return `<figure class="pp-chart pp-wide"><figcaption>${esc(c.title)}<small>${esc(unitText(sh, c))}</small></figcaption>${heatHtml(sh, c, rows, "#2a66d0")}</figure>`; const img = printChartImg(sh, c, rows); return img ? `<figure class="pp-chart"><figcaption>${esc(c.title)}<small>${esc(unitText(sh, c))}</small></figcaption><img src="${img.url}" alt="${esc(c.title)}"></figure>` : ""; }).join("");
     let box = $("#raPrint"); if (!box) { box = document.createElement("div"); box.id = "raPrint"; document.body.appendChild(box); }
     box.innerHTML = `<div class="pp">
       <h1 class="rp-title">Painel · ${esc(sh.name)}</h1>
       <p class="rp-sub">${esc(now.toLocaleDateString("pt-BR", { dateStyle: "long" }))} · ${nfNum.format(rows.length)} ${countLabel(sh) === "O.S." ? "O.S." : "registros"}${fl ? ` · Filtros: ${esc(fl)}` : ""}</p>
       ${att ? `<h3>Atenção hoje</h3><div class="pp-kpis">${att}</div>` : ""}
+      ${gaugePrintHtml(sh)}
       ${cardRowsHtml ? `<h3>Indicadores</h3><div class="pp-kpis">${cardRowsHtml}</div>` : ""}
       ${charts ? `<h3>Gráficos</h3><div class="pp-charts">${charts}</div>` : ""}
       <p class="pp-foot">Gerado pelo Assistente de Gestão em ${esc(now.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }))}.</p>
@@ -5534,6 +5595,153 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if (was !== document.documentElement.dataset.theme && typeof render === "function" && chatReady) render(); // redesenha os gráficos com as cores novas
   }
   try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (temaPref() === "auto") applyTema(); }); } catch {}
+
+  /* =====================================================================
+     Painel mais visual: velocímetros de meta (nos cartões e nos indicadores do mês)
+     e mapa de calor (categoria x mês).
+     ===================================================================== */
+
+  // ---------- Velocímetro (SVG, sem biblioteca: fica nítido e sai na impressão) ----------
+  function niceMax(x) {
+    if (!(x > 0)) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(x))), n = x / p;
+    return (n <= 1 ? 1 : n <= 1.5 ? 1.5 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 3 ? 3 : n <= 4 ? 4 : n <= 5 ? 5 : n <= 6 ? 6 : n <= 8 ? 8 : 10) * p;
+  }
+  const GAUGE_PAL = { good: "var(--good)", warn: "var(--warn)", bad: "var(--bad)", track: "var(--grid)", ink: "var(--text)", muted: "var(--muted)" };
+  const GAUGE_PRINT = { good: "#1e7b46", warn: "#c98a00", bad: "#c0392b", track: "#e5e9ef", ink: "#111a25", muted: "#627083" };
+  // v = valor, max = fim da escala, goal = meta, low = quanto menor melhor; txt = valor escrito.
+  function gaugeSvg({ v, max, goal, low, txt, minTxt = "0", maxTxt = "", pal = GAUGE_PAL, label = "" }) {
+    const cx = 100, cy = 96, R = 76, sw = 15, clamp = f => Math.min(1, Math.max(0, f));
+    const pt = (f, r = R) => { const a = Math.PI * (1 - clamp(f)); return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; };
+    const arc = (f0, f1, color, op = 1) => { f0 = clamp(f0); f1 = clamp(f1); if (f1 - f0 < 0.002) return ""; const [x0, y0] = pt(f0), [x1, y1] = pt(f1); return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${color}" stroke-opacity="${op}" stroke-width="${sw}" fill="none"/>`; };
+    const g = goal != null && max ? goal / max : null, f = max ? v / max : 0;
+    const zones = g == null ? [[0, 1, pal.track, 1]]
+      : low ? [[0, g, pal.good, .9], [g, g * 1.1, pal.warn, .9], [g * 1.1, 1, pal.bad, .9]]
+      : [[0, g * 0.9, pal.bad, .9], [g * 0.9, g, pal.warn, .9], [g, 1, pal.good, .9]];
+    const [nx, ny] = pt(f, R - sw / 2 - 5);
+    const tick = g == null ? "" : (() => { const [a, b] = pt(g, R + sw / 2 + 4), [c, d] = pt(g, R - sw / 2 - 2); return `<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="${pal.ink}" stroke-width="2.5" stroke-linecap="round"/>`; })();
+    return `<svg class="gauge" viewBox="0 0 200 134" role="img" aria-label="${esc(label || txt)}">
+      ${arc(0, 1, pal.track, 1)}${zones.map(z => arc(...z)).join("")}${tick}
+      <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${pal.ink}" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="${cx}" cy="${cy}" r="7" fill="${pal.ink}"/>
+      <text x="${cx - R}" y="${cy + 17}" text-anchor="middle" font-size="10" fill="${pal.muted}">${esc(minTxt)}</text>
+      <text x="${cx + R}" y="${cy + 17}" text-anchor="middle" font-size="10" fill="${pal.muted}">${esc(maxTxt)}</text>
+      <text x="${cx}" y="${cy + 33}" text-anchor="middle" font-size="23" font-weight="700" fill="${pal.ink}">${esc(txt)}</text>
+    </svg>`;
+  }
+  // Escala do velocímetro de um cartão: percentual vai de 0 a 100; o resto, até um pouco acima da meta/valor.
+  function cardGaugeMax(sh, cd, v) {
+    const pct = cd.col >= 0 && cd.agg !== "count" && isPct(sh, cd.col);
+    if (pct && v <= 100 && (cd.goal?.v ?? 0) <= 100) return 100;
+    return niceMax(Math.max(Math.abs(v), cd.goal?.v || 0) * 1.25);
+  }
+  function cardGaugeHtml(sh, cd, v, pal) {
+    const max = cardGaugeMax(sh, cd, v);
+    return gaugeSvg({ v: Math.max(0, v), max, goal: cd.goal?.v, low: cd.goal?.low, txt: cardFormat(sh, cd, v), maxTxt: cardFormat(sh, cd, max), pal, label: cardTitle(sh, cd) });
+  }
+
+  // ---------- Indicadores do mês em velocímetros (os mesmos do Relatório) ----------
+  function gaugeData(sh) {
+    if (!sh || DEMO || state.gaugeHide?.[sh.id]) return null;
+    let ev; try { ev = raEvolution(); } catch { return null; }
+    if (!ev || ev.sh.id !== sh.id || !ev.rows.length) return null;
+    let mi = 11; while (mi >= 0 && !ev.rows.some(x => x.vals[mi] != null)) mi--;
+    if (mi < 0) return null;
+    const items = ev.rows.filter(x => x.vals[mi] != null).map(x => {
+      const v = x.vals[mi], meta = raNum(raCalc(x.i).meta), low = x.i.sentido === "menor", pct = x.i.un === "%";
+      const max = pct && v <= 100 ? 100 : niceMax(Math.max(v, meta || 0) * 1.3);
+      const prev = mi > 0 ? x.vals[mi - 1] : null;
+      return { x, v, meta, low, max, ok: x.ok[mi], prev };
+    });
+    return { ev, mi, month: ev.months[mi], items };
+  }
+  function gaugeStripHtml(sh, bare) {
+    const G = gaugeData(sh); if (!G || !G.items.length) return "";
+    const okN = G.items.filter(y => y.ok).length;
+    const grid = `<div class="gstrip-grid">${G.items.map(y => gaugeCardHtml(G, y)).join("")}</div>`;
+    if (bare) return grid;
+    return `<section class="gstrip" aria-label="Indicadores do mês">
+      <div class="gstrip-head"><h2>Indicadores de ${esc(raMonthShort(G.month))}</h2><span class="gstrip-sub">${okN} de ${G.items.length} na meta · os mesmos do Relatório, pela planilha inteira</span>
+        <span class="grow"></span><button type="button" class="linkbtn" data-view="relatorio">Ver no relatório</button><button type="button" class="icon-btn" data-gauge="hide" aria-label="Esconder os velocímetros" title="Esconder (pelo chat: mostrar velocímetros)">${ICONS.x}</button></div>
+      ${grid}
+    </section>`;
+  }
+  function gaugeCardHtml(G, y) {
+        const tr = y.prev == null ? "" : y.v === y.prev ? "=" : (y.v > y.prev) === !y.low ? "▲" : "▼";
+        const trCls = tr === "=" || !tr ? "" : (y.v > y.prev) === !y.low ? "up" : "down";
+        return `<div class="gcard ${y.ok ? "ok" : y.ok === false ? "bad" : ""}" title="${esc(y.x.i.nome)}">
+          <div class="gname">${esc(y.x.i.nome)}</div>
+          ${gaugeSvg({ v: y.v, max: y.max, goal: y.meta, low: y.low, txt: raFmt(y.v, y.x.i.un), maxTxt: raFmt(y.max, y.x.i.un), label: y.x.i.nome })}
+          <div class="gmeta"><span>Meta ${y.low ? "≤" : "≥"} ${raFmt(y.meta, y.x.i.un)}</span>${tr ? `<span class="${trCls}">${tr} ${raMonthShort(G.ev.months[G.mi - 1])}: ${raFmt(y.prev, y.x.i.un)}</span>` : ""}</div>
+        </div>`;
+  }
+  function gaugePrintHtml(sh) {
+    const G = gaugeData(sh); if (!G || !G.items.length) return "";
+    return `<h3>Indicadores de ${esc(raMonthShort(G.month))}</h3><div class="pp-gauges">${G.items.map(y => `<div class="pp-gauge"><span>${esc(y.x.i.nome)}</span>${gaugeSvg({ v: y.v, max: y.max, goal: y.meta, low: y.low, txt: raFmt(y.v, y.x.i.un), maxTxt: raFmt(y.max, y.x.i.un), pal: GAUGE_PRINT })}<small>Meta ${y.low ? "≤" : "≥"} ${raFmt(y.meta, y.x.i.un)} · ${y.ok ? "na meta" : "fora da meta"}</small></div>`).join("")}</div>`;
+  }
+
+  // ---------- Mapa de calor: linhas = categoria (ex.: Setor), colunas = meses ----------
+  function heatData(sh, c, rows) {
+    const P = periodInfo(sh);
+    if (!P) return { err: "Para o mapa de calor a planilha precisa de uma coluna de data ou de mês." };
+    const lc = c.label;
+    if (lc == null || lc >= sh.columns.length || isDateCol(sh, lc) || lc === P.col) return { err: "Escolha uma categoria em “Agrupar por” (ex.: Setor). Os meses viram as colunas." };
+    const cp = withPeriod(sh, c);
+    rows = cp.where || cp.range ? cardRows(sh, cp, rows) : rows;
+    const vc = c.values[0] ?? -1, avg = vc >= 0 && useAvg(sh, vc, c.agg);
+    const cells = new Map(), months = new Map(), tot = new Map();
+    rows.forEach(r => {
+      const p = P.of[r]; if (!p || p.order >= 1e6 && P.keys.length > 24) return;
+      const cat = String(sh.rows[r][lc] ?? "").trim() || "(vazio)";
+      const v = vc < 0 ? 1 : cellValue(sh, r, vc).v; if (typeof v !== "number") return;
+      months.set(p.key, p.order);
+      const k = cat + "\u0001" + p.key, o = cells.get(k) || { s: 0, n: 0 }; o.s += v; o.n++; cells.set(k, o);
+      const t = tot.get(cat) || { s: 0, n: 0 }; t.s += v; t.n++; tot.set(cat, t);
+    });
+    const cols = [...months].sort((a, b) => a[1] - b[1]).map(x => x[0]).slice(-12);
+    if (!cols.length) return { err: "Não há linhas com data para montar o mapa." };
+    const get = (cat, col) => { const o = cells.get(cat + "\u0001" + col); return o ? (avg ? o.s / o.n : o.s) : null; };
+    const total = cat => { const t = tot.get(cat); return t ? (avg ? t.s / t.n : t.s) : 0; };
+    let cats = [...tot.keys()].sort((a, b) => total(b) - total(a));
+    const limit = c.top || 12; let other = null;
+    if (cats.length > limit) {
+      const rest = cats.slice(limit - 1); cats = cats.slice(0, limit - 1);
+      if (!avg) { other = { name: `Outros (${rest.length})`, vals: cols.map(col => rest.reduce((s, x) => s + (get(x, col) || 0), 0)), tot: rest.reduce((s, x) => s + total(x), 0) }; }
+    }
+    const lines = cats.map(cat => ({ name: cat, vals: cols.map(col => get(cat, col)), tot: total(cat) }));
+    if (other) lines.push(other);
+    const colTot = cols.map((_, j) => avg ? null : lines.reduce((s, l) => s + (l.vals[j] || 0), 0));
+    const max = Math.max(...lines.flatMap(l => l.vals.filter(v => v != null)), 0);
+    const money = vc >= 0 && isMoney(sh, vc), dur = vc >= 0 && isDur(sh, vc);
+    const fmt = v => v == null ? "" : money ? nfBRLCompact.format(v) : dur ? fmtDur(v) : nfNum.format(Math.round(v * 10) / 10);
+    return { cols, lines, colTot, max, fmt, avg, catName: sh.columns[lc] };
+  }
+  function hexRgb(h) { const m = String(h).trim().match(/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [57, 135, 229]; }
+  function heatHtml(sh, c, rows, base) {
+    const H = heatData(sh, c, rows);
+    if (H.err) return `<div class="heat-err">${esc(H.err)}</div>`;
+    const [r, g, b] = hexRgb(base || getComputedStyle(document.documentElement).getPropertyValue("--accent"));
+    const cell = v => {
+      if (v == null || v === 0) return `<td class="hz">·</td>`;
+      const f = H.max ? v / H.max : 0, a = 0.1 + 0.85 * f;
+      return `<td style="background:rgba(${r},${g},${b},${a.toFixed(2)})${a > 0.55 ? ";color:#fff" : ""}" title="${esc(H.fmt(v))}">${esc(H.fmt(v))}</td>`;
+    };
+    return `<div class="heat-wrap"><table class="heat"><thead><tr><th>${esc(H.catName)}</th>${H.cols.map(k => `<th>${esc(k)}</th>`).join("")}${H.avg ? "" : "<th>Total</th>"}</tr></thead>
+      <tbody>${H.lines.map(l => `<tr><th title="${esc(l.name)}">${esc(l.name)}</th>${l.vals.map(cell).join("")}${H.avg ? "" : `<td class="htot">${esc(H.fmt(l.tot))}</td>`}</tr>`).join("")}</tbody>
+      ${H.avg ? "" : `<tfoot><tr><th>Total</th>${H.colTot.map(v => `<td class="htot">${esc(H.fmt(v))}</td>`).join("")}<td class="htot">${esc(H.fmt(H.lines.reduce((s, l) => s + l.tot, 0)))}</td></tr></tfoot>`}</table></div>
+      <div class="heat-legend"><span>menos</span><i style="background:linear-gradient(90deg, rgba(${r},${g},${b},.1), rgba(${r},${g},${b},.95))"></i><span>mais</span></div>`;
+  }
+  // Cria o mapa de calor pelo chat: "mapa de calor de O.S. por setor"
+  function heatChartFrom(sh, req) {
+    if (req.label != null && (isDateCol(sh, req.label) || req.label === periodInfo(sh)?.col)) {
+      const place = sh.columns.findIndex((col, i) => Q_PLACE.test(norm(col)) && effType(sh, i) === "categoria");
+      const cat = place >= 0 ? place : sh.columns.findIndex((_, i) => effType(sh, i) === "categoria" && !isDateCol(sh, i) && i !== periodCol(sh));
+      if (cat < 0) return false;
+      req.label = cat;
+    }
+    req.type = "heat"; req.split = null; if (req.values.length > 1) req.values = [req.values[0]];
+    return true;
+  }
 
   /* =====================================================================
      Pedidos livres: o que as regras não entendem vai para o Claude, que
@@ -6886,7 +7094,11 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     const main = cats.filter(c => c !== small).sort((a, b) => (uniq(b) >= 3) - (uniq(a) >= 3) || uniq(a) - uniq(b))[0];
     if (main != null) add(uniq(main) > 8 ? "rank" : "bar", main);
     if (small != null) add("doughnut", small);
-    return list.slice(0, 3);
+    const out = list.slice(0, 3);
+    // Lista de O.S. com setor e data: um mapa de calor setor x mês.
+    const place = cats.find(c => Q_PLACE.test(norm(sh.columns[c])) && uniq(c) >= 3);
+    if (place != null && period != null && period >= 0 && uniq(period) > 1) { add("heat", place); out.push(list[list.length - 1]); }
+    return out;
   }
 
   function createFromImport() {
@@ -7293,7 +7505,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (t.dataset.q) { qAction(t.dataset.q, t.dataset.qa); save(); return; }
     if (t.dataset.dic) { dicioAction(t); return; }
     if (t.dataset.run) { const inp = $("#cmdInput"); if (/ $|nova planilha$|gráfico$/.test(t.dataset.run)) { openAssist(); inp.value = t.dataset.run + " "; inp.focus(); } else run(t.dataset.run); return; }
-    if (t.dataset.ctype) { const c = state.charts.find(c => c.id === t.dataset.chart); if (c.values.length > 1 && (t.dataset.ctype === "doughnut" || t.dataset.ctype === "rank")) { toast("Esse tipo mostra só uma medida; usei a primeira."); c.values = [c.values[0]]; c.title = chartTitle(sheet(), c); } c.type = t.dataset.ctype; render(); return; }
+    if (t.dataset.ctype) { const c = state.charts.find(c => c.id === t.dataset.chart); if (c.values.length > 1 && (t.dataset.ctype === "doughnut" || t.dataset.ctype === "rank")) { toast("Esse tipo mostra só uma medida; usei a primeira."); c.values = [c.values[0]]; c.title = chartTitle(sheet(), c); } const wasHeat = c.type === "heat"; if (t.dataset.ctype === "heat") { const sh = sheet(); if (isDateCol(sh, c.label) || c.label === periodCol(sh)) { const req = { label: c.label, values: c.values }; if (!heatChartFrom(sh, req)) { toast("Para o mapa de calor, falta uma coluna de categoria (ex.: Setor)."); return; } c.label = req.label; } c.split = null; c.values = [c.values[0]]; } c.type = t.dataset.ctype; if (wasHeat || c.type === "heat") c.title = chartTitle(sheet(), c); render(); return; }
     if (t.dataset.editchart) { openBuilder(state.charts.find(c => c.id === t.dataset.editchart)); return; }
     if (t.dataset.act === "newchart") { openBuilder(); return; }
     if (t.dataset.editcard) { openCardEditor(t.dataset.editcard); return; }
@@ -7310,6 +7522,8 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (t.dataset.act === "lock") { lockNow(); return; }
     if (t.dataset.att) { attentionShow(t.dataset.att); return; }
     if (t.dataset.act === "printPainel") { painelPrint(); return; }
+    if (t.dataset.cstyle && cdraft) { cdraft.style = t.dataset.cstyle; renderCardEditor(); return; }
+    if (t.dataset.gauge === "hide") { const sh = sheet(); state.gaugeHide = { ...(state.gaugeHide || {}), [sh.id]: true }; render(); toast("Velocímetros escondidos. Pelo chat: mostrar velocímetros"); return; }
     if (t.dataset.act === "tema") { applyTema(isLight() ? "escuro" : "claro"); return; }
     if (t.dataset.act === "ficha") { equipAsk(); return; }
     if (t.dataset.week === "show") { weeklyShow(); return; }
