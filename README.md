@@ -97,6 +97,22 @@ No alto do painel, quando a planilha é de ordens de serviço, o assistente most
 
 Tocar num número mostra a lista no chat, com link para baixar em Excel. Respeita os filtros do painel (ex.: só a UTI).
 
+## Resumo da semana
+
+Na primeira vez que você abre o painel na semana, aparece no topo um **📅 Resumo da semana**: O.S. abertas e fechadas nos últimos 7 dias (com a variação sobre a semana anterior), abertas agora, atrasadas, o setor com mais aberturas e o equipamento que mais pediu conserto. **Ver resumo** mostra os detalhes no chat; **×** esconde até a semana seguinte. Se a planilha for antiga, ele usa a última semana que tem O.S. Pelo chat: `resumo da semana` ou `como foi a semana`.
+
+## Ficha do equipamento
+
+`ficha EQ-1051`, `ficha monitor` ou **🔎 Ficha do equipamento** (em Atenção hoje) mostra o histórico de um equipamento: total de O.S., corretivas, preventivas, abertas agora, tempo parado, tempo médio para consertar, tempo médio entre falhas, custo (se a planilha tiver), setor e as últimas O.S., com **Ver todas** e **Excel**. Se vários equipamentos combinam com o texto, ele pergunta qual. Na lista de reincidência há atalhos para a ficha de cada equipamento.
+
+## Conferência dos dados
+
+Na importação, antes de criar a planilha, o assistente confere e avisa: número de O.S. repetido, data de abertura vazia, data no futuro ou antes de 2000, fechamento antes da abertura, O.S. fechada sem data de fechamento, O.S. aberta com data de fechamento, valor negativo e, ao atualizar uma planilha, se vieram bem menos linhas que antes. Para O.S. repetidas há a opção **Manter só a última linha de cada O.S.**. Os dados entram como estão; é só um aviso. Pelo chat, a qualquer momento: `conferir planilha` (com **Ver** e **Excel** para cada ponto).
+
+## Imprimir o painel
+
+**🖨️ Imprimir** (no topo do painel) monta uma folha A4 com fundo branco: Atenção hoje, os cartões (com variação e meta) e os gráficos, respeitando os filtros. Na janela de impressão escolha **Salvar como PDF**; no iPad, Compartilhar › Imprimir. Pelo chat: `imprimir painel`.
+
 ## Visões salvas
 
 Escolha os filtros e toque em **☆ Salvar visão** (ex.: "Corretivas da UTI"). As visões ficam na barra de filtros e abrem com um toque; × apaga. Pelo chat: `salvar visão Corretivas da UTI`, `abrir visão corretivas da uti`, `visões`. Vão no backup.
@@ -214,6 +230,7 @@ Os cartões do topo são simples: título, valor e a variação em relação ao 
   - *Considerar só*: "abertas", "corretivas da Produção", "abertas e em andamento" (valores da mesma coluna = um OU outro; de colunas diferentes = todos juntos);
   - *Período*: deixe **vazio** (ou "nenhum") para não usar período nem comparação; ou escreva "todo o período", "último mês", "agosto", "julho a setembro", "01/08 a 15/09", "desde 01/09", "até 31/07", "últimos 30 dias", "últimos 3 meses", "esta semana", "este ano", "2026";
   - *Comparar com*: "período anterior", "julho", "não comparar";
+  - *Meta* (opcional): "95%", "até 48 h", "no mínimo 30", "até R$ 50.000". O cartão ganha uma faixa **verde** (na meta), **amarela** (até 10% longe) ou **vermelha** (fora da meta). Sem "até"/"no mínimo", custo, tempo, abertas e atrasadas contam como "quanto menor, melhor"; o resto, "quanto maior, melhor" (**Inverter** troca);
   - *Título* (opcional) e posição.
 - Se algo não for reconhecido, o aviso diz o que existe nos dados (colunas de número, meses disponíveis).
 - **×** remove o cartão (dá para `desfazer`); **+ Novo cartão** cria um.

@@ -148,6 +148,22 @@
   /* ---------- Filters ---------- */
   .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .att { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  /* ---------- Meta nos cartões, resumo da semana, ficha, conferência ---------- */
+  .kpi.goal-ok { box-shadow: inset 3px 0 0 var(--good); } .kpi.goal-near { box-shadow: inset 3px 0 0 var(--warn); } .kpi.goal-bad { box-shadow: inset 3px 0 0 var(--bad); }
+  .kpi .goal { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .kpi .goal b { font-weight: 600; } .kpi .goal-ok b { color: var(--good); } .kpi .goal-near b { color: var(--warn); } .kpi .goal-bad b { color: var(--bad); }
+  .weekly { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 12px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; background: var(--surface); font-size: 13.5px; color: var(--text-2); }
+  .weekly b { color: var(--text); }
+  .att-head .att-ficha { margin-left: auto; background: none; border: 0; padding: 2px 0; color: var(--accent); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .att-head .att-ficha:hover { text-decoration: underline; }
+  .ficha-t { display: block; margin-bottom: 4px; font-size: 14.5px; }
+  .ficha-dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 8px 0 10px; font-size: 13px; }
+  .ficha-dl dt { color: var(--muted); } .ficha-dl dd { margin: 0; font-weight: 600; }
+  .week-list { margin: 6px 0 4px; padding-left: 18px; display: grid; gap: 4px; }
+  .chk { border: 1px solid var(--border); border-left: 3px solid var(--warn); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; display: grid; gap: 6px; font-size: 13px; color: var(--text-2); }
+  .chk.ok { border-left-color: var(--good); display: flex; gap: 8px; flex-wrap: wrap; }
+  .chk ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; } .chk li.bad::marker { color: var(--bad); } .chk li.warn::marker { color: var(--warn); }
+  .chk small { color: var(--muted); } .chk-opt { display: flex; gap: 6px; align-items: center; color: var(--text); }
   .att-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .att-head h2 { margin: 0; font-size: 14px; } .att-sub { color: var(--muted); font-size: 12.5px; }
   .att-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
   .att-item { display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--raised); color: var(--text-2); font: inherit; font-size: 13px; cursor: pointer; }
@@ -772,6 +788,18 @@
     #raPrint th, #raPrint td.fill { background: #dce6f2; }
     #raPrint td.good { color: #1e7b46; font-weight: 600; } #raPrint td.bad { color: #b42318; font-weight: 600; }
     #raPrint img { display: block; width: 100%; max-width: 16cm; margin: 6px auto 14px; break-inside: avoid; }
+    #raPrint .pp h3 { color: #1f3864; font-size: 12pt; margin: 12px 0 6px; }
+    #raPrint .pp-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    #raPrint .pp-kpi { border: 1px solid #c3cdd9; border-left: 4px solid #8ea9c8; border-radius: 6px; padding: 6px 8px; display: grid; gap: 1px; break-inside: avoid; }
+    #raPrint .pp-kpi span { font-size: 8.5pt; color: #364354; } #raPrint .pp-kpi b { font-size: 15pt; color: #111a25; } #raPrint .pp-kpi small { font-size: 7.5pt; color: #627083; }
+    #raPrint .pp-kpi.ok { border-left-color: #1e7b46; } #raPrint .pp-kpi.near { border-left-color: #a86400; } #raPrint .pp-kpi.bad { border-left-color: #b42318; }
+    #raPrint .pp-goal { font-weight: 600; }
+    #raPrint .pp-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #raPrint .pp-chart { margin: 0; break-inside: avoid; border: 1px solid #e5e9ef; border-radius: 6px; padding: 6px; }
+    #raPrint .pp-chart.tall { grid-column: 1 / -1; }
+    #raPrint .pp-chart figcaption { font-weight: 600; font-size: 9.5pt; color: #1f3864; } #raPrint .pp-chart figcaption small { display: block; font-weight: 400; font-size: 7.5pt; color: #627083; }
+    #raPrint .pp-chart img { max-width: 100%; margin: 4px 0 0; }
+    #raPrint .pp-foot { margin-top: 12px; font-size: 7.5pt; color: #627083; text-align: right; }
   }
 
   /* ---------- Modo apresentação ---------- */
@@ -1353,6 +1381,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         <input class="ctl free" id="cCmp" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(txt.cmp)}" placeholder="ex.: mês anterior, julho, não comparar" autocomplete="off" ${P ? "" : "disabled"}>
         ${list("cCmp", ["período anterior", "não comparar", ...ks.slice(-3).map(k => k.key)])}
         <small class="understood" id="hCmp"></small></div>
+      <div class="bfield"><label for="cMeta">Meta <span class="opt">(opcional)</span></label>
+        <input class="ctl free" id="cMeta" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(d.goalTxt || "")}" placeholder="ex.: 95%, até 48 h, no mínimo 30, até R$ 50.000" autocomplete="off">
+        <small class="understood" id="hMeta"></small></div>
       <div class="bfield"><label for="cTitle">Título <span class="opt">(opcional)</span></label><input class="ctl free" id="cTitle" value="${esc(d.title || "")}" placeholder="" autocomplete="off"></div>
       ${d.editing ? `<div class="bfield"><label>Posição</label><div class="row"><button type="button" class="btn" data-cact="left" ${pos <= 0 ? "disabled" : ""}>◀ Para a esquerda</button><button type="button" class="btn" data-cact="right" ${pos >= cards.length - 1 ? "disabled" : ""}>Para a direita ▶</button></div></div>` : ""}
       <div class="bpreview" id="cPreview"></div>`;
@@ -1433,6 +1464,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     }
     const tt = $("#cTitle"); if (tt) tt.placeholder = cardTitle(sh, { ...d, title: "" });
     const all = filteredRows(sh), dl = cardDelta(sh, d, all), pv = $("#cPreview");
+    goalHint(sh, d);
     if (pv) pv.innerHTML = `<span>Vai mostrar</span><b>${esc(cardTitle(sh, d))}: ${esc(cardFormat(sh, d, cardValue(sh, d, all)))}</b><small>${[filterConds(sh).length || state.filter.q ? `com o filtro do painel (${esc(filterLabel(sh))})` : "", dl ? `comparação: ${esc(dl.label)}` : ""].filter(Boolean).join(" · ") || "com todos os registros da planilha"}</small>`;
   }
   const CARD_FIELDS = { cMeasure: "measure", cFilter: "filter", cPeriod: "period", cCmp: "cmp" };
@@ -1440,6 +1472,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   document.addEventListener("input", e => {
     if (!cdraft) return;
     if (e.target.id === "cTitle") { cdraft.title = e.target.value; return; }
+    if (e.target.id === "cMeta") { cdraft.goalTxt = e.target.value; clearTimeout(cardTimer); cardTimer = setTimeout(applyCardTexts, 180); return; }
     const k = CARD_FIELDS[e.target.id]; if (!k || !cdraft.txt) return;
     cdraft.txt[k] = e.target.value;
     clearTimeout(cardTimer); cardTimer = setTimeout(applyCardTexts, 180); // interpreta enquanto digita
@@ -1460,6 +1493,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const list = ownCards(sh);
       const auto = cdraft.editing && !list.some(c => c.id === cdraft.editing) ? defaultCards(sh).findIndex(c => c.id === cdraft.editing) : -1;
       const card = { id: uid(), kind: cdraft.kind || "data", col: cdraft.col, agg: cdraft.col < 0 ? "count" : cdraft.agg, where: cdraft.where, range: cdraft.range || null, cmp: cdraft.cmp || "auto", title: (cdraft.title || "").trim() };
+      if (cdraft.goal && card.kind !== "tasks") { card.goal = cdraft.goal; card.goalTxt = (cdraft.goalTxt || "").trim(); }
       if (card.kind === "tasks") { delete card.col; delete card.agg; delete card.where; }
       const i = auto >= 0 ? auto : list.findIndex(c => c.id === cdraft.editing);
       if (i >= 0) { card.id = list[i].id; list[i] = card; } else list.splice(list.findIndex(c => c.kind === "tasks") >= 0 ? list.findIndex(c => c.kind === "tasks") : list.length, 0, card);
@@ -1944,6 +1978,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     // Cartões
     if (statusCol != null) counts(statusCol).slice(0, 4).forEach(v => add("Cartões", `${cap(cl)}: ${v}`, `cartão de ${cl} ${v.toLowerCase()}`));
     nc.slice(0, 3).forEach(n => { add("Cartões", `Média de ${nm(n)}`, `cartão de média de ${nm(n)}`); if (!isAvgCol(sh, n)) add("Cartões", `Total de ${nm(n)}`, `cartão de soma de ${nm(n)}`); });
+    // Rotina
+    { const C = raDetect(sh);
+      if (C.abertura != null) add("Rotina", "Resumo da semana", "resumo da semana");
+      if (C.equip != null || C.nomeEquip != null) add("Rotina", "Ficha de um equipamento", "ficha do equipamento");
+      add("Rotina", "Conferir os dados (datas, O.S. repetidas)", "conferir planilha");
+      add("Rotina", "Imprimir o painel / PDF", "imprimir painel"); }
     // Análises
     add("Análises", "Resumo da planilha", "resumo"); add("Análises", "Como cada coluna é calculada", "verificar");
     nc.slice(0, 3).forEach(n => { add("Análises", `Maior ${nm(n)}`, `maior ${nm(n)}`); add("Análises", `Média de ${nm(n)}`, `média de ${nm(n)}`); if (!isAvgCol(sh, n)) add("Análises", `Somar ${nm(n)}`, `somar ${nm(n)}`); });
@@ -2092,8 +2132,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return `${demoBanner()}${sampleBanner()}${sheetTabs()}
       <div class="topbar">
         <div><h1>Painel · ${esc(sh.name)}</h1><p>${sh.rows.length} linhas · ${sh.api ? `<span class="tag ${sh.api.lastError ? "bad" : "api"}" title="${esc(sh.api.url)}">API${sh.api.lastError ? " · falhou" : ""}</span> atualizado ${sh.api.lastAt ? new Date(sh.api.lastAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"}` : "atualizado ao editar a planilha"} ${isSample ? '· <span class="tag">dados de exemplo</span>' : ""}</p></div>
-        <div class="row">${sheetSelect()}${sh.api ? `<button class="btn primary" data-act="apiRefresh">${ICONS.refresh}Atualizar</button><button class="btn" data-act="apiEdit" aria-label="Editar conexão com a API" title="Editar conexão">${ICONS.link}</button>` : ""}<button class="btn" data-act="present" title="Tela cheia, um gráfico por vez">${ICONS.present}Apresentar</button><button class="btn" data-act="import">${ICONS.up}Importar dados</button><button class="btn danger" data-act="wipe">${ICONS.trash}Apagar dados</button></div>
+        <div class="row">${sheetSelect()}${sh.api ? `<button class="btn primary" data-act="apiRefresh">${ICONS.refresh}Atualizar</button><button class="btn" data-act="apiEdit" aria-label="Editar conexão com a API" title="Editar conexão">${ICONS.link}</button>` : ""}<button class="btn" data-act="present" title="Tela cheia, um gráfico por vez">${ICONS.present}Apresentar</button><button class="btn" data-act="printPainel" title="Folha A4 com os cartões e gráficos, para imprimir ou salvar em PDF">🖨️ Imprimir</button><button class="btn" data-act="import">${ICONS.up}Importar dados</button><button class="btn danger" data-act="wipe">${ICONS.trash}Apagar dados</button></div>
       </div>
+      ${weeklyHtml(sh)}
       ${attentionHtml(sh)}
       <div class="kpis" id="kpis"></div>
       ${filterBar(sh)}
@@ -2451,9 +2492,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       }
     }
     const huge = cd.col >= 0 && Math.abs(v) >= 1e8 && !isMoney(sh, cd.col);
-    return `<div class="panel kpi" data-card="${cd.id}" role="button" tabindex="0" aria-label="Editar cartão ${esc(cardTitle(sh, cd))}">${tools}<span class="lbl" title="${esc(cardTitle(sh, cd))}">${esc(cardTitle(sh, cd))}</span><span class="val" title="${esc(cd.col >= 0 && cd.agg !== "count" ? fmtCol(sh, cd.col, v) : nfNum.format(v))}">${cardFormat(sh, cd, v)}</span>`
+    return `<div class="panel kpi${goalClass(sh, cd, v)}" data-card="${cd.id}" role="button" tabindex="0" aria-label="Editar cartão ${esc(cardTitle(sh, cd))}">${tools}<span class="lbl" title="${esc(cardTitle(sh, cd))}">${esc(cardTitle(sh, cd))}</span><span class="val" title="${esc(cd.col >= 0 && cd.agg !== "count" ? fmtCol(sh, cd.col, v) : nfNum.format(v))}">${cardFormat(sh, cd, v)}</span>`
       + (huge ? `<div class="delta" style="margin-top:2px"><span class="down">⚠ Valor muito alto. É um código?</span></div><button class="btn" style="margin-top:6px;align-self:flex-start" data-suggest="${esc(sh.columns[cd.col].toLowerCase())} é código">Marcar como código</button>` : "")
-      + `${delta}</div>`;
+      + `${delta}${goalLine(sh, cd, v)}</div>`;
   }
 
   function drawChart(sh, c, rows, tok, series) {
@@ -3695,6 +3736,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if (sh && /^(minhas |ver (as )?|listar (as )?)?visoes( salvas)?$/.test(n)) { const vs = viewsOf(sh); return say(vs.length ? `Visões de <b>${esc(sh.name)}</b>:<div class="q-acts">${vs.map(v => `<button type="button" class="linkbtn" data-view-apply="${esc(v.id)}">★ ${esc(v.name)}</button>`).join("")}</div>` : `Ainda não há visões salvas. Escolha os filtros e toque em <b>☆ Salvar visão</b>, ou digite ${code("salvar visão Corretivas da UTI")}.`); }
     if (sh && (m = n.match(/^(?:abrir|usar|mostrar|aplicar|ir para)\s+(?:a\s+)?visao\s+(.+)$/))) { const v = viewsOf(sh).find(x => norm(x.name) === m[1].trim()) || viewsOf(sh).find(x => norm(x.name).includes(m[1].trim())); if (!v) return say(`Não achei a visão “${esc(m[1])}”. Digite ${code("visões")} para ver as salvas.`, "bot", "err"); applyView(v.id); return say(`Visão <b>★ ${esc(v.name)}</b>: ${esc(filterLabel(sh))}.`); }
     if (/^(capa|inicio|tela inicial|abertura)$/.test(n)) { showCover(); return say("Abri a capa."); }
+    if (!nested && (qFicha(raw) || qSemana(raw) || qConferir(raw))) return;
+    if (/^(imprimir|salvar em pdf|gerar pdf|pdf)( (o )?painel)?$|^imprimir (o )?painel( em pdf)?$/.test(n) && state.sheets.length) { if (state.view !== "painel") goto("painel"); painelPrint(); return say("Abri a impressão do painel. Escolha <b>Salvar como PDF</b> para guardar o arquivo."); }
     if (!DEMO && /^(abrir |ver |fazer |montar |novo )?(o )?relatorio( de analise critica| mensal| de indicadores)?$|^analise critica$/.test(n)) { goto("relatorio"); return say(`Abri o <b>relatório de análise crítica</b> (${esc(raEnsure().periodo)}). Preencha os números de cada indicador; os textos podem ser gerados com <b>Gerar texto</b> e o relatório sai em Word ou PDF.`); }
     if (!DEMO && /^(baixar|exportar|gerar) (o )?relatorio( em)?( word| docx)?$/.test(n)) { raEnsure(); await raWord(); return; }
     if (/^(apresentar|apresentacao|modo apresentacao|iniciar apresentacao|apresentar (o )?(painel|relatorio))$/.test(n)) { const k = /relatorio/.test(n) || (state.view === "relatorio" && !/painel/.test(n)) ? "relatorio" : "painel"; if (k === "painel" && !state.sheets.length) return say("Importe uma planilha primeiro; depois digite <b>apresentar</b>."); apStart(DEMO ? "painel" : k); return; }
@@ -5007,7 +5050,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const A = attentionData(sh); if (!A) return "";
     const total = A.items.reduce((n, x) => n + x.rows.length, 0);
     return `<section class="att${attOpen ? "" : " closed"}" aria-label="Atenção hoje">
-      <div class="att-head"><h2>Atenção hoje</h2><span class="att-sub">${total ? `pela planilha ${esc(sh.name)}${filterConds(sh).length || state.filter.q ? " (com os filtros)" : ""}` : "✅ Nada pendente agora"}</span></div>
+      <div class="att-head"><h2>Atenção hoje</h2><span class="att-sub">${total ? `pela planilha ${esc(sh.name)}${filterConds(sh).length || state.filter.q ? " (com os filtros)" : ""}` : "✅ Nada pendente agora"}</span><button type="button" class="linkbtn att-ficha" data-act="ficha">🔎 Ficha do equipamento</button></div>
       ${total ? `<div class="att-grid">${A.items.map(x => { const n = x.n ?? x.rows.length; return `<button type="button" class="att-item${n ? (x.bad ? " bad" : " warn") : " zero"}" data-att="${x.k}" ${n ? "" : "disabled"} title="${esc(x.d)}"><b>${nfNum.format(n)}</b><span>${esc(x.t)}</span></button>`; }).join("")}</div>` : ""}
     </section>`;
   }
@@ -5019,7 +5062,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     qCache.set(id, { sh, fixedRows: list, filters: [], vcols: [], agg: "count", mode: "list" });
     const lim = 25;
     openAssist();
-    say(`<b>${esc(x.t)}</b>: ${nfNum.format(x.n ?? list.length)}${x.n != null ? ` equipamento(s), ${nfNum.format(list.length)} O.S.` : ""} <span class="q-crit">(${esc(x.d)})</span>${qTable(cols.map(c => sh.columns[c]), list.slice(0, lim).map(r => cols.map(c => String(sh.rows[r][c] ?? "").slice(0, 50))))}${list.length > lim ? `<small>e mais ${list.length - lim}.</small>` : ""}<div class="q-acts"><button type="button" class="linkbtn" data-q="${id}" data-qa="excel">Excel</button></div>`);
+    say(`<b>${esc(x.t)}</b>: ${nfNum.format(x.n ?? list.length)}${x.n != null ? ` equipamento(s), ${nfNum.format(list.length)} O.S.` : ""} <span class="q-crit">(${esc(x.d)})</span>${qTable(cols.map(c => sh.columns[c]), list.slice(0, lim).map(r => cols.map(c => String(sh.rows[r][c] ?? "").slice(0, 50))))}${list.length > lim ? `<small>e mais ${list.length - lim}.</small>` : ""}<div class="q-acts"><button type="button" class="linkbtn" data-q="${id}" data-qa="excel">Excel</button>${x.k === "reinc" ? [...new Set(x.rows.map(y => y.eq))].slice(0, 8).map(e => `<button type="button" class="linkbtn" data-run="ficha ${esc(e)}">Ficha: ${esc(e.slice(0, 30))}</button>`).join("") : ""}</div>`);
   }
 
   // ---------- Visões salvas: filtros com nome ----------
@@ -5107,6 +5150,332 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if (!ev || !ev.rows.length) { say("Para ver a evolução, importe a planilha de O.S. e confira as colunas em <b>Relatório</b> → Preencher automaticamente.", "bot", "err"); return true; }
     const ms = ev.months.slice(-6), off = 6;
     say(`<b>Evolução dos indicadores</b> (${esc(raMonthShort(ms[0]))} a ${esc(raMonthShort(ms[5]))})${qTable(["Indicador", ...ms.map(raMonthShort)], ev.rows.map(x => [x.i.nome, ...ms.map((_, j) => { const v = x.vals[off + j], o = x.ok[off + j]; return v == null ? "—" : `${raFmt(v, x.i.un)} ${o ? "✅" : "❌"}`; })]), [1, 2, 3, 4, 5, 6])}<div class="q-crit">✅ na meta · ❌ fora da meta · os 12 meses ficam em <b>Relatório</b> → Evolução dos indicadores.</div>`);
+    return true;
+  }
+
+  /* =====================================================================
+     Mais recursos: meta e cor nos cartões, imprimir o painel, ficha do equipamento,
+     resumo da semana e conferência dos dados (na importação e pelo chat).
+     ===================================================================== */
+
+  // ---------- Meta nos cartões ----------
+  // Custo, tempo, abertas, atrasadas…: quanto menor, melhor. O resto: quanto maior, melhor.
+  function cardLowBetter(sh, cd) {
+    return (cd.col >= 0 && (/custo|despesa|tempo|duracao|atraso|falha|parada|mttr/.test(norm(sh.columns[cd.col] || "")) || isDur(sh, cd.col)))
+      || /abert|atras|pendent|falha|parad|cancel|vencid|devol|reclama|corretiv/.test(norm(whereText(cd.where)));
+  }
+  // "95%", "no mínimo 90", "até 48 h", "menor que 10", "R$ 50.000" → { v, low }
+  function parseGoal(text, sh, cd) {
+    const t = norm(text || "").trim();
+    if (!t || /^(nenhuma|sem meta|nao|-)$/.test(t)) return null;
+    const m = String(text).match(/-?\d[\d.]*(?:,\d+)?/); if (!m) return undefined;
+    let v = parseNum(m[0]); if (!Number.isFinite(v)) return undefined;
+    if (/\bmil\b/.test(t)) v *= 1000;
+    let low;
+    if (/\b(ate|no maximo|maximo|max|menor|menos|abaixo|nao passar|limite|teto)\b|</.test(t)) low = true;
+    else if (/\b(no minimo|minimo|min|pelo menos|maior|mais|acima|a partir)\b|>/.test(t)) low = false;
+    else low = cardLowBetter(sh, cd);
+    return { v, low };
+  }
+  function goalState(v, g) {
+    if (!g || !Number.isFinite(v)) return null;
+    const ok = g.low ? v <= g.v : v >= g.v;
+    const gap = Math.abs(v - g.v) / (Math.abs(g.v) || 1);
+    return ok ? "ok" : gap <= 0.1 ? "near" : "bad";
+  }
+  const GOAL_TXT = { ok: "✅ na meta", near: "⚠️ perto da meta", bad: "❌ fora da meta" };
+  function goalLine(sh, cd, v) {
+    const g = cd.goal, s = goalState(v, g); if (!s) return "";
+    return `<div class="goal goal-${s}"><span>Meta ${g.low ? "≤" : "≥"} ${esc(cardFormat(sh, cd, g.v))}</span><b>${GOAL_TXT[s]}</b></div>`;
+  }
+  const goalClass = (sh, cd, v) => { const s = goalState(v, cd.goal); return s ? ` goal-${s}` : ""; };
+  function goalHint(sh, d) {
+    const el = $("#hMeta"); if (!el) return;
+    const g = parseGoal(d.goalTxt, sh, d);
+    if (g === undefined) { d.goal = null; el.className = "understood warn"; el.innerHTML = "Não entendi a meta. Escreva um número, ex.: 95%, até 48 h, no mínimo 30."; return; }
+    d.goal = g;
+    if (!g) { el.className = "understood"; el.innerHTML = ""; return; }
+    const v = cardValue(sh, d, filteredRows(sh)), s = goalState(v, g);
+    el.className = "understood ok";
+    el.innerHTML = `Entendi: ${g.low ? "no máximo" : "no mínimo"} <b>${esc(cardFormat(sh, d, g.v))}</b> (${g.low ? "quanto menor, melhor" : "quanto maior, melhor"}). Hoje: ${esc(cardFormat(sh, d, v))} ${GOAL_TXT[s]}. <button type="button" class="linkbtn" data-goalflip>Inverter</button>`;
+  }
+
+  // ---------- Imprimir o painel (A4, fundo branco) ----------
+  const PRINT_COLORS = ["#2a66d0", "#d0541f", "#12876a", "#ad7200", "#be3f77", "#5b6ee1", "#6b8e23", "#8a5a44"];
+  function printChartImg(sh, c, rows) {
+    if (!window.Chart) return null;
+    const cp = withPeriod(sh, c);
+    const { aggs, labels, isPeriod } = chartData(sh, c, cp.where || cp.range ? cardRows(sh, cp, rows) : rows);
+    if (!labels.length) return null;
+    const round = c.type === "doughnut", line = c.type === "line";
+    const horizontal = (c.type === "rank" || c.type === "bar") && !isPeriod && (c.type === "rank" || labels.length > 5 || Math.max(...labels.map(l => String(l).length)) > 10);
+    const money = c.values.every(v => v >= 0 && isMoney(sh, v)), dur = c.values.every(v => v >= 0 && isDur(sh, v));
+    const fmt = v => money ? nfBRL.format(v) : dur ? fmtDur(v) : nfNum.format(Math.round(v * 100) / 100);
+    const vals = round ? [aggs[0]] : aggs, single = vals.length === 1;
+    const W = 520, H = horizontal ? Math.max(300, Math.min(620, 50 + labels.length * 26)) : 320;
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.style.width = W + "px"; cv.style.height = H + "px";
+    const ink = "#111a25", ink2 = "#364354", grid = "#e5e9ef";
+    const bg = { id: "bg", beforeDraw(ch) { const x = ch.ctx; x.save(); x.fillStyle = "#fff"; x.fillRect(0, 0, ch.width, ch.height); x.restore(); } };
+    const labelsPlug = { id: "pvl", afterDatasetsDraw(ch) {
+      if (round || !single || line || labels.length > 20) return;
+      const x = ch.ctx; x.save(); x.font = "600 13px Arial, sans-serif"; x.fillStyle = ink2;
+      ch.getDatasetMeta(0).data.forEach((el, i) => { const v = ch.data.datasets[0].data[i]; const s = fmt(v); if (horizontal) { x.textAlign = "left"; x.textBaseline = "middle"; x.fillText(s, el.x + 6, el.y); } else { x.textAlign = "center"; x.textBaseline = "bottom"; x.fillText(s, el.x, el.y - 4); } });
+      x.restore();
+    } };
+    let chart;
+    try {
+      chart = new Chart(cv, {
+        type: round ? "doughnut" : line ? "line" : "bar",
+        data: { labels: labels.map(l => String(l).length > 30 ? String(l).slice(0, 29) + "…" : l), datasets: vals.map((a, i) => ({
+          label: c.split ? c.split.vals[i] : measureLabel(sh, c.values[i], c.agg),
+          data: labels.map(l => a.get(l) || 0),
+          backgroundColor: round ? labels.map((_, j) => PRINT_COLORS[j % PRINT_COLORS.length]) : line ? PRINT_COLORS[i] + "22" : PRINT_COLORS[i],
+          borderColor: round ? "#fff" : PRINT_COLORS[i], borderWidth: round ? 2 : 2, borderRadius: line || round ? 0 : 4,
+          pointRadius: line ? (labels.length > 24 ? 0 : 3) : 0, fill: line && single, tension: 0, maxBarThickness: 40,
+        })) },
+        plugins: [bg, labelsPlug],
+        options: {
+          responsive: false, animation: false, devicePixelRatio: 3, indexAxis: horizontal ? "y" : "x",
+          layout: { padding: { right: horizontal ? 70 : 10, top: 18, left: 4, bottom: 4 } },
+          cutout: round ? "58%" : undefined,
+          plugins: { legend: { display: round || !single, position: round ? "right" : "top", labels: { color: ink2, font: { size: 12 }, boxWidth: 10, padding: 8 } }, tooltip: { enabled: false } },
+          scales: round ? {} : (() => {
+            const cat = { grid: { display: false }, ticks: { color: ink2, font: { size: 12 }, autoSkip: !horizontal, maxRotation: 0, callback(v) { const l = String(this.getLabelForValue(v)); return l.length > 18 ? l.slice(0, 17) + "…" : l; } } };
+            const val = { beginAtZero: true, grid: { color: grid }, ticks: { color: "#627083", font: { size: 11 }, maxTicksLimit: 6 } };
+            return horizontal ? { x: val, y: cat } : { x: cat, y: val };
+          })(),
+        },
+      });
+      // Sem animação o desenho é imediato; a imagem sai já pronta.
+      const url = cv.toDataURL("image/png");
+      return { url, h: H };
+    } catch (e) { console.warn(e); return null; }
+    finally { try { chart?.destroy(); } catch {} }
+  }
+  function painelPrint() {
+    const sh = sheet(); if (!sh) return;
+    const rows = filteredRows(sh), now = new Date();
+    const fl = filterConds(sh).length || state.filter.q || state.filter.from || state.filter.to ? filterLabel(sh) : "";
+    const cards = cardsFor(sh).filter(cd => cd.kind !== "tasks").map(cd => withPeriod(sh, cd));
+    const cardRowsHtml = cards.map(cd => {
+      const v = cardValue(sh, cd, rows), dl = cd.col >= 0 && isPct(sh, cd.col) ? null : cardDelta(sh, cd, rows);
+      let var_ = "—";
+      if (dl && dl.a) { const p = (dl.b - dl.a) / Math.abs(dl.a) * 100; var_ = `${p >= 0 ? "▲" : "▼"} ${nfNum.format(Math.round(Math.abs(p) * 10) / 10)}% vs ${dl.label.split(" vs ")[1] || ""}`; }
+      const s = goalState(v, cd.goal);
+      return `<div class="pp-kpi${s ? " " + s : ""}"><span>${esc(cardTitle(sh, cd))}</span><b>${esc(cardFormat(sh, cd, v))}</b><small>${esc(var_)}</small>${s ? `<small class="pp-goal">Meta ${cd.goal.low ? "≤" : "≥"} ${esc(cardFormat(sh, cd, cd.goal.v))} · ${GOAL_TXT[s].replace(/^\S+\s/, "")}</small>` : ""}</div>`;
+    }).join("");
+    const A = attentionData(sh);
+    const att = A ? A.items.map(x => `<div class="pp-kpi${(x.n ?? x.rows.length) ? (x.bad ? " bad" : " near") : " ok"}"><span>${esc(x.t)}</span><b>${nfNum.format(x.n ?? x.rows.length)}</b><small>${esc(x.d)}</small></div>`).join("") : "";
+    const charts = state.charts.filter(c => c.sheetId === sh.id).map(c => { const img = printChartImg(sh, c, rows); return img ? `<figure class="pp-chart"><figcaption>${esc(c.title)}<small>${esc(unitText(sh, c))}</small></figcaption><img src="${img.url}" alt="${esc(c.title)}"></figure>` : ""; }).join("");
+    let box = $("#raPrint"); if (!box) { box = document.createElement("div"); box.id = "raPrint"; document.body.appendChild(box); }
+    box.innerHTML = `<div class="pp">
+      <h1 class="rp-title">Painel · ${esc(sh.name)}</h1>
+      <p class="rp-sub">${esc(now.toLocaleDateString("pt-BR", { dateStyle: "long" }))} · ${nfNum.format(rows.length)} ${countLabel(sh) === "O.S." ? "O.S." : "registros"}${fl ? ` · Filtros: ${esc(fl)}` : ""}</p>
+      ${att ? `<h3>Atenção hoje</h3><div class="pp-kpis">${att}</div>` : ""}
+      ${cardRowsHtml ? `<h3>Indicadores</h3><div class="pp-kpis">${cardRowsHtml}</div>` : ""}
+      ${charts ? `<h3>Gráficos</h3><div class="pp-charts">${charts}</div>` : ""}
+      <p class="pp-foot">Gerado pelo Assistente de Gestão em ${esc(now.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }))}.</p>
+    </div>`;
+    document.body.classList.add("ra-printing");
+    setTimeout(() => {
+      try { window.print(); toast("Na janela de impressão, escolha Salvar como PDF"); }
+      catch { say("A impressão não está disponível aqui. Use <b>Apresentar</b> › Baixar PDF, ou abra o app no navegador.", "bot", "err"); }
+    }, 60);
+  }
+
+  // ---------- Ficha do equipamento ----------
+  function equipSheet() {
+    const cur = sheet();
+    if (cur) { const C = raDetect(cur); if (C.equip != null || C.nomeEquip != null) return cur; }
+    const b = raBestSheet(); if (!b) return null;
+    const C = raDetect(b); return C.equip != null || C.nomeEquip != null ? b : null;
+  }
+  function equipFind(sh, term) {
+    const C = raDetect(sh), t = norm(term).replace(/^(n|no|numero|tag|patrimonio|pat)\.?\s*/, "").trim(); if (!t) return { C, list: [] };
+    const keyCol = C.equip ?? C.nomeEquip, nameCol = C.nomeEquip ?? C.equip;
+    const groups = new Map();
+    sh.rows.forEach((r, i) => { const k = String(r[keyCol] ?? "").trim(); if (!k) return; (groups.get(k) || groups.set(k, { k, name: String(r[nameCol] ?? "").trim(), rows: [] }).get(k)).rows.push(i); });
+    const all = [...groups.values()];
+    const exact = all.filter(g => norm(g.k) === t || norm(g.k).replace(/^0+/, "") === t.replace(/^0+/, ""));
+    if (exact.length) return { C, list: exact };
+    const words = t.split(/\s+/).filter(Boolean);
+    const hit = g => { const s = norm(`${g.k} ${g.name}`); return words.every(w => s.includes(w) || s.includes(sing(w))); };
+    return { C, list: all.filter(hit).sort((a, b) => b.rows.length - a.rows.length) };
+  }
+  function equipCard(term) {
+    const sh = equipSheet();
+    if (!sh) return say("Para a ficha, preciso de uma planilha de O.S. com a coluna do equipamento (patrimônio, TAG ou nome).", "bot", "err");
+    const { C, list } = equipFind(sh, term);
+    if (!list.length) return say(`Não achei o equipamento “${esc(term)}” em <b>${esc(sh.name)}</b>. Tente o patrimônio, a TAG ou parte do nome.`, "bot", "err");
+    if (list.length > 1 && !(list[0].rows.length && norm(list[0].k) === norm(term))) {
+      const top = list.slice(0, 12);
+      return say(`Achei ${nfNum.format(list.length)} equipamentos com “${esc(term)}”. Qual deles?<div class="q-acts">${top.map(g => `<button type="button" class="linkbtn" data-run="ficha ${esc(g.k)}">${esc(g.k)}${g.name && g.name !== g.k ? ` · ${esc(g.name.slice(0, 40))}` : ""} (${g.rows.length})</button>`).join("")}</div>${list.length > 12 ? `<small>Mostrando 12. Escreva mais do nome para achar.</small>` : ""}`);
+    }
+    const g = list[0], val = (i, k) => C[k] == null ? "" : sh.rows[i][C[k]];
+    let corrRe; try { corrRe = new RegExp(state.ra?.auto?.palavras?.corr || "corretiv", "i"); } catch { corrRe = /corretiv/i; }
+    const O = g.rows.map(i => {
+      const sit = norm(val(i, "situacao")), ab = raDate(val(i, "abertura")), fe = raDate(val(i, "fechamento"));
+      return { i, ab, fe, tipo: String(val(i, "tipo") || ""), corr: corrRe.test(norm(val(i, "tipo"))), prev: /preventiv/.test(norm(val(i, "tipo"))), cancel: /cancel/.test(sit), closed: !!fe || CLOSED_RE.test(sit) };
+    }).filter(o => !o.cancel).sort((a, b) => (b.ab || 0) - (a.ab || 0));
+    const corr = O.filter(o => o.corr), open = O.filter(o => !o.closed);
+    const downs = corr.filter(o => o.ab && o.fe && o.fe >= o.ab).map(o => (o.fe - o.ab) / 36e5);
+    const sum = downs.reduce((a, b) => a + b, 0);
+    const cd = corr.filter(o => o.ab).map(o => o.ab).sort((a, b) => a - b);
+    const mtbf = cd.length >= 2 ? (cd[cd.length - 1] - cd[0]) / 864e5 / (cd.length - 1) : null;
+    const place = sh.columns.findIndex((c, i) => Q_PLACE.test(norm(c)) && !numericCols(sh).includes(i));
+    const most = col => { const m = new Map(); g.rows.forEach(i => { const v = String(sh.rows[i][col] ?? "").trim(); if (v) m.set(v, (m.get(v) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1])[0]?.[0] || ""; };
+    const extra = [["Setor", place], ["Fabricante", sh.columns.findIndex(c => /fabricante|marca/.test(norm(c)))], ["Modelo", sh.columns.findIndex(c => /^modelo/.test(norm(c)))]]
+      .filter(([, c]) => c >= 0 && c !== C.nomeEquip && c !== C.equip).map(([l, c]) => [l, most(c)]).filter(x => x[1]);
+    const money = sh.columns.findIndex((c, i) => isMoney(sh, i) && /custo|valor|total|gasto|preco/.test(norm(c)));
+    const cost = money >= 0 ? g.rows.reduce((s, i) => s + (Number(cellValue(sh, i, money).v) || 0), 0) : null;
+    const dates = O.filter(o => o.ab).map(o => o.ab);
+    const stats = [
+      ["O.S. no total", nfNum.format(O.length)],
+      ["Corretivas", nfNum.format(corr.length)],
+      ["Preventivas", nfNum.format(O.filter(o => o.prev).length)],
+      ["Abertas agora", nfNum.format(open.length)],
+      ...(downs.length ? [["Tempo parado (corretivas)", fmtDur(sum)], ["Tempo médio para consertar", fmtDur(sum / downs.length)]] : []),
+      ...(mtbf != null ? [["Tempo médio entre falhas", `${nfNum.format(Math.round(mtbf))} dias`]] : []),
+      ...(cost != null && cost ? [[`${sh.columns[money]} (soma)`, nfBRL.format(cost)]] : []),
+      ...(dates.length ? [["Período", `${fmtDMY(new Date(Math.min(...dates)))} a ${fmtDMY(new Date(Math.max(...dates)))}`]] : []),
+    ];
+    const desc = sh.columns.findIndex((c, i) => /defeito|problema|descri|servico execut|solucao|ocorrencia/.test(norm(c)) && i !== C.nomeEquip && i !== C.tipo);
+    const cols = [C.abertura, C.os, C.tipo, C.situacao, desc >= 0 ? desc : null].filter((c, n, a) => c != null && c >= 0 && a.indexOf(c) === n);
+    const id = "q" + ++qSeq;
+    qCache.set(id, { sh, fixedRows: O.map(o => o.i), filters: [], vcols: [], agg: "count", mode: "list" });
+    openAssist();
+    say(`<div class="ficha"><b class="ficha-t">🩺 Ficha · ${esc(g.name && g.name !== g.k ? `${g.name} (${g.k})` : g.k)}</b>${extra.length ? `<div class="q-crit">${extra.map(([l, v]) => `${esc(l)}: <b>${esc(v)}</b>`).join(" · ")}</div>` : ""}
+      <dl class="ficha-dl">${stats.map(([l, v]) => `<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+      ${open.length ? `<div class="q-crit">⚠️ ${open.length === 1 ? "1 O.S. aberta" : `${open.length} O.S. abertas`}${open[0].ab ? `, a mais antiga desde ${fmtDMY(open[open.length - 1].ab)}` : ""}.</div>` : ""}
+      <b>Últimas O.S.</b>${qTable(cols.map(c => sh.columns[c]), O.slice(0, 10).map(o => cols.map(c => String(sh.rows[o.i][c] ?? "").slice(0, 50))))}${O.length > 10 ? `<small>e mais ${O.length - 10}.</small>` : ""}
+      <div class="q-acts"><button type="button" class="linkbtn" data-q="${id}" data-qa="linhas">Ver todas</button><button type="button" class="linkbtn" data-q="${id}" data-qa="excel">Excel</button></div></div>`);
+  }
+  async function equipAsk() {
+    const t = await askText({ title: "Ficha do equipamento", label: "Patrimônio, TAG ou nome", placeholder: "ex.: 10234 ou monitor multiparamétrico", okLabel: "Abrir ficha" });
+    if (t) { say(esc(`ficha ${t}`), "user"); equipCard(t); }
+  }
+  function qFicha(raw) {
+    const m = norm(raw).match(/^(?:abrir |ver |mostrar )?(?:a )?(?:ficha|historico|prontuario)(?: completa)?(?: d[oa]s?)?(?: equipamento| patrimonio| tag| ativo| aparelho)?(?:\s+(.+))?$/);
+    if (!m) return false;
+    if (/^(de |das? |dos? )?(os\b|o s\b|ordens|planilha|dados|indicadores|importac|manutenc|corretiv|preventiv|chamados|servicos|setor|mes|semana)/.test(m[1] || "")) return false;
+    if (!m[1]) { equipAsk(); return true; }
+    const orig = raw.trim().split(/\s+/), skip = norm(raw).split(/\s+/).length - m[1].split(/\s+/).length;
+    const term = orig.slice(skip).join(" ") || m[1];
+    // "histórico de…" só vira ficha quando o texto é mesmo um equipamento; senão segue para as outras perguntas.
+    if (!/^(?:abrir |ver |mostrar )?(?:a )?ficha/.test(norm(raw))) { const es = equipSheet(); if (!es || !equipFind(es, term).list.length) return false; }
+    equipCard(term); return true;
+  }
+
+  // ---------- Resumo da semana ----------
+  const weekKey = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return fmtDMY(x); };
+  function weekData(sh) {
+    if (!sh || DEMO) return null;
+    const C = raDetect(sh); if (C.abertura == null) return null;
+    const val = (r, k) => C[k] == null ? "" : r[C[k]];
+    const R = sh.rows.map((r, i) => ({ i, ab: raDate(val(r, "abertura")), fe: raDate(val(r, "fechamento")), sit: norm(val(r, "situacao")), tipo: norm(val(r, "tipo")), eq: String(val(r, "equip") || val(r, "nomeEquip") || "").trim(), eqName: String(val(r, "nomeEquip") || "").trim() })).filter(x => !/cancel/.test(x.sit));
+    const last = Math.max(...R.map(x => x.ab ? +x.ab : 0)); if (!last) return null;
+    // Termina hoje; se a planilha é antiga, termina no último dia com O.S.
+    const end = new Date(Math.min(+TODAY, last)); end.setHours(0, 0, 0, 0);
+    const d0 = new Date(end); d0.setDate(d0.getDate() - 6);
+    const p0 = new Date(d0); p0.setDate(p0.getDate() - 7);
+    const end1 = new Date(end); end1.setDate(end1.getDate() + 1);
+    const inW = (d, a, b) => d && d >= a && d < b;
+    const opened = R.filter(x => inW(x.ab, d0, end1)), before = R.filter(x => inW(x.ab, p0, d0));
+    const closed = C.fechamento != null ? R.filter(x => inW(x.fe, d0, end1)) : null;
+    const closedB = C.fechamento != null ? R.filter(x => inW(x.fe, p0, d0)) : null;
+    const corr = C.tipo != null ? opened.filter(x => /corretiv/.test(x.tipo)) : null;
+    const place = sh.columns.findIndex((c, i) => Q_PLACE.test(norm(c)) && !numericCols(sh).includes(i));
+    const top = (list, f) => { const m = new Map(); list.forEach(x => { const k = f(x); if (k) m.set(k, (m.get(k) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1])[0] || null; };
+    const topPlace = place >= 0 ? top(opened, x => String(sh.rows[x.i][place] ?? "").trim()) : null;
+    const topEq = top(corr || opened, x => x.eq);
+    const eqName = topEq ? (corr || opened).find(x => x.eq === topEq[0])?.eqName : "";
+    const A = attentionData(sh), late = A?.items.find(x => x.k === "atrasadas"), stop = A?.items.find(x => x.k === "paradas");
+    const openNow = R.filter(x => !x.fe && !CLOSED_RE.test(x.sit)).length;
+    return { sh, C, d0, end, old: end < TODAY, opened, before, closed, closedB, corr, topPlace, placeName: place >= 0 ? sh.columns[place] : "", topEq: topEq && topEq[1] >= 2 ? topEq : null, eqName, late: late?.rows.length ?? null, stop: stop?.rows.length ?? null, openNow };
+  }
+  const weekVar = (a, b) => !b ? "" : (() => { const p = (a - b) / b * 100; return ` (${p > 0 ? "▲" : p < 0 ? "▼" : "="} ${nfNum.format(Math.round(Math.abs(p)))}% sobre a semana anterior)`; })();
+  function weeklyHtml(sh) {
+    if (!sh || state.weekSeen === weekKey(TODAY)) return "";
+    const W = weekData(sh); if (!W || !W.opened.length && !(W.closed || []).length) return "";
+    const bits = [`<b>${nfNum.format(W.opened.length)}</b> O.S. abertas`, W.closed ? `<b>${nfNum.format(W.closed.length)}</b> fechadas` : "", W.late != null ? `<b>${nfNum.format(W.late)}</b> atrasadas` : ""].filter(Boolean);
+    return `<div class="weekly" role="note"><span>📅 <b>Resumo da semana</b> (${fmtDMY(W.d0).slice(0, 5)} a ${fmtDMY(W.end).slice(0, 5)}): ${bits.join(", ")}.</span><span class="row nowrap"><button type="button" class="btn" data-week="show">Ver resumo</button><button type="button" class="icon-btn" data-week="hide" aria-label="Fechar o resumo da semana" title="Fechar">${ICONS.x}</button></span></div>`;
+  }
+  function weeklyShow() {
+    const sh = sheet(), W = weekData(sh) || weekData(raBestSheet());
+    if (!W) return say("Para o resumo da semana, preciso de uma planilha de O.S. com a data de abertura.", "bot", "err");
+    state.weekSeen = weekKey(TODAY); save();
+    const L = [];
+    L.push(`<b>${nfNum.format(W.opened.length)}</b> O.S. abertas${weekVar(W.opened.length, W.before.length)}${W.corr ? `, sendo <b>${nfNum.format(W.corr.length)}</b> corretivas` : ""}.`);
+    if (W.closed) L.push(`<b>${nfNum.format(W.closed.length)}</b> O.S. fechadas${weekVar(W.closed.length, W.closedB.length)}.${W.closed.length > W.opened.length ? " Fechou mais do que abriu 👍" : W.closed.length < W.opened.length ? " Abriu mais do que fechou: a fila cresceu." : ""}`);
+    L.push(`Abertas agora: <b>${nfNum.format(W.openNow)}</b>${W.late != null ? `, das quais <b>${nfNum.format(W.late)}</b> atrasadas` : ""}${W.stop ? ` e <b>${nfNum.format(W.stop)}</b> corretivas paradas há mais de ${raNum(state.ra?.auto?.slaHoras) ?? 48} h` : ""}.`);
+    if (W.topPlace) L.push(`${esc(W.placeName)} com mais aberturas: <b>${esc(W.topPlace[0])}</b> (${nfNum.format(W.topPlace[1])}).`);
+    if (W.topEq) L.push(`Equipamento que mais pediu ${W.corr ? "conserto" : "atendimento"}: <b>${esc(W.eqName && W.eqName !== W.topEq[0] ? `${W.eqName} (${W.topEq[0]})` : W.topEq[0])}</b>: ${nfNum.format(W.topEq[1])} O.S.. <button type="button" class="linkbtn" data-run="ficha ${esc(W.topEq[0])}">Ver ficha</button>`);
+    openAssist();
+    say(`<b>📅 Resumo da semana</b> · ${fmtDMY(W.d0)} a ${fmtDMY(W.end)} <span class="q-crit">(${esc(W.sh.name)}${W.old ? ", última semana com O.S. na planilha" : ""})</span><ul class="week-list">${L.map(x => `<li>${x}</li>`).join("")}</ul>`);
+    render();
+  }
+  const qSemana = raw => /^(o |ver |mostrar )?(resumo|balanco|fechamento) (da |desta |dessa |de )?semana$|^como foi (a|esta|essa) semana\??$|^semana$/.test(norm(raw)) ? (weeklyShow(), true) : false;
+
+  // ---------- Conferência dos dados ----------
+  // Funciona com a planilha já criada ou com a prévia da importação ({ columns, rows }).
+  function dataCheck(sh) {
+    const C = raDetect(sh), out = [], val = (r, k) => C[k] == null ? "" : r[C[k]];
+    const ids = i => C.os != null ? String(sh.rows[i][C.os] ?? "").trim() : `linha ${i + 1}`;
+    const add = (k, t, rows, bad) => { if (rows.length) out.push({ k, t, rows, bad, ex: [...new Set(rows.map(ids))].slice(0, 4) }); };
+    if (C.os != null) {
+      const seen = new Map(); sh.rows.forEach((r, i) => { const v = String(r[C.os] ?? "").trim(); if (v) (seen.get(v) || seen.set(v, []).get(v)).push(i); });
+      const rep = [...seen.values()].filter(l => l.length > 1);
+      add("osRep", `${nfNum.format(rep.length)} número(s) de O.S. repetido(s) (${nfNum.format(rep.flat().length)} linhas). Pode contar a mesma O.S. duas vezes.`, rep.flat(), true);
+    }
+    const tomorrow = new Date(TODAY); tomorrow.setDate(tomorrow.getDate() + 1);
+    const R = sh.rows.map((r, i) => ({ i, ab: raDate(val(r, "abertura")), fe: raDate(val(r, "fechamento")), sit: norm(val(r, "situacao")), rawAb: String(val(r, "abertura") ?? "").trim() }));
+    if (C.abertura != null) {
+      add("semAb", `${sh.columns[C.abertura]} vazia ou não reconhecida em ${nfNum.format(R.filter(x => !x.ab).length)} linha(s). Elas ficam fora dos meses e indicadores.`, R.filter(x => !x.ab).map(x => x.i), false);
+      add("futuro", `${sh.columns[C.abertura]} no futuro (depois de hoje) em ${nfNum.format(R.filter(x => x.ab && x.ab >= tomorrow).length)} linha(s).`, R.filter(x => x.ab && x.ab >= tomorrow).map(x => x.i), true);
+    }
+    const oldRows = [];
+    sh.columns.forEach((_, c) => { if (![C.abertura, C.fechamento, C.prevista, C.atendimento].includes(c)) return; sh.rows.forEach((r, i) => { const d = raDate(r[c]); if (d && d.getFullYear() < 2000) oldRows.push(i); }); });
+    add("antigo", `Data antes de 2000 em ${nfNum.format(new Set(oldRows).size)} linha(s). Pode ser erro de digitação.`, [...new Set(oldRows)], true);
+    if (C.abertura != null && C.fechamento != null) {
+      const inv = R.filter(x => x.ab && x.fe && x.fe < x.ab - 6e4);
+      add("inv", `${sh.columns[C.fechamento]} antes de ${sh.columns[C.abertura]} em ${nfNum.format(inv.length)} linha(s). O tempo de atendimento sai errado.`, inv.map(x => x.i), true);
+    }
+    if (C.situacao != null && C.fechamento != null) {
+      const fechSem = R.filter(x => CLOSED_RE.test(x.sit) && !/cancel/.test(x.sit) && !x.fe);
+      add("fechSem", `${nfNum.format(fechSem.length)} O.S. fechada(s) sem ${sh.columns[C.fechamento]}. Ficam fora do tempo de atendimento.`, fechSem.map(x => x.i), false);
+      const abComData = R.filter(x => /abert|andamento|pendent|aguard/.test(x.sit) && x.fe);
+      add("abComData", `${nfNum.format(abComData.length)} O.S. com situação aberta mas com ${sh.columns[C.fechamento]} preenchida.`, abComData.map(x => x.i), false);
+    }
+    const money = sh.columns.map((_, c) => c).filter(c => sh.types ? sh.types[c] === "moeda" : false);
+    const neg = []; money.forEach(c => sh.rows.forEach((r, i) => { const v = parseNum(r[c]); if (Number.isFinite(v) && v < 0) neg.push(i); }));
+    add("neg", `Valor negativo em ${money.map(c => sh.columns[c]).join(", ")} em ${nfNum.format(new Set(neg).size)} linha(s).`, [...new Set(neg)], false);
+    const emptyCols = sh.columns.map((c, i) => [c, i]).filter(([, i]) => sh.rows.length && sh.rows.every(r => String(r[i] ?? "").trim() === ""));
+    if (emptyCols.length) out.push({ k: "vazias", t: `Coluna(s) sem nenhum valor: ${emptyCols.map(([c]) => c).join(", ")}.`, rows: [], bad: false, ex: [] });
+    return { C, items: out };
+  }
+  function checkHtml(res, prev) {
+    const D = dataCheck({ columns: res.columns, rows: (res.pre || res).rows, types: res.types });
+    if (prev && prev.rows.length >= 20 && res.rows.length < prev.rows.length * 0.7) D.items.unshift({ k: "menos", t: `A planilha nova tem ${nfNum.format(res.rows.length)} linhas; a atual tem ${nfNum.format(prev.rows.length)}. Confira se exportou o período inteiro.`, rows: [], bad: true, ex: [] });
+    if (!D.items.length) return `<div class="chk ok"><b>✅ Conferência</b><span>Nada estranho nas datas, nos números de O.S. e nas situações.</span></div>`;
+    const canDedup = D.items.some(x => x.k === "osRep");
+    return `<div class="chk"><b>🔎 Conferência: ${D.items.length === 1 ? "1 ponto" : `${D.items.length} pontos`} para olhar</b><ul>${D.items.map(x => `<li class="${x.bad ? "bad" : "warn"}">${esc(x.t)}${x.k === "osRep" && res.dupsOS ? " <b>Corrigido abaixo.</b>" : ""}${x.ex.length ? ` <small>Ex.: ${x.ex.map(esc).join(", ")}</small>` : ""}</li>`).join("")}</ul>
+      ${canDedup ? `<label class="chk-opt"><input type="checkbox" id="optDedupOS" ${imp.opts.dedupOS ? "checked" : ""}> Manter só a última linha de cada O.S. repetida</label>` : ""}<small>Os dados entram como estão; é só um aviso para você conferir no sistema.</small></div>`;
+  }
+  // "Manter só a última de cada O.S.": aplicado na prévia antes de criar a planilha.
+  function dedupOS(res) {
+    if (!imp.opts.dedupOS) return res;
+    const C = raDetect({ columns: res.columns, rows: res.rows }); if (C.os == null) return res;
+    const last = new Map(); res.rows.forEach((r, i) => { const v = String(r[C.os] ?? "").trim(); if (v) last.set(v, i); });
+    const rows = res.rows.filter((r, i) => { const v = String(r[C.os] ?? "").trim(); return !v || last.get(v) === i; });
+    return { ...res, rows, dupsOS: res.rows.length - rows.length, pre: res };
+  }
+  function qConferir(raw) {
+    if (!/^(conferir|verificar|checar|validar|revisar|auditar)( (a|os|as))? ?(planilha|dados|importacao|datas|os|o s)?$|^conferencia( dos dados| da planilha)?$/.test(norm(raw))) return false;
+    const sh = sheet(); if (!sh) { say("Importe uma planilha primeiro.", "bot", "err"); return true; }
+    const D = dataCheck(sh);
+    if (!D.items.length) { say(`✅ Conferi <b>${esc(sh.name)}</b> (${nfNum.format(sh.rows.length)} linhas): nada estranho nas datas, nos números de O.S. e nas situações.`); return true; }
+    const acts = D.items.filter(x => x.rows.length).map(x => { const id = "q" + ++qSeq; qCache.set(id, { sh, fixedRows: x.rows, filters: [], vcols: [], agg: "count", mode: "list" }); return [x, id]; });
+    say(`🔎 Conferi <b>${esc(sh.name)}</b> (${nfNum.format(sh.rows.length)} linhas). Pontos para olhar:<ul class="week-list">${D.items.map(x => { const a = acts.find(y => y[0] === x); return `<li>${x.bad ? "❗" : "⚠️"} ${esc(x.t)}${a ? ` <button type="button" class="linkbtn" data-q="${a[1]}" data-qa="linhas">Ver</button> <button type="button" class="linkbtn" data-q="${a[1]}" data-qa="excel">Excel</button>` : ""}</li>`; }).join("")}</ul><div class="q-crit">Corrija no sistema e importe de novo; aqui eu só aponto.</div>`);
     return true;
   }
 
@@ -6371,7 +6740,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
   function fixesTotal(st) { return Object.values(st).reduce((a, b) => a + b, 0); }
 
   function renderStep2() {
-    const an = imp.an, privMap = impPrivMap(), res = applyPrivacy(organize(an, imp.opts), privMap);
+    const an = imp.an, privMap = impPrivMap(), res = dedupOS(applyPrivacy(organize(an, imp.opts), privMap));
     imp.res = res; imp.privMap = privMap;
     $("#impStep").textContent = "Passo 2 de 2 · Conferir";
     const hasDate = an.columns.some(c => c.type === "data");
@@ -6390,6 +6759,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (res.st.telefone) notes.push(`${res.st.telefone} telefone(s) formatado(s).`);
     if (res.st.email) notes.push(`${res.st.email} e-mail(s) em minúsculas.`);
     if (res.st.texto) notes.push(`${res.st.texto} nome(s) com maiúsculas corrigidas.`);
+    if (res.dupsOS) notes.push(`Mantive só a última linha de cada O.S. repetida: ${res.dupsOS} linha(s) a menos.`);
     if (res.addedMonth) notes.push("Adicionei a coluna <code>Mês</code> para agrupar por período no painel.");
     if (res.invalid.length) notes.push(`<span style="color:var(--warn)">${res.invalid.length} valor(es) não reconhecido(s) mantido(s) como estão, ex.: ${res.invalid.slice(0, 3).map(([c, v]) => `<code>${esc(v)}</code> em ${esc(c)}`).join(", ")}.</span>`);
     const prevRows = res.rows.slice(0, 10);
@@ -6404,6 +6774,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
           <div class="stat fix"><b>${res.dups}</b><span>duplicadas removidas</span></div>
           <div class="stat fix"><b>${an.emptyRows + an.emptyCols}</b><span>linhas/colunas vazias</span></div>
         </div>
+        ${checkHtml(res, imp.replaceId ? state.sheets.find(s => s.id === imp.replaceId) : null)}
         <div class="name-row">
           <label for="impName" class="sec-title" style="margin:0">Nome da planilha</label>
           <input class="ctl" id="impName" value="${esc(imp.name)}">
@@ -6560,7 +6931,8 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     else if (t.dataset.coltype) { imp.an.columns[+t.dataset.coltype].type = t.value; imp.name = $("#impName").value; renderStep2(); }
     else if (t.dataset.colname) { imp.an.columns[+t.dataset.colname].name = t.value.trim() || imp.an.columns[+t.dataset.colname].name; imp.name = $("#impName").value; renderStep2(); }
     else if (t.id === "apiMethod") $("#apiBodyWrap").hidden = t.value !== "POST";
-    else if (t.id === "optSort" || t.id === "optMonth") { imp.opts = { sortDate: $("#optSort").checked, addMonth: $("#optMonth").checked }; imp.name = $("#impName").value; renderStep2(); }
+    else if (t.id === "optSort" || t.id === "optMonth") { imp.opts = { ...imp.opts, sortDate: $("#optSort").checked, addMonth: $("#optMonth").checked }; imp.name = $("#impName").value; renderStep2(); }
+    else if (t.id === "optDedupOS") { imp.opts = { ...imp.opts, dedupOS: t.checked }; imp.name = $("#impName").value; renderStep2(); }
   });
   $("#backupFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) readBackup(f); });
   async function handleFile(file) {
@@ -6878,6 +7250,11 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (t.dataset.act === "dicio") { openDicio(); return; }
     if (t.dataset.act === "lock") { lockNow(); return; }
     if (t.dataset.att) { attentionShow(t.dataset.att); return; }
+    if (t.dataset.act === "printPainel") { painelPrint(); return; }
+    if (t.dataset.act === "ficha") { equipAsk(); return; }
+    if (t.dataset.week === "show") { weeklyShow(); return; }
+    if (t.dataset.week === "hide") { state.weekSeen = weekKey(TODAY); render(); toast("O resumo volta na próxima semana. Pelo chat: resumo da semana"); return; }
+    if (t.dataset.goalflip != null && cdraft?.goal) { const g = cdraft.goal; cdraft.goalTxt = `${g.low ? "no mínimo" : "até"} ${String(cdraft.goalTxt || "").replace(/^\s*(no m[ií]nimo|no m[aá]ximo|at[eé]|pelo menos|menor que|maior que|acima de|abaixo de)\s*/i, "")}`; const i = $("#cMeta"); if (i) i.value = cdraft.goalTxt; applyCardTexts(); return; }
     if (t.dataset.viewApply) { applyView(t.dataset.viewApply); return; }
     if (t.dataset.viewDel) { const v = (state.views || []).find(x => x.id === t.dataset.viewDel); if (v) { state.views = state.views.filter(x => x !== v); render(); toast(`Visão “${v.name}” apagada.`); } return; }
     if (t.dataset.act === "saveView") { const sh = sheet(); askText({ title: "Salvar visão", label: "Nome da visão", placeholder: "ex.: Corretivas da UTI" }).then(nm => { if (nm) saveView(sh, nm); }); return; }

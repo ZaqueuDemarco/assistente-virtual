@@ -36,7 +36,7 @@
     const A = attentionData(sh); if (!A) return "";
     const total = A.items.reduce((n, x) => n + x.rows.length, 0);
     return `<section class="att${attOpen ? "" : " closed"}" aria-label="Atenção hoje">
-      <div class="att-head"><h2>Atenção hoje</h2><span class="att-sub">${total ? `pela planilha ${esc(sh.name)}${filterConds(sh).length || state.filter.q ? " (com os filtros)" : ""}` : "✅ Nada pendente agora"}</span></div>
+      <div class="att-head"><h2>Atenção hoje</h2><span class="att-sub">${total ? `pela planilha ${esc(sh.name)}${filterConds(sh).length || state.filter.q ? " (com os filtros)" : ""}` : "✅ Nada pendente agora"}</span><button type="button" class="linkbtn att-ficha" data-act="ficha">🔎 Ficha do equipamento</button></div>
       ${total ? `<div class="att-grid">${A.items.map(x => { const n = x.n ?? x.rows.length; return `<button type="button" class="att-item${n ? (x.bad ? " bad" : " warn") : " zero"}" data-att="${x.k}" ${n ? "" : "disabled"} title="${esc(x.d)}"><b>${nfNum.format(n)}</b><span>${esc(x.t)}</span></button>`; }).join("")}</div>` : ""}
     </section>`;
   }
@@ -48,7 +48,7 @@
     qCache.set(id, { sh, fixedRows: list, filters: [], vcols: [], agg: "count", mode: "list" });
     const lim = 25;
     openAssist();
-    say(`<b>${esc(x.t)}</b>: ${nfNum.format(x.n ?? list.length)}${x.n != null ? ` equipamento(s), ${nfNum.format(list.length)} O.S.` : ""} <span class="q-crit">(${esc(x.d)})</span>${qTable(cols.map(c => sh.columns[c]), list.slice(0, lim).map(r => cols.map(c => String(sh.rows[r][c] ?? "").slice(0, 50))))}${list.length > lim ? `<small>e mais ${list.length - lim}.</small>` : ""}<div class="q-acts"><button type="button" class="linkbtn" data-q="${id}" data-qa="excel">Excel</button></div>`);
+    say(`<b>${esc(x.t)}</b>: ${nfNum.format(x.n ?? list.length)}${x.n != null ? ` equipamento(s), ${nfNum.format(list.length)} O.S.` : ""} <span class="q-crit">(${esc(x.d)})</span>${qTable(cols.map(c => sh.columns[c]), list.slice(0, lim).map(r => cols.map(c => String(sh.rows[r][c] ?? "").slice(0, 50))))}${list.length > lim ? `<small>e mais ${list.length - lim}.</small>` : ""}<div class="q-acts"><button type="button" class="linkbtn" data-q="${id}" data-qa="excel">Excel</button>${x.k === "reinc" ? [...new Set(x.rows.map(y => y.eq))].slice(0, 8).map(e => `<button type="button" class="linkbtn" data-run="ficha ${esc(e)}">Ficha: ${esc(e.slice(0, 30))}</button>`).join("") : ""}</div>`);
   }
 
   // ---------- Visões salvas: filtros com nome ----------
