@@ -97,6 +97,10 @@ No alto do painel, quando a planilha é de ordens de serviço, o assistente most
 
 Tocar num número mostra a lista no chat, com link para baixar em Excel. Respeita os filtros do painel (ex.: só a UTI).
 
+## Tema claro ou escuro
+
+O app inteiro (painel, gráficos, chat, relatório, janelas) tem **tema claro** e **escuro**. Para trocar: botão **☀️/🌙** no alto do chat ou na barra lateral, ou **⚙️ Configurações › Aparência** (Escuro, Claro ou **Igual ao aparelho**, que acompanha o modo escuro do iPad/computador). Pelo chat: `tema claro`, `tema escuro`, `tema do aparelho`. A escolha fica guardada neste aparelho; a apresentação abre no mesmo tema (e continua com o seu próprio botão).
+
 ## Resumo da semana
 
 Na primeira vez que você abre o painel na semana, aparece no topo um **📅 Resumo da semana**: O.S. abertas e fechadas nos últimos 7 dias (com a variação sobre a semana anterior), abertas agora, atrasadas, o setor com mais aberturas e o equipamento que mais pediu conserto. **Ver resumo** mostra os detalhes no chat; **×** esconde até a semana seguinte. Se a planilha for antiga, ele usa a última semana que tem O.S. Pelo chat: `resumo da semana` ou `como foi a semana`.

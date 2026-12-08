@@ -323,3 +323,21 @@
     say(`🔎 Conferi <b>${esc(sh.name)}</b> (${nfNum.format(sh.rows.length)} linhas). Pontos para olhar:<ul class="week-list">${D.items.map(x => { const a = acts.find(y => y[0] === x); return `<li>${x.bad ? "❗" : "⚠️"} ${esc(x.t)}${a ? ` <button type="button" class="linkbtn" data-q="${a[1]}" data-qa="linhas">Ver</button> <button type="button" class="linkbtn" data-q="${a[1]}" data-qa="excel">Excel</button>` : ""}</li>`; }).join("")}</ul><div class="q-crit">Corrija no sistema e importe de novo; aqui eu só aponto.</div>`);
     return true;
   }
+
+  // ---------- Tema claro / escuro / igual ao aparelho (vale só neste aparelho) ----------
+  const TEMA_KEY = "assistente-tema";
+  function temaPref() { try { return localStorage.getItem(TEMA_KEY) || "escuro"; } catch { return "escuro"; } }
+  const isLight = () => document.documentElement.dataset.theme === "light";
+  function updateTemaBtn() {
+    document.querySelectorAll(".tema-btn").forEach(b => { const l = isLight(); b.textContent = b.classList.contains("icon-btn") ? (l ? "🌙" : "☀️") : (l ? "🌙 Tema escuro" : "☀️ Tema claro"); b.title = l ? "Usar o tema escuro" : "Usar o tema claro"; });
+    document.querySelectorAll("[data-tema]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tema === temaPref())));
+  }
+  function applyTema(pref) {
+    if (pref) try { localStorage.setItem(TEMA_KEY, pref); } catch {}
+    const p = pref || temaPref(), l = p === "claro" || (p === "auto" && matchMedia("(prefers-color-scheme: light)").matches);
+    const was = document.documentElement.dataset.theme;
+    document.documentElement.dataset.theme = l ? "light" : "dark";
+    updateTemaBtn();
+    if (was !== document.documentElement.dataset.theme && typeof render === "function" && chatReady) render(); // redesenha os gráficos com as cores novas
+  }
+  try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (temaPref() === "auto") applyTema(); }); } catch {}

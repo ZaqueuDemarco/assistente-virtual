@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Assistente de Gestão</title>
+<script>(function () { try { var t = localStorage.getItem("assistente-tema") || "escuro"; var l = t === "claro" || (t === "auto" && matchMedia("(prefers-color-scheme: light)").matches); document.documentElement.setAttribute("data-theme", l ? "light" : "dark"); } catch (e) {} })();</script>
 <style>
   :root {
     color-scheme: dark;
@@ -703,6 +704,8 @@
       padding-top: env(safe-area-inset-top, 0px);
     }
     .assist.open { transform: none; }
+    .assist:not(.open) { box-shadow: none; visibility: hidden; transition: transform .2s ease, visibility 0s .2s; }
+    [data-theme="light"] .assist.open { box-shadow: -20px 0 40px rgba(16,24,40,.18); }
     .assist-toggle {
       display: inline-flex; position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 30;
       box-shadow: 0 8px 24px rgba(0,0,0,.5);
@@ -802,6 +805,39 @@
     #raPrint .pp-foot { margin-top: 12px; font-size: 7.5pt; color: #627083; text-align: right; }
   }
 
+  /* ---------- Tema claro (Configurações › Aparência, ou o botão ☀️/🌙) ---------- */
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f3f5f8; --surface: #ffffff; --raised: #f2f4f7; --hover: #e8ecf1; --border: #dde3ea; --border-strong: #c3cdd9;
+    --text: #111a25; --text-2: #364354; --muted: #627083; --accent: #1f6feb; --accent-soft: rgba(31,111,235,.10);
+    --good: #1e7b46; --warn: #a86400; --bad: #c0392b; --grid: #e5e9ef;
+    --s1: #2a66d0; --s2: #d0541f; --s3: #12876a; --s4: #ad7200; --s5: #be3f77;
+  }
+  [data-theme="light"] .btn.primary { color: #fff; }
+  [data-theme="light"] .btn.danger { color: #b42318; border-color: rgba(192,57,43,.35); }
+  [data-theme="light"] .fchip button:hover { background: rgba(0,0,0,.08); }
+  [data-theme="light"] .grid td.formula input, [data-theme="light"] .notes code { color: #1f5fbf; }
+  [data-theme="light"] .assist { --wa-bg: #eef1f5; --wa-in: #ffffff; --wa-out: #2f6fe0; --wa-meta: #627083; --wa-text: #111a25; }
+  [data-theme="light"] .log { background-image: radial-gradient(rgba(0,0,0,.045) 1px, transparent 1.4px), radial-gradient(rgba(0,0,0,.025) 1px, transparent 1.4px); }
+  [data-theme="light"] .day { background: #fff; }
+  [data-theme="light"] .msg { box-shadow: 0 1px 1.5px rgba(16,24,40,.12); }
+  [data-theme="light"] .msg.bot { border-color: #dde3ea; }
+  [data-theme="light"] .msg.bot code { color: #1f4fa8; background: rgba(31,111,235,.10); }
+  [data-theme="light"] .msg .linkbtn { color: #1f5fcf; text-decoration-color: rgba(31,95,207,.4); }
+  [data-theme="light"] .msg .linkbtn:hover { color: #0d3f99; }
+  [data-theme="light"] .msg .q-acts .btn, [data-theme="light"] .suggest button { color: #1f4fa8; }
+  [data-theme="light"] .menu-btn:hover { background: rgba(0,0,0,.05); }
+  [data-theme="light"] dialog.imp { box-shadow: 0 30px 80px rgba(16,24,40,.25); }
+  [data-theme="light"] dialog.imp::backdrop { background: rgba(20,30,45,.45); }
+  [data-theme="light"] dialog.imp.nomodal { box-shadow: 0 0 0 100vmax rgba(20,30,45,.45), 0 30px 80px rgba(16,24,40,.25); }
+  [data-theme="light"] .cover-status span { background: rgba(255,255,255,.85); }
+  [data-theme="light"] .cover-status span.warn { border-color: rgba(168,100,0,.4); }
+  [data-theme="light"] .drag-veil { background: rgba(243,245,248,.9); }
+  [data-theme="light"] .cover-art .card { filter: drop-shadow(0 24px 40px rgba(16,24,40,.15)); }
+  .tema-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tema-seg button { padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); color: var(--text-2); font: inherit; font-size: 13px; cursor: pointer; }
+  .tema-seg button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); font-weight: 600; }
+
   /* ---------- Modo apresentação ---------- */
   .apresenta { position: fixed; inset: 0; z-index: 1000; background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
   .apresenta.light { color-scheme: light; --bg: #ffffff; --surface: #ffffff; --raised: #f2f4f7; --hover: #e8ecf1; --border: #dde3ea; --border-strong: #c3cdd9; --text: #111a25; --text-2: #364354; --muted: #627083; --accent: #1f6feb; --accent-soft: rgba(31,111,235,.10); --good: #1e7b46; --bad: #c0392b; --warn: #a86400; --grid: #e5e9ef; --s1: #2a66d0; --s2: #d0541f; --s3: #12876a; --s4: #ad7200; --s5: #be3f77; }
@@ -886,7 +922,7 @@
     </div>
     <div class="side-foot">
       <div class="store" id="storeInfo"><div class="store-line">Carregando dados…</div></div>
-      <div class="store-actions"><button type="button" class="btn ghost net-pill" id="netPill" data-act="settings">🌐 Online</button></div>
+      <div class="store-actions"><button type="button" class="btn ghost net-pill" id="netPill" data-act="settings">🌐 Online</button><button type="button" class="btn ghost tema-btn" data-act="tema" title="Trocar entre tema claro e escuro">☀️ Tema claro</button></div>
       <div class="store-actions"><button type="button" class="btn ghost" data-run="fazer backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Fazer backup</button><button type="button" class="btn ghost" data-act="restore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg>Restaurar</button><button type="button" class="btn ghost" data-act="lock" hidden>🔒 Bloquear</button></div>
       <input type="file" id="backupFile" accept=".json,application/json" hidden>
       <div>Digite <kbd>/</kbd> para comandos ou <kbd>Ctrl</kbd> + <kbd>K</kbd> para focar o assistente.</div>
@@ -899,7 +935,8 @@
     <div class="assist-head">
       <span class="avatar" aria-hidden="true">AG<i></i></span>
       <div class="who"><b>Assistente de Gestão</b><small id="assistStatus">online</small></div>
-      <button class="icon-btn" data-act="settings" title="Configurações: internet e IA" aria-label="Configurações: internet e IA" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="icon-btn tema-btn" data-act="tema" title="Trocar entre tema claro e escuro" aria-label="Trocar entre tema claro e escuro" style="margin-left:auto">☀️</button>
+      <button class="icon-btn" data-act="settings" title="Configurações: internet e IA" aria-label="Configurações: internet e IA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <button class="icon-btn" id="closeAssist" title="Fechar assistente" aria-label="Fechar assistente">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -3508,7 +3545,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if (typeof Chart === "undefined") return say("Os gráficos não carregaram (sem internet?). Use a versão offline para apresentar.", "bot", "err");
     const slides = apSlides(kind);
     if (!slides.length) return say("Não há o que apresentar ainda: importe uma planilha ou preencha o relatório.", "bot", "err");
-    let light = false; try { light = localStorage.getItem(AP_TEMA) === "claro"; } catch {}
+    let light = isLight(); try { const t = localStorage.getItem(AP_TEMA); if (t) light = t === "claro"; } catch {}
     ap = { kind, slides, i: 0, light }; presenting = true;
     closeAssist?.();
     destroyCharts(); $("#view").innerHTML = "";
@@ -3737,6 +3774,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if (sh && (m = n.match(/^(?:abrir|usar|mostrar|aplicar|ir para)\s+(?:a\s+)?visao\s+(.+)$/))) { const v = viewsOf(sh).find(x => norm(x.name) === m[1].trim()) || viewsOf(sh).find(x => norm(x.name).includes(m[1].trim())); if (!v) return say(`Não achei a visão “${esc(m[1])}”. Digite ${code("visões")} para ver as salvas.`, "bot", "err"); applyView(v.id); return say(`Visão <b>★ ${esc(v.name)}</b>: ${esc(filterLabel(sh))}.`); }
     if (/^(capa|inicio|tela inicial|abertura)$/.test(n)) { showCover(); return say("Abri a capa."); }
     if (!nested && (qFicha(raw) || qSemana(raw) || qConferir(raw))) return;
+    if ((m = n.match(/^(?:usar |mudar para |trocar para |por |colocar |ativar |ligar )?(?:o )?(?:tema|modo|fundo|visual) (claro|branco|escuro|preto|noturno|automatico|do aparelho|igual ao aparelho|do sistema)$/))) { const v = /claro|branco/.test(m[1]) ? "claro" : /escuro|preto|noturno/.test(m[1]) ? "escuro" : "auto"; applyTema(v); return say(v === "auto" ? "Tema igual ao do aparelho: claro de dia, escuro quando o aparelho estiver no modo escuro." : `Tema ${v} ligado. Para trocar: botão ${v === "claro" ? "🌙" : "☀️"} no alto do chat, ou ⚙️ Configurações › Aparência.`); }
     if (/^(imprimir|salvar em pdf|gerar pdf|pdf)( (o )?painel)?$|^imprimir (o )?painel( em pdf)?$/.test(n) && state.sheets.length) { if (state.view !== "painel") goto("painel"); painelPrint(); return say("Abri a impressão do painel. Escolha <b>Salvar como PDF</b> para guardar o arquivo."); }
     if (!DEMO && /^(abrir |ver |fazer |montar |novo )?(o )?relatorio( de analise critica| mensal| de indicadores)?$|^analise critica$/.test(n)) { goto("relatorio"); return say(`Abri o <b>relatório de análise crítica</b> (${esc(raEnsure().periodo)}). Preencha os números de cada indicador; os textos podem ser gerados com <b>Gerar texto</b> e o relatório sai em Word ou PDF.`); }
     if (!DEMO && /^(baixar|exportar|gerar) (o )?relatorio( em)?( word| docx)?$/.test(n)) { raEnsure(); await raWord(); return; }
@@ -5479,6 +5517,24 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return true;
   }
 
+  // ---------- Tema claro / escuro / igual ao aparelho (vale só neste aparelho) ----------
+  const TEMA_KEY = "assistente-tema";
+  function temaPref() { try { return localStorage.getItem(TEMA_KEY) || "escuro"; } catch { return "escuro"; } }
+  const isLight = () => document.documentElement.dataset.theme === "light";
+  function updateTemaBtn() {
+    document.querySelectorAll(".tema-btn").forEach(b => { const l = isLight(); b.textContent = b.classList.contains("icon-btn") ? (l ? "🌙" : "☀️") : (l ? "🌙 Tema escuro" : "☀️ Tema claro"); b.title = l ? "Usar o tema escuro" : "Usar o tema claro"; });
+    document.querySelectorAll("[data-tema]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tema === temaPref())));
+  }
+  function applyTema(pref) {
+    if (pref) try { localStorage.setItem(TEMA_KEY, pref); } catch {}
+    const p = pref || temaPref(), l = p === "claro" || (p === "auto" && matchMedia("(prefers-color-scheme: light)").matches);
+    const was = document.documentElement.dataset.theme;
+    document.documentElement.dataset.theme = l ? "light" : "dark";
+    updateTemaBtn();
+    if (was !== document.documentElement.dataset.theme && typeof render === "function" && chatReady) render(); // redesenha os gráficos com as cores novas
+  }
+  try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (temaPref() === "auto") applyTema(); }); } catch {}
+
   /* =====================================================================
      Pedidos livres: o que as regras não entendem vai para o Claude, que
      consulta os dados e age no painel por meio das funções abaixo.
@@ -5655,6 +5711,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const d = cfgDraft, p = AI_PROVIDERS[d.ai], inC = !!window.claude?.use;
     const models = [...new Set([...(cfgModels[d.ai] || []), d.models[d.ai] || (p && p.model) || ""].filter(Boolean))];
     $("#cfgBody").innerHTML = `
+      <div class="bfield"><label>Aparência</label>
+        <div class="tema-seg" role="group" aria-label="Tema">${[["escuro", "🌙 Escuro"], ["claro", "☀️ Claro"], ["auto", "Igual ao aparelho"]].map(([v, l]) => `<button type="button" data-tema="${v}" aria-pressed="${temaPref() === v}">${l}</button>`).join("")}</div></div>
       <div class="bfield"><label>Internet</label>
         <div class="cfg-net" role="group" aria-label="Internet">
           <button type="button" data-net="on" aria-pressed="${d.online}"><b>🌐 Online</b><span>Busca dados de APIs e usa a IA escolhida para pedidos livres.</span></button>
@@ -5738,6 +5796,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const n = e.target.closest("[data-net]"); if (n && cfgDraft) { readCfgForm(); cfgDraft.online = n.dataset.net === "on"; renderCfg(); return; }
     const b = e.target.closest("[data-cfg]"); if (b) cfgRun(b.dataset.cfg);
     const sb = e.target.closest("[data-sec]"); if (sb && cfgDraft) { readCfgForm(); secAction(sb.dataset.sec); }
+    const tm = e.target.closest("[data-tema]"); if (tm) { applyTema(tm.dataset.tema); return; }
   });
   $("#cfgDlg").addEventListener("change", e => {
     if (e.target.id === "secMin") { lockCfg.min = +e.target.value; saveLockCfg(); lastAct = Date.now(); return; }
@@ -7251,6 +7310,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
     if (t.dataset.act === "lock") { lockNow(); return; }
     if (t.dataset.att) { attentionShow(t.dataset.att); return; }
     if (t.dataset.act === "printPainel") { painelPrint(); return; }
+    if (t.dataset.act === "tema") { applyTema(isLight() ? "escuro" : "claro"); return; }
     if (t.dataset.act === "ficha") { equipAsk(); return; }
     if (t.dataset.week === "show") { weeklyShow(); return; }
     if (t.dataset.week === "hide") { state.weekSeen = weekKey(TODAY); render(); toast("O resumo volta na próxima semana. Pelo chat: resumo da semana"); return; }
@@ -7534,6 +7594,7 @@ Comandos do assistente: ${COMMANDS.map(c => c[0]).join(" | ")}`;
   updateStoreInfo();
   updateNetUI();
   updateLockBtn();
+  updateTemaBtn();
   if (protKey && cloudDb && cloudLast === "") scheduleCloud(); // nuvem antiga sem criptografia: regrava protegida
   if (cfg.cover !== false) showCover();
   // Link próprio (GitHub Pages): guarda o assistente no aparelho para abrir mesmo sem internet.
